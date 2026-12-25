@@ -38,4 +38,4 @@ for (const f of SEED_FORMULAS) {
 console.log(JSON.stringify({ version: katex.version, formulas: SEED_FORMULAS.length, checked, textSegments, bad: bad.length, notationViolations: notation.length, slashFractionCandidates: slashCandidates }));
 for (const x of bad.slice(0, 30)) console.log(x.join(' | '));
 for (const x of notation.slice(0, 30)) console.log(x.join(' | '));
-if (bad.length || notation.length) process.exitCode = 1;
+if (bad.length || notation.length || slashCandidates > 0) process.exitCode = 1;

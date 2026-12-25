@@ -6,7 +6,7 @@ import { missingSeedIds, planSeedContentUpdate } from '../js/db.js';
 test('内置种子：三科共 202 条、ID 唯一、必填元数据齐全', () => {
   assert.equal(SEED_FORMULAS.length, 202);
   assert.equal(SEED_META.count, 202);
-  assert.equal(SEED_META.seedVersion, '2026-12-25.5');
+  assert.equal(SEED_META.seedVersion, '2026-12-26.1');
   assert.equal(new Set(SEED_FORMULAS.map(f => f.id)).size, 202);
   assert.deepEqual(SEED_FORMULAS.map(f => f.order), Array.from({ length: 202 }, (_, i) => i));
   const counts = {};
@@ -31,23 +31,26 @@ test('内置种子：三科共 202 条、ID 唯一、必填元数据齐全', () 
   const spring = SEED_FORMULAS.find(f => f.id === 'F9-09');
   assert.equal(spring.title, '弹簧振子的圆频率');
   assert.equal(spring.latex, '\\omega=\\sqrt{\\dfrac{k}{m}}');
-  assert.ok(spring.conditions.includes('弹簧振子') && spring.conditions.includes('不适用'));
+  assert.ok(spring.conditions.includes('弹簧') && spring.conditions.includes('单摆') && spring.conditions.includes('复摆'));
   assert.equal(SEED_FORMULAS.find(f => f.id === 'F9-24').title, '复摆的圆频率');
   // 本轮全库名式核对：反馈涉及的公式与概念条目
   const byId = id => SEED_FORMULAS.find(f => f.id === id);
-  assert.equal(byId('F9-12').quizEnabled, false);
-  assert.equal(SEED_FORMULAS.filter(f => f.quizEnabled === false).length, 1);
+  assert.equal(byId('F9-12').quizEnabled, true);
+  assert.equal(byId('F9-12').title, '简谐运动旋转矢量的轴向投影');
+  assert.equal(byId('F9-12').latex, 'x=A\\cos(\\omega t+\\varphi)');
+  assert.equal(SEED_FORMULAS.filter(f => f.quizEnabled === false).length, 0);
   assert.equal(byId('F9-25').latex.includes('[\\omega A\\sin'), false);
   assert.ok(byId('F9-25').latex.includes('\\sin^{2}'));
   assert.equal(byId('F9-22').title, '复摆的小角振动微分方程');
   assert.equal(byId('F9-40').title, '拍频与拍周期');
-  assert.equal(byId('F10-24').latex.includes('\\dfrac{A_{0}r_{0}}{r}'), true);
+  assert.equal(byId('F10-24').latex.includes('\\dfrac{A_0r_0}{r}'), true);
+  assert.ok(byId('F10-24').latex.includes('r-r_0'));
   assert.equal(byId('F10-33').latex.includes('2A\\cos'), true);
   assert.equal(byId('F11-28').latex.includes('\\begin{cases}'), true);
   assert.equal(byId('F13-52').title, '熵的定义式');
   assert.equal(byId('F14-36').latex, 'E^{2}=E_{0}^{2}+p^{2}c^{2}');
   assert.ok(byId('F14-37').latex.includes('E=h\\nu'));
-  for (const f of SEED_FORMULAS) assert.equal(f.quizEnabled !== false || f.id === 'F9-12', true);
+  for (const f of SEED_FORMULAS) assert.equal(f.quizEnabled !== false, true);
   // 2026-12-25 第二轮排版：度数反斜杠、二阶导显式写法、F9-20 讲解中的上下分式
   for (const f of SEED_FORMULAS) {
     for (const k of ['symbols','conditions','intuition','equivNotes','derivation','commonMistakes','example','memoryTip']) {

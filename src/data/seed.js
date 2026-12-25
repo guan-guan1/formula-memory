@@ -4,9 +4,9 @@ export const SEED_META = {
   "name": "拾式内置公式库 · 物理 / 电路 / 数字电子技术",
   "count": 202,
   "source": "物理：物理公式汇总.md / 复习重点.md；电路：电路整理/电路习题模板.md；数电：数电整理/复习重点.docx",
-  "curatedAt": "2026-12-25",
-  "seedVersion": "2026-12-25.5",
-  "auditNote": "物理 120 条逐条对照课程资料；电路 57 条、数字电子技术 25 条由 GPT 整理稿转换，未经教材逐条对照或教师复核，统一标为「待复核」。2026-12-25 本轮已用脚本与人工校对修正：7 个标题中的 LaTeX 源码、混装的多种公式写法（只保留主式，其余不再列为等价写法），并为全部条目补基础提示、约 20 条重点条目补写精讲草稿。2026-12-25 第二轮按反馈逐条核对 202 条标题与主式，修正名式不符的主式并补充 45 条物理条目的直观理解/易错点；概念条目 F9-12 标为仅阅读不出题。精讲据课程资料与通行教材定义整理，不是教材原文引用，未经第二人独立复核；其余基础条目推导/例题/常见错误多为空，需继续补充。"
+  "curatedAt": "2026-12-26",
+  "seedVersion": "2026-12-26.1",
+  "auditNote": "物理 120 条逐条对照课程资料；电路 57 条、数字电子技术 25 条由 GPT 整理稿转换，未经教材逐条对照或教师复核，统一标为「待复核」。2026-12-25 本轮已用脚本与人工校对修正：7 个标题中的 LaTeX 源码、混装的多种公式写法（只保留主式，其余不再列为等价写法），并为全部条目补基础提示、约 20 条重点条目补写精讲草稿。2026-12-25 第二轮按反馈逐条核对 202 条标题与主式，修正名式不符的主式并补充 45 条物理条目的直观理解/易错点；概念条目 F9-12 标为仅阅读不出题。精讲据课程资料与通行教材定义整理，不是教材原文引用，未经第二人独立复核；2026-12-26 已按用户提供的逐条复核结果（202条中189条needs_fix、13条pass）应用标题/主式/讲解修订；复核由外部模型完成，尚未由第二人逐条人工确认。其余基础条目推导/例题/常见错误仍可能为空，需继续补充。"
 };
 
 export const SEED_FORMULAS = [
@@ -27,10 +27,10 @@ export const SEED_FORMULAS = [
       "F=-kx"
     ],
     "symbols": "$F$ 为弹簧振子所受回复力（弹力）；$k$ 为弹簧劲度系数；$x$ 为相对平衡位置（$x=0$、$F=0$）的位移；$m$ 为振子质量；$a$ 为加速度；$t$ 为时间；$\\omega$ 为振动圆频率。课件文字定义：具有加速度 $a$ 与位移的大小 $x$ 成正比、而方向相反特征的振动称为简谐运动。",
-    "conditions": "弹簧振子（线性回复力）模型；",
-    "derivation": "1. 胡克定律：$F=-kx$（负号表示回复力指向平衡位置）。2. 牛顿第二定律 $F=ma$。3. 代入得 $a=-(k/m)x=-\\omega^2x$，其中 $\\omega=\\sqrt{k/m}$。",
+    "conditions": "一维线性弹性振子，$x$ 从稳定平衡位置量起。若其他恒力已由平衡条件抵消，且忽略阻尼及外驱动，合回复力为 $F=-kx$，其中 $k>0$。",
+    "derivation": "由胡克定律得 $F=-kx$。由 $ma=F$ 得 $a=-\\dfrac{k}{m}x$，因此 $\\omega=\\sqrt{\\dfrac{k}{m}}$。",
     "commonMistakes": "把 $F=-kx$ 的 $x$ 当作振幅 $A$（$x$ 是相对平衡位置的瞬时位移）；漏写负号；误以为弹簧越重振子越快（应看 $m$ 在分母）。",
-    "example": "弹簧振子 $k=100\\,\\mathrm{N/m}$、$m=0.25\\,\\mathrm{kg}$：$\\omega=\\sqrt{100/0.25}=20\\,\\mathrm{rad/s}$，$T=\\frac{2\\pi}{\\omega}\\approx0.314\\,\\mathrm{s}$。",
+    "example": "取 $k=100\\,\\mathrm{N/m}$、$m=0.25\\,\\mathrm{kg}$，则 $\\omega=\\sqrt{\\dfrac{100}{0.25}}\\,\\mathrm{rad/s}=20\\,\\mathrm{rad/s}$，$T=\\dfrac{2\\pi}{\\omega}\\approx0.314\\,\\mathrm{s}$。",
     "source": "9-1 p.6、9-1 p.7、9-3 p.5；标题/写法已按课程资料与通行定义在 2026-12-25 纠正（原题名：机械振动与简谐振动的定义）",
     "auditStatus": "checked",
     "highRisk": false,
@@ -39,7 +39,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "intuition": "简谐运动的动力学特征是回复力与位移成正比、方向相反：$F=-kx$。由牛顿第二定律得 $a=-\\dfrac{k}{m}x=-\\omega^2x$，这是“简谐运动”的动力学定义；弹簧振子只是最常见的实现。",
-    "equivNotes": "$F=-kx$ 是弹簧振子的动力学方程；由 $a=F/m$ 得 $a=-(k/m)x$，再与简谐运动定义 $a=-\\omega^2x$ 对照，才有 $\\omega^2=k/m$（在 $m$ 不变时成立）。本条目只要求先写出主式 $F=-kx$，其余为推导链。",
+    "equivNotes": "当 $F$ 为合力且质量不变时，$a=-\\dfrac{k}{m}x$，与 $a=-\\omega^2x$ 对照得 $\\omega^2=\\dfrac{k}{m}$。",
     "memoryTip": "记“负号表方向、比例表简谐”：$F$ 与相对平衡位置的位移 $x$ 成正比且反向。",
     "enrichmentLevel": "deep"
   },
@@ -60,8 +60,8 @@ export const SEED_FORMULAS = [
       "\\dfrac{\\mathrm{d}^{2}x}{\\mathrm{d}t^{2}}=-\\omega^{2}x"
     ],
     "symbols": "$x$ 为相对平衡位置的位移；$t$ 为时间；$\\omega$ 为圆频率；$A$ 为振幅；$\\varphi$ 为初相位；$x_0,v_0$ 为 $t=0$ 时的位移与速度。",
-    "conditions": "简谐运动；$A$、$\\varphi$ 由初始条件确定。",
-    "derivation": "1. 由弹簧振子 $a=-(k/m)x$，记 $\\omega^2=k/m$，得 $\\dfrac{\\mathrm{d}^{2}x}{\\mathrm{d}t^{2}}=-\\omega^2x$。2. 令 $x=A\\cos(\\omega t+\\varphi)$，求二阶导得 $\\dfrac{\\mathrm{d}^{2}x}{\\mathrm{d}t^{2}}=-\\omega^2A\\cos(\\omega t+\\varphi)=-\\omega^2x$，故满足方程。3. 两个待定常数 $A,\\varphi$ 由 $x(0)=x_0$、$v(0)=v_0$ 确定。",
+    "conditions": "无阻尼、无外驱动的线性简谐运动，$\\omega>0$ 为常量；$A,\\varphi$ 由初始条件确定。",
+    "derivation": "由 $a=-\\dfrac{k}{m}x$，令 $\\omega^2=\\dfrac{k}{m}$，得 $\\dfrac{\\mathrm{d}^{2}x}{\\mathrm{d}t^{2}}=-\\omega^2x$。代入 $x=A\\cos(\\omega t+\\varphi)$ 可验证；两个独立初始条件确定解。",
     "commonMistakes": "把初始位移 $x_0$ 当成振幅 $A$（振幅还受初始速度影响）；把常数 $\\omega$ 当成会随初始条件改变的参数（它由系统决定）；忘记二阶方程需要两个初始条件。",
     "example": "取 $x(0)=A$、$v(0)=0$，则 $\\varphi=0$，解为 $x=A\\cos\\omega t$，速度 $v=-A\\omega\\sin\\omega t$ 在 $t=0$ 为零，符合初始条件。",
     "source": "9-1 p.8、9-1 p.17、9-3 p.5；标题/写法已按课程资料与通行定义在 2026-12-25 纠正（原题名：简谐运动的微分方程及通解）",
@@ -71,7 +71,7 @@ export const SEED_FORMULAS = [
     "order": 1,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "由 $a=-\\omega^2x$ 和 $a=\\dfrac{\\mathrm d^2x}{\\mathrm dt^2}$ 得到二阶常系数齐次微分方程；其通解为 $x=A\\cos(\\omega t+\\varphi)$，其中 $A,\\varphi$ 由初态决定。",
+    "intuition": "由 $a=-\\omega^2x$ 和 $a=\\dfrac{\\mathrm{d}^2x}{\\mathrm{d}t^2}$ 得到二阶常系数齐次微分方程；其通解为 $x=A\\cos(\\omega t+\\varphi)$，其中 $A,\\varphi$ 由初态决定。",
     "equivNotes": "主式是微分方程；$x=A\\cos(\\omega t+\\varphi)$ 是它的通解，不是另一种写法。",
     "memoryTip": "微分方程“二阶导等于负常数乘自身”对应正弦/余弦型振动；$\\omega$ 是圆频率，不是频率 $\\nu$。",
     "enrichmentLevel": "deep"
@@ -104,9 +104,9 @@ export const SEED_FORMULAS = [
     "order": 2,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "速度是位移对时间的一阶导数：$v=\\dfrac{\\mathrm dx}{\\mathrm dt}=-A\\omega\\sin(\\omega t+\\varphi)$。速度振幅为 $A\\omega$，相位比位移超前 $\\dfrac{\\pi}{2}$：过平衡位置时速率最大，到最大位移处速度为零。",
+    "intuition": "由 $x=A\\cos(\\omega t+\\varphi)$ 得 $v=\\dfrac{\\mathrm{d}x}{\\mathrm{d}t}=-A\\omega\\sin(\\omega t+\\varphi)$。速度可写为 $A\\omega\\cos(\\omega t+\\varphi+\\dfrac{\\pi}{2})$；过平衡位置时速率最大。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
-    "memoryTip": "对 $\\cos$ 求导得 $-\\sin$，系数多乘一个 $\\omega$；相位超前 $\\pi/2$。",
+    "memoryTip": "余弦求导得负正弦，乘以 $\\omega$；以余弦表示时速度相位超前 $\\dfrac{\\pi}{2}$。",
     "enrichmentLevel": "basic"
   },
   {
@@ -137,9 +137,9 @@ export const SEED_FORMULAS = [
     "order": 3,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "把 $t=0$ 代入 $x=A\\cos(\\omega t+\\varphi)$ 与 $v=-A\\omega\\sin(\\omega t+\\varphi)$，消去初相位 $\\varphi$ 即得振幅公式。初相位由 $\\tan\\varphi=-\\dfrac{v_0}{\\omega x_0}$ 结合 $x_0$ 的符号确定；振幅也可由能量 $A=\\sqrt{x_0^2+(v_0/\\omega)^2}$ 记忆。",
+    "intuition": "由 $x_0=A\\cos\\varphi$、$v_0=-A\\omega\\sin\\varphi$，平方相加得振幅式。非零振幅时，可由 $\\cos\\varphi=\\dfrac{x_0}{A}$、$\\sin\\varphi=-\\dfrac{v_0}{A\\omega}$ 确定初相位。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
-    "memoryTip": "$x_0$ 与 $v_0/\\omega$ 是两个互相垂直的“旋转矢量分量”，用勾股定理合成振幅。",
+    "memoryTip": "$x_0$ 与 $\\dfrac{v_0}{\\omega}$ 是两个互相垂直的“旋转矢量分量”，用勾股定理合成振幅。",
     "enrichmentLevel": "basic"
   },
   {
@@ -159,7 +159,7 @@ export const SEED_FORMULAS = [
       "T=2\\pi\\sqrt{\\dfrac{m}{k}}"
     ],
     "symbols": "$T$ 为周期，单位 s；$m$ 为振子质量，单位 kg；$k$ 为弹簧劲度系数，单位 N/m。",
-    "conditions": "弹簧振子：轻弹簧、质量 $m$ 的振子在线性回复力（胡克定律）下做简谐运动，在弹性限度内。由 $T=\\dfrac{2\\pi}{\\omega}$ 与 $\\omega=\\sqrt{k/m}$ 得本式。",
+    "conditions": "质量集中、弹簧质量可忽略的线性弹簧振子；在弹性限度内自由振动，忽略阻尼。由 $T=\\dfrac{2\\pi}{\\omega}$、$\\omega=\\sqrt{\\dfrac{k}{m}}$ 得本式。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -170,8 +170,8 @@ export const SEED_FORMULAS = [
     "order": 4,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "弹簧振子周期只由系统自身的质量 $m$ 和劲度系数 $k$ 决定，与振幅和初相位无关：$T=2\\pi\\sqrt{m/k}$。它与普遍关系 $T=\\dfrac{2\\pi}{\\omega}$（见 F9-07 原资料/等价说明）配合使用。",
-    "equivNotes": "原资料还列有周期定义 $x(t)=x(t+T)$ 与 $T=2\\pi/\\omega$；一个是周期定义，一个是普遍关系，本式是弹簧振子的具体结论，均不是同条件等价写法。",
+    "intuition": "周期由质量和劲度系数决定，在理想线性模型中与振幅、初相位无关，$T=2\\pi\\sqrt{\\dfrac{m}{k}}$。",
+    "equivNotes": "原资料还列有周期定义 $x(t)=x(t+T)$ 与 $T=\\dfrac{2\\pi}{\\omega}$；一个是周期定义，一个是普遍关系，本式是弹簧振子的具体结论，均不是同条件等价写法。",
     "memoryTip": "质量越大惯性越大、周期越长；弹簧越硬（$k$ 越大）恢复越快、周期越短。",
     "enrichmentLevel": "basic"
   },
@@ -192,7 +192,7 @@ export const SEED_FORMULAS = [
       "\\omega=\\sqrt{\\dfrac{k}{m}}"
     ],
     "symbols": "$\\omega$ 为圆频率，单位 $\\mathrm{rad\\cdot s^{-1}}$；$k$ 为弹簧劲度系数，单位 $\\mathrm{N/m}$；$m$ 为振子质量，单位 $\\mathrm{kg}$。",
-    "conditions": "弹簧振子（线性回复力，轻弹簧、振子质量 m 集中）；在弹性限度内。单摆与复摆不适用本式，分别见 F9-20、F9-24。",
+    "conditions": "轻弹簧、集中质量的线性振子，忽略阻尼及外驱动；$k>0$、$m>0$。单摆和复摆的频率式另见对应条目。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -204,14 +204,17 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "enrichmentLevel": "deep",
-    "intuition": "本式用于「弹簧振子的圆频率」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "在相同位移下，劲度系数越大，回复力越大；质量越大，加速度越小。由 $\\omega=\\sqrt{\\dfrac{k}{m}}$ 可见圆频率随二者的变化。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。"
   },
   {
     "id": "F9-12",
-    "title": "旋转矢量法（概念示意，不单独背诵）",
-    "aliases": [],
+    "title": "简谐运动旋转矢量的轴向投影",
+    "aliases": [
+      "简谐运动旋转矢量的轴向投影",
+      "旋转矢量法（概念示意，不单独背诵）"
+    ],
     "subject": "物理",
     "course": "大学物理（下册）",
     "chapter": "第9章 机械振动与电磁振荡",
@@ -220,12 +223,12 @@ export const SEED_FORMULAS = [
       "机械振动",
       "电磁振荡"
     ],
-    "latex": "\\vec{A}",
+    "latex": "x=A\\cos(\\omega t+\\varphi)",
     "acceptedLatex": [
-      "\\vec{A}"
+      "x=A\\cos(\\omega t+\\varphi)"
     ],
     "symbols": "$\\vec{A}$ 为旋转矢量；$A$ 为振幅；$\\omega$ 为旋转角速度（课件称与振动频率/圆频率对应）；$\\varphi$ 为初相位；$\\omega t+\\varphi$ 为时刻 $t$ 的相位角；$x$ 为投影点在 $x$ 轴上的坐标即简谐运动位移。",
-    "conditions": "简谐运动；矢量在 $Oxy$ 平面内绕原点逆时针匀角速转动；此处 $A$ 是振幅、$\\omega$ 是圆频率。仅作概念讲解与阅读，不进入新学/复习出题队列。",
+    "conditions": "简谐运动；旋转矢量 $\\vec A$ 的长度等于振幅 $A$，在 $Oxy$ 平面内绕原点 $O$ 以角速度 $\\omega$ 逆时针匀速转动；$t=0$ 时它与 $x$ 轴正方向夹角为初相位 $\\varphi$；$t$ 时刻转过角 $\\omega t$，相位角为 $\\omega t+\\varphi$。相位与角度均用弧度。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -236,11 +239,11 @@ export const SEED_FORMULAS = [
     "order": 6,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "旋转矢量法是描述简谐运动的几何工具，不是一条待默写的公式。取长度等于振幅 $A$ 的矢量 $\\vec A$，$t=0$ 时与 $x$ 轴夹角为 $\\varphi$，以角速度 $\\omega$ 逆时针匀速转动；$t$ 时刻相位为 $\\omega t+\\varphi$，端点在 $x$ 轴上的投影为 $x=A\\cos(\\omega t+\\varphi)$。考试可用它求初相位、相位差与合振动。",
-    "equivNotes": "本条目是概念图，不代表公式 $\\vec A$；其对应投影关系为 $x=A\\cos(\\omega t+\\varphi)$，已在 F9-02/F9-03 中学习。",
-    "memoryTip": "“矢量转圈、投影振动”：$x$ 轴投影就是位移；初相看 $t=0$ 时矢量与 $x$ 轴夹角，注意逆时针方向。",
+    "intuition": "旋转矢量 $\\vec A$ 的长度等于振幅 $A$，以角速度 $\\omega$ 绕原点逆时针匀速转动。$t$ 时刻矢量与 $x$ 轴正方向夹角为相位 $\\omega t+\\varphi$，其端点在 $x$ 轴上的投影为 $x=A\\cos(\\omega t+\\varphi)$，即简谐运动的位移。旋转矢量法能把相位关系化为几何关系，可用于求初相位、相位差与同频简谐振动的合成。",
+    "equivNotes": "$\\vec A$ 表示长度为 $A$ 的旋转矢量；其在 $x$ 轴上的投影为主式。此式描述投影坐标。",
+    "memoryTip": "“矢量转圈、投影振动”：$x$ 轴上的投影就是位移；初相看 $t=0$ 时矢量与 $x$ 轴正方向的夹角，注意逆时针为正、用弧度。",
     "enrichmentLevel": "basic",
-    "quizEnabled": false
+    "quizEnabled": true
   },
   {
     "id": "F9-20",
@@ -259,7 +262,7 @@ export const SEED_FORMULAS = [
       "\\omega=\\sqrt{\\dfrac{g}{l}}"
     ],
     "symbols": "$\\omega$ 为圆频率；$g$ 为重力加速度；$l$ 为摆长（悬点到摆球质心距离）；$T$ 为周期，$T=\\dfrac{2\\pi}{\\omega}$。",
-    "conditions": "单摆小角振动（$\\theta<5^{\\circ}$）；摆球质量可视为集中质点、摆线不可伸长、质量不计；在小角近似下运动近似为简谐运动。",
+    "conditions": "理想单摆自由振动，摆线轻且不可伸长，摆球可视作质点，忽略阻尼；角位移以弧度计，且足够小使 $\\sin\\theta\\approx\\theta$（如振幅不超过 $5^{\\circ}$）。",
     "derivation": "重力对悬点的力矩 $M=-mgl\\sin\\theta$。小角 $\\sin\\theta\\approx\\theta$，得 $M\\approx-mgl\\theta$。由定轴转动定律 $J\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}=M$，单摆对悬点 $J=ml^2$，故 $\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}\\approx-\\dfrac{g}{l}\\theta$。对照 $\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}=-\\omega^2\\theta$，得 $\\omega^2=\\dfrac{g}{l}$。",
     "commonMistakes": "漏掉小角条件 $\\theta<5^{\\circ}$；把摆长 $l$ 当成摆线长（应为悬点到摆球重心的距离）；误以为摆球越重周期越短；把 $T$ 与 $\\omega$ 直接互换而漏掉系数 $2\\pi$（正确关系 $T=\\dfrac{2\\pi}{\\omega}$）。",
     "example": "$l=1.00\\,\\mathrm{m}$，取 $g=9.80\\,\\mathrm{m/s^2}$：$T=2\\pi\\sqrt{\\dfrac{1.00}{9.80}}\\approx2.01\\,\\mathrm{s}$，$\\omega=\\sqrt{\\dfrac{g}{l}}\\approx3.13\\,\\mathrm{rad/s}$。",
@@ -270,7 +273,7 @@ export const SEED_FORMULAS = [
     "order": 7,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "小角时切向回复力近似与角位移成正比，恢复力矩提供“角谐振动”，圆频率只由摆长 $l$ 和重力加速度 $g$ 决定；周期为 $T=2\\pi\\sqrt{\\dfrac{l}{g}}$，与摆球质量和（小）振幅无关。",
+    "intuition": "小角近似下，切向回复力与角位移成正比，$\\omega=\\sqrt{\\dfrac{g}{l}}$，$T=2\\pi\\sqrt{\\dfrac{l}{g}}$。近似周期与质量无关，且近似不随小振幅改变。",
     "equivNotes": "$\\omega^2=\\dfrac{g}{l}$、$\\omega=\\sqrt{\\dfrac{g}{l}}$ 与 $T=2\\pi\\sqrt{\\dfrac{l}{g}}$ 是同一结论的等价写法；$\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}=-\\omega^2\\theta$ 是它满足的微分方程，$\\theta=\\theta_m\\cos(\\omega t+\\varphi)$ 是振动解。默写主式即可，其他内容用于核对推导。",
     "memoryTip": "摆长越长越慢（$l$ 在分子时 $T$ 变大），重力越强越快；单摆 $T\\propto\\sqrt l$，与质量无关。",
     "enrichmentLevel": "deep"
@@ -293,9 +296,9 @@ export const SEED_FORMULAS = [
     ],
     "symbols": "$\\theta$ 为摆的角位移（相对平衡位置）；$t$ 为时间；$\\omega$ 为圆频率；$J$ 为对转轴的转动惯量；$m$ 为质量；$g$ 为重力加速度；$l$ 为质心到转轴的距离。",
     "conditions": "复摆（绕固定水平轴转动的刚体）在 $\\theta<5^{\\circ}$ 小角近似下自由摆动；无阻尼；重力矩提供回复力矩。",
-    "derivation": "重力矩大小 $mgl\\sin\\theta$，小角 $\\sin\\theta\\approx\\theta$，方向与 $\\theta$ 相反：$M\\approx-mgl\\theta$。由 $J\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}=M$ 得 $\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}=-\\dfrac{mgl}{J}\\theta$。对照 $\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}=-\\omega^2\\theta$，得 $\\omega=\\sqrt{mgl/J}$。",
-    "commonMistakes": "把 $l$ 当成刚体长度（应为质心到转轴距离）；$J$ 用了对质心的转动惯量而不是对同一转轴的转动惯量；漏掉小角近似；把复摆直接套成 $\\sqrt{g/l}$（那是单摆的特例）。",
-    "example": "质量 $m$、长 $L$ 的均匀细杆绕一端：$l=L/2$，$J=\\frac13mL^2$，所以 $\\omega=\\sqrt{mg(L/2)/(\\frac13mL^2)}=\\sqrt{3g/(2L)}$，$T=2\\pi\\sqrt{2L/(3g)}$。",
+    "derivation": "重力矩 $M=-mgl\\sin\\theta$。小角时 $M\\approx-mgl\\theta$。由 $J\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}=M$，得 $\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}\\approx-\\dfrac{mgl}{J}\\theta$。在线性化模型中令 $\\omega^2=\\dfrac{mgl}{J}$。",
+    "commonMistakes": "把 $l$ 当成刚体长度（应为质心到转轴距离）；$J$ 用了对质心的转动惯量而不是对同一转轴的转动惯量；漏掉小角近似；把复摆直接套成 $\\sqrt{\\dfrac{g}{l}}$（那是单摆的特例）。",
+    "example": "均匀细杆长 $L$，绕一端水平轴小幅摆动，$l=\\dfrac{L}{2}$、$J=\\dfrac{1}{3}mL^2$，故 $\\omega=\\sqrt{\\dfrac{3g}{2L}}$、$T=2\\pi\\sqrt{\\dfrac{2L}{3g}}$。",
     "source": "9-3 p.4；标题/写法已按课程资料与通行定义在 2026-12-25 纠正（原题名：复摆的圆频率、周期与角谐振动）",
     "auditStatus": "checked",
     "highRisk": true,
@@ -303,8 +306,8 @@ export const SEED_FORMULAS = [
     "order": 8,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "小角时重力矩近似为 $-mgl\\,\\theta$，与角位移方向相反；由转动定律 $J\\dfrac{\\mathrm d^2\\theta}{\\mathrm dt^2}=-mgl\\,\\theta$ 得角简谐振动微分方程，圆频率 $\\omega=\\sqrt{mgl/J}$（见 F9-24），周期 $T=2\\pi\\sqrt{J/(mgl)}$。",
-    "equivNotes": "本条目只保留复摆的角简谐振动微分方程；圆频率 $\\omega=\\sqrt{mgl/J}$ 见 F9-24，周期由 $T=2\\pi/\\omega$ 得，不把多个公式混作等价写法。",
+    "intuition": "小角时重力矩近似为 $-mgl\\,\\theta$，与角位移方向相反；由转动定律 $J\\dfrac{\\mathrm{d}^2\\theta}{\\mathrm{d}t^2}=-mgl\\,\\theta$ 得角简谐振动微分方程，圆频率 $\\omega=\\sqrt{\\dfrac{mgl}{J}}$（见 F9-24），周期 $T=2\\pi\\sqrt{\\dfrac{J}{mgl}}$。",
+    "equivNotes": "本条目只保留复摆的角简谐振动微分方程；圆频率 $\\omega=\\sqrt{\\dfrac{mgl}{J}}$ 见 F9-24，周期由 $T=\\dfrac{2\\pi}{\\omega}$ 得，不把多个公式混作等价写法。",
     "memoryTip": "复摆先抓转动定律：力矩除以转动惯量；$\\theta$ 小角近似 $\\sin\\theta\\approx\\theta$，负号不能丢。",
     "enrichmentLevel": "deep"
   },
@@ -325,10 +328,10 @@ export const SEED_FORMULAS = [
       "\\omega=\\sqrt{\\dfrac{mgl}{J}}"
     ],
     "symbols": "$\\omega$ 为圆频率；$m$ 为复摆质量；$g$ 为重力加速度；$l$ 为质心到转轴的距离；$J$ 为复摆对转轴的转动惯量。",
-    "conditions": "复摆（绕固定水平轴转动的刚体）在 $\\theta<5^{\\circ}$ 小角近似下的自由振动。不是弹簧振子或单摆的通用式。",
-    "derivation": "重力矩 $M=-mgl\\sin\\theta\\approx-mgl\\theta$，转动定律 $J\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}=M$，故 $\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}=-(mgl/J)\\theta$，与 $\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}=-\\omega^2\\theta$ 比较即得。",
+    "conditions": "刚体绕固定水平轴在稳定平衡位置附近自由小幅摆动，忽略阻尼；角位移以弧度计，满足 $\\sin\\theta\\approx\\theta$。",
+    "derivation": "重力矩 $M=-mgl\\sin\\theta\\approx-mgl\\theta$，转动定律 $J\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}=M$，故 $\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}=-\\dfrac{mgl}{J}\\theta$，与 $\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}=-\\omega^2\\theta$ 比较即得。",
     "commonMistakes": "把三个 $\\omega$ 公式混背；$l$ 误作杆长或摆线长；$J$ 与转轴不对应；忽略 $\\theta<5^{\\circ}$ 条件。",
-    "example": "均匀细杆绕一端（长 $L$）：$l=L/2$，$J=mL^2/3$，$\\omega=\\sqrt{3g/(2L)}$。若误用单摆式 $\\sqrt{g/l}=\\sqrt{2g/L}$，结果不同（因 $J\\ne ml^2$）。",
+    "example": "均匀细杆绕一端（长 $L$）：$l=\\dfrac{L}{2}$，$J=\\dfrac{mL^2}{3}$，$\\omega=\\sqrt{\\dfrac{3g}{2L}}$。若误用单摆式 $\\sqrt{\\dfrac{g}{l}}=\\sqrt{\\dfrac{2g}{L}}$，结果不同（因 $J\\ne ml^2$）。",
     "source": "9-3 p.6；2026-12-25 纠错：本式是复摆圆频率，仅保留 $\\omega=\\sqrt{mgl/J}$，并注明 $l$ 为质心到转轴距离；更完整的复摆推导与周期见 F9-22。；标题/写法已按课程资料与通行定义在 2026-12-25 纠正（原题名：弹簧振子、单摆、复摆的圆频率）",
     "auditStatus": "checked",
     "highRisk": false,
@@ -337,8 +340,8 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "enrichmentLevel": "deep",
-    "intuition": "复摆在小角度下做角谐振动，圆频率由重力提供的回复力矩与绕轴转动惯量之比决定：$\\omega=\\sqrt{mgl/J}$。$l$ 是质心到转轴的距离，$J$ 是对该转轴的转动惯量。",
-    "equivNotes": "本条目只保留复摆圆频率的一种写法 $\\omega=\\sqrt{mgl/J}$。周期式、微分方程和振动解见 F9-22；弹簧振子 $\\omega=\\sqrt{k/m}$ 见 F9-09；单摆 $\\omega=\\sqrt{g/l}$ 见 F9-20。三者不是同一公式的等价写法，适用对象不同。",
+    "intuition": "小角近似下回复力矩 $M\\approx-mgl\\theta$，转动方程给出 $\\omega=\\sqrt{\\dfrac{mgl}{J}}$。$J$ 应取关于实际转轴的转动惯量。",
+    "equivNotes": "复摆圆频率见主式；周期为 $T=\\dfrac{2\\pi}{\\omega}$。弹簧振子与单摆分别适用各自模型。",
     "memoryTip": "复摆“$mgl$ 在上、$J$ 在下”；$J$ 越大越慢，$mgl$ 越大越快。与 F9-22 是同一知识点的单式速记版。"
   },
   {
@@ -358,8 +361,8 @@ export const SEED_FORMULAS = [
       "E_{\\mathrm{k}}=\\dfrac{1}{2}m\\omega^{2}A^{2}\\sin^{2}(\\omega t+\\varphi)"
     ],
     "symbols": "$E_{\\mathrm k}$ 为瞬时动能；$m$ 为振子质量；$\\omega$ 为圆频率；$A$ 为振幅；$t$ 为时间；$\\varphi$ 为初相位；$k=m\\omega^2$ 为弹簧劲度系数。",
-    "conditions": "以弹簧振子为代表的线性简谐运动（质量 $m$、圆频率 $\\omega=\\sqrt{k/m}$）；无阻尼。",
-    "derivation": "",
+    "conditions": "以弹簧振子为代表的线性简谐运动（质量 $m$、圆频率 $\\omega=\\sqrt{\\dfrac{k}{m}}$）；无阻尼。",
+    "derivation": "由 $v=-A\\omega\\sin(\\omega t+\\varphi)$，得 $E_{\\mathrm k}=\\dfrac{1}{2}mv^2=\\dfrac{1}{2}m\\omega^2A^2\\sin^2(\\omega t+\\varphi)$。",
     "commonMistakes": "",
     "example": "",
     "source": "9-4 p.1；标题/写法已按课程资料与通行定义在 2026-12-25 纠正（原题名：简谐运动的动能）",
@@ -370,8 +373,8 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "intuition": "把 $v=-A\\omega\\sin(\\omega t+\\varphi)$ 代入 $E_{\\mathrm k}=\\dfrac12 mv^2$，得到动能随时间以 $\\sin^2$ 形式变化。其最大值为 $\\dfrac12 m\\omega^2A^2=\\dfrac12 kA^2=E$，变化角频率为 $2\\omega$（即频率为振动频率的 $2$ 倍）；动能与势能相互转化，总机械能守恒。",
-    "equivNotes": "原资料把 $\\frac12 mv^2$、代入速度、化简结果连写成一条长式；主式只保留最后的动能结果，其余是推导步骤而非不同结论。",
-    "memoryTip": "瞬时动能看 $\\sin^2$（到平衡位置最大）；最大值等于总机械能 $\\frac12 kA^2$；变化频率是 $2\\nu$ 不是 $\\nu$。",
+    "equivNotes": "原资料把 $\\dfrac{1}{2} mv^2$、代入速度、化简结果连写成一条长式；主式只保留最后的动能结果，其余是推导步骤而非不同结论。",
+    "memoryTip": "瞬时动能看 $\\sin^2$（到平衡位置最大）；最大值等于总机械能 $\\dfrac{1}{2} kA^2$；变化频率是 $2\\nu$ 不是 $\\nu$。",
     "enrichmentLevel": "basic"
   },
   {
@@ -392,8 +395,8 @@ export const SEED_FORMULAS = [
     ],
     "symbols": "$E_{\\mathrm p}$ 为瞬时势能；$k$ 为劲度系数；$A$ 为振幅；$\\omega$ 为圆频率；$t$ 为时间；$\\varphi$ 为初相位；$E$ 为总机械能。",
     "conditions": "以弹簧振子为例的简谐运动（线性回复力 $F=-kx$ 是保守力）；无阻尼；取平衡位置为势能零点，$x=A\\cos(\\omega t+\\varphi)$。",
-    "derivation": "由 $x=A\\cos(\\omega t+\\varphi)$ 与 $k=m\\omega^2$，$E_p=\\frac12kx^2=\\frac12kA^2\\cos^2(\\omega t+\\varphi)$；$E_k=\\frac12kA^2\\sin^2(\\omega t+\\varphi)$。相加并用 $\\sin^2+\\cos^2=1$，得 $E=E_k+E_p=\\frac12kA^2$。",
-    "commonMistakes": "把任意时刻的势能写成 $\\frac12kA^2$（那是总能或最大势能）；误以为总机械能随时间周期变化；忘记总能量与振幅的平方成正比。",
+    "derivation": "代入 $x=A\\cos(\\omega t+\\varphi)$，得 $E_{\\mathrm p}=\\dfrac{1}{2}kA^2\\cos^2(\\omega t+\\varphi)$。由 $k=m\\omega^2$，$E_{\\mathrm k}=\\dfrac{1}{2}kA^2\\sin^2(\\omega t+\\varphi)$，相加得总能量。",
+    "commonMistakes": "把任意时刻的势能写成 $\\dfrac{1}{2}kA^2$（那是总能或最大势能）；误以为总机械能随时间周期变化；忘记总能量与振幅的平方成正比。",
     "example": "在平衡位置 $x=0$ 处势能为 0、动能最大；在最大位移处速度为零、势能等于总能量。",
     "source": "9-4 p.2、9-4 p.4；标题/写法已按课程资料与通行定义在 2026-12-25 纠正（原题名：简谐运动的势能与机械能）",
     "auditStatus": "checked",
@@ -402,9 +405,9 @@ export const SEED_FORMULAS = [
     "order": 11,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "弹性势能 $E_{\\mathrm p}=\\dfrac12 kx^2$，代入位移得势能随时间按 $\\cos^2$ 变化；最大势能 $\\dfrac12 kA^2$ 等于总机械能 $E$。总机械能 $E=E_{\\mathrm k}+E_{\\mathrm p}=\\dfrac12 kA^2$ 恒定，动能与势能互补并以 $2\\omega$ 变化。",
-    "equivNotes": "原资料同栏还列有总机械能 $E=E_{\\mathrm k}+E_{\\mathrm p}=\\frac12 kA^2$；本式是瞬时势能，总能量守恒关系放在讲解中，不混作同一公式的等价写法。",
-    "memoryTip": "位移最大时势能最大、动能为零；势能与动能都按 $\\cos^2/\\sin^2$ 变，但总机械能不变。",
+    "intuition": "由 $E_{\\mathrm p}=\\dfrac{1}{2}kx^2$，代入位移得主式。无阻尼时 $E=E_{\\mathrm k}+E_{\\mathrm p}=\\dfrac{1}{2}kA^2$ 恒定。",
+    "equivNotes": "原资料同栏还列有总机械能 $E=E_{\\mathrm k}+E_{\\mathrm p}=\\dfrac{1}{2} kA^2$；本式是瞬时势能，总能量守恒关系放在讲解中，不混作同一公式的等价写法。",
+    "memoryTip": "位移最大时势能最大、动能为零；势能与动能都按 $\\dfrac{\\cos^2}{\\sin^2}$ 变，但总机械能不变。",
     "enrichmentLevel": "deep"
   },
   {
@@ -435,9 +438,9 @@ export const SEED_FORMULAS = [
     "order": 12,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "简谐运动总机械能 $E=\\dfrac12 kA^2$。当 $E_{\\mathrm k}=E_{\\mathrm p}$ 时，二者各占一半：$\\dfrac12 kx^2=\\dfrac12 E=\\dfrac14 kA^2$，解得 $x=\\pm\\dfrac{A}{\\sqrt2}$；此时动能、势能各为总能量的 $\\dfrac12$。",
-    "equivNotes": "原资料由 $E_{\\mathrm k}=E_{\\mathrm p}$ 出发，结合 $E_{\\mathrm p}=\\frac12 kx^2$ 与总能 $E=\\frac12 kA^2$ 得位置；$E_{\\mathrm k}=E_{\\mathrm p}$ 是条件，不是最终位置结论。",
-    "memoryTip": "能量减半位置是 $x=\\pm A/\\sqrt2\\approx0.707A$，不是 $A/2$；记住“$\\frac12$ 能量→$\\frac{1}{\\sqrt2}$ 振幅”。",
+    "intuition": "由 $E=\\dfrac{1}{2}kA^2$，当动能与势能相等时，$\\dfrac{1}{2}kx^2=\\dfrac{1}{4}kA^2$，得 $x=\\pm\\dfrac{A}{\\sqrt{2}}$。",
+    "equivNotes": "由 $E_{\\mathrm k}=E_{\\mathrm p}$ 和 $E_{\\mathrm p}=\\dfrac{1}{2}kx^2$ 可求位置；等能条件是求解起点。",
+    "memoryTip": "半能量对应位移大小 $\\dfrac{A}{\\sqrt{2}}$，约为 $0.707A$。",
     "enrichmentLevel": "basic"
   },
   {
@@ -470,7 +473,7 @@ export const SEED_FORMULAS = [
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "intuition": "合振动 $x=x_1+x_2=A\\cos(\\omega t+\\varphi)$，合振幅用余弦定理（或两个旋转矢量首尾相接）求得：$A^2=A_1^2+A_2^2+2A_1A_2\\cos(\\varphi_2-\\varphi_1)$。同相时 $A=A_1+A_2$，反相时 $A=|A_1-A_2|$。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
-    "memoryTip": "把两分振动看成两个旋转矢量，用余弦定理：第三边平方=两邻边平方和+2倍积乘夹角余弦（注意这里是 $\\cos\\Delta\\varphi$）。",
+    "memoryTip": "用同频旋转矢量相加，合振幅平方为 $A_1^2+A_2^2+2A_1A_2\\cos\\Delta\\varphi$。",
     "enrichmentLevel": "basic"
   },
   {
@@ -490,7 +493,7 @@ export const SEED_FORMULAS = [
       "\\Delta\\varphi=\\varphi_{2}-\\varphi_{1}=2k\\pi\\ (k=0,\\pm1,\\pm2,\\cdots)"
     ],
     "symbols": "$\\Delta\\varphi=\\varphi_2-\\varphi_1$ 为恒定相位差；$k$ 为整数；$A,A_1,A_2$ 分别为合振幅与两分振幅。",
-    "conditions": "两个同方向、同频率简谐运动；初相位差为 $2\\pi$ 的整数倍。",
+    "conditions": "两个同方向、同频率的简谐运动，$\\Delta\\varphi=2k\\pi$，$k$ 为整数。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -534,7 +537,7 @@ export const SEED_FORMULAS = [
     "order": 15,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "由 $A=\\sqrt{A_1^2+A_2^2+2A_1A_2\\cos\\Delta\\varphi}$ 可得：同相 $\\Delta\\varphi=0$ 时最大 $A_1+A_2$；反相 $\\Delta\\varphi=\\pi$ 时最小 $|A_1-A_2|$；一般相位差介于二者之间，故有闭区间 $|A_1-A_2|\\le A\\le A_1+A_2$。",
+    "intuition": "由合振幅式及 $-1\\le\\cos\\Delta\\varphi\\le1$，得 $|A_1-A_2|\\le A\\le A_1+A_2$。同相取上限，反相取下限。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "合振幅“两头取到、中间连续”：最大同向相加，最小反向相减，符号是 $\\le$ 不是严格小于。",
     "enrichmentLevel": "basic"
@@ -556,7 +559,7 @@ export const SEED_FORMULAS = [
       "\\nu_{\\text{拍}}=|\\nu_{2}-\\nu_{1}|,\\qquad T_{\\text{拍}}=\\dfrac{1}{|\\nu_{2}-\\nu_{1}|}=\\dfrac{2\\pi}{|\\omega_{2}-\\omega_{1}|}"
     ],
     "symbols": "$\\nu_{\\text{拍}}$ 为拍频；$T_{\\text{拍}}$ 为拍周期；$\\nu_1,\\nu_2$ 为两分振动频率；$\\omega_1,\\omega_2$ 为对应圆频率。",
-    "conditions": "两个同方向、振幅相等或接近相等、频率非常接近（$|\\nu_2-\\nu_1|\\ll\\nu_1+\\nu_2$）的简谐运动；合振幅随时间周期性忽大忽小形成拍。",
+    "conditions": "同方向、频率接近且不相等的两简谐振动叠加；等幅时包络谷值为零，近等幅时谷值非零。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -567,7 +570,7 @@ export const SEED_FORMULAS = [
     "order": 16,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "合振幅按 $A(t)=\\left|2A_1\\cos\\left(\\pi(\\nu_2-\\nu_1)t\\right)\\right|$ 缓慢变化（设 $A_1=A_2$），振幅包络每经过一个周期出现一次最大，因此拍频等于两频率之差 $|\\nu_2-\\nu_1|$，拍周期为其倒数 $1/|\\nu_2-\\nu_1|$。不要把两频率的平均值 $\\frac{\\nu_1+\\nu_2}{2}$ 当作拍频。",
+    "intuition": "等幅时合振幅包络为 $2A_1\\left|\\cos\\left(\\pi(\\nu_2-\\nu_1)t+\\dfrac{\\varphi_2-\\varphi_1}{2}\\right)\\right|$。相邻包络极大值间隔 $T_{\\text{拍}}=\\dfrac{1}{|\\nu_2-\\nu_1|}$；平均频率 $\\dfrac{\\nu_1+\\nu_2}{2}$ 不是拍频。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
     "memoryTip": "拍是“合振幅的调制频率”，取两频之差；$\\Delta\\nu$ 越小拍周期越长。",
     "enrichmentLevel": "basic"
@@ -591,10 +594,10 @@ export const SEED_FORMULAS = [
       "\\dfrac{\\mathrm{d}^{2}q}{\\mathrm{d}t^{2}}=-\\dfrac{1}{LC}q"
     ],
     "symbols": "$q$ 为电容器极板电荷量；$L$ 为自感系数；$C$ 为电容；$t$ 为时间；$i=\\dfrac{\\mathrm{d}q}{\\mathrm{d}t}$ 为回路电流；$\\omega=\\dfrac{1}{\\sqrt{LC}}$ 为圆频率。",
-    "conditions": "无阻尼自由 $LC$ 振荡电路：回路电阻为零、无外接电动势、电磁能量守恒；选择电荷/电流参考方向后 $i=\\mathrm dq/\\mathrm dt$。",
-    "derivation": "1. 电感两端电压为 $L\\,\\mathrm{d}i/\\mathrm{d}t$，与电容电压平衡：$-L\\,\\mathrm{d}i/\\mathrm{d}t=q/C$。2. 电流 $i=\\mathrm{d}q/\\mathrm{d}t$。3. 对时间求导并代入，得 $\\mathrm{d}^2q/\\mathrm{d}t^2=-\\dfrac{1}{LC}q$。4. 与 $\\dfrac{\\mathrm{d}^{2}q}{\\mathrm{d}t^{2}}=-\\omega^2q$ 比较得 $\\omega=1/\\sqrt{LC}$，$T=2\\pi\\sqrt{LC}$。",
-    "commonMistakes": "把 $\\omega$ 写成 $\\sqrt{LC}$ 或 $1/(LC)$；把圆频率 $\\omega$ 当频率 $\\nu$（$\\omega=2\\pi\\nu$）；认为有电阻时仍等幅振荡（有阻尼时应另加 $R$ 项）。",
-    "example": "$L=1.0\\,\\mathrm{mH}$、$C=1.0\\,\\mu\\mathrm{F}$：$T=2\\pi\\sqrt{LC}=2\\pi\\sqrt{10^{-3}\\cdot10^{-6}}\\approx1.99\\times10^{-4}\\,\\mathrm{s}$，$\\nu=1/T\\approx5.03\\,\\mathrm{kHz}$。",
+    "conditions": "无阻尼自由 $LC$ 回路，无外电源；选择使 $i=\\dfrac{\\mathrm{d}q}{\\mathrm{d}t}$ 成立的电荷与电流参考方向。",
+    "derivation": "选择使 $i=\\dfrac{\\mathrm{d}q}{\\mathrm{d}t}$ 成立的参考方向。由回路方程 $L\\dfrac{\\mathrm{d}i}{\\mathrm{d}t}+\\dfrac{q}{C}=0$，代入电流定义得主式。比较简谐方程得 $\\omega=\\dfrac{1}{\\sqrt{LC}}$。",
+    "commonMistakes": "把 $\\omega$ 写成 $\\sqrt{LC}$ 或 $\\dfrac{1}{LC}$；把圆频率 $\\omega$ 当频率 $\\nu$（$\\omega=2\\pi\\nu$）；认为有电阻时仍等幅振荡（有阻尼时应另加 $R$ 项）。",
+    "example": "$L=1.0\\,\\mathrm{mH}$、$C=1.0\\,\\mathrm{\\mu F}$ 时，$T=2\\pi\\sqrt{LC}\\approx1.99\\times10^{-4}\\,\\mathrm{s}$，$\\nu=\\dfrac{1}{T}\\approx5.03\\,\\mathrm{kHz}$。",
     "source": "9-7 p.2；标题/写法已按课程资料与通行定义在 2026-12-25 纠正（原题名：无阻尼 $LC$ 电磁振荡的振荡方程）",
     "auditStatus": "checked",
     "highRisk": false,
@@ -602,9 +605,9 @@ export const SEED_FORMULAS = [
     "order": 17,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "由自感电压与电容电压的关系 $-L\\dfrac{\\mathrm di}{\\mathrm dt}=\\dfrac qC$ 及 $i=\\dfrac{\\mathrm dq}{\\mathrm dt}$ 得 $LC\\dfrac{\\mathrm d^2q}{\\mathrm dt^2}+q=0$。该方程与简谐运动微分方程同形，通解 $q=Q_0\\cos(\\omega t+\\varphi)$，$\\omega=\\dfrac{1}{\\sqrt{LC}}$，$T=2\\pi\\sqrt{LC}$。",
+    "intuition": "由 $-L\\dfrac{\\mathrm{d}i}{\\mathrm{d}t}=\\dfrac{q}{C}$ 及 $i=\\dfrac{\\mathrm{d}q}{\\mathrm{d}t}$ 得 $LC\\dfrac{\\mathrm{d}^{2}q}{\\mathrm{d}t^{2}}+q=0$。其解为 $q=Q_0\\cos(\\omega t+\\varphi)$，其中 $\\omega=\\dfrac{1}{\\sqrt{LC}}$、$T=2\\pi\\sqrt{LC}$。",
     "equivNotes": "原资料从基尔霍夫电压关系出发，经电流定义得到二阶微分方程，并给出通解与周期；本式只保留核心振荡方程，其余是推导结论，不作为等价写法。",
-    "memoryTip": "LC 振荡方程与弹簧振子 $d^2x/dt^2=-k x/m$ 同形：$L\\leftrightarrow m$，$C\\leftrightarrow 1/k$，$q\\leftrightarrow x$。",
+    "memoryTip": "电荷对应位移，电流对应速度；$L$ 对应质量，$C$ 对应劲度系数的倒数。",
     "enrichmentLevel": "deep"
   },
   {
@@ -624,7 +627,7 @@ export const SEED_FORMULAS = [
       "E=E_{\\mathrm{e}}+E_{\\mathrm{m}}=\\dfrac{Q_{0}^{2}}{2C}=\\dfrac{1}{2}LI_{0}^{2}"
     ],
     "symbols": "$E$ 为电磁振荡总能量；$E_{\\mathrm e}=\\dfrac{q^2}{2C}$ 为电场能；$E_{\\mathrm m}=\\dfrac12 Li^2$ 为磁场能；$Q_0$ 为最大电荷量；$I_0$ 为最大电流；$L$ 为自感系数；$C$ 为电容。",
-    "conditions": "无阻尼自由 LC 振荡（回路电阻为零、无外加电源）；$t=0$ 时电容电压最大 $U_0$、电流为零，使 $q=Q_0\\cos(\\omega t+\\varphi)$、$i=-\\omega Q_0\\sin(\\omega t+\\varphi)$；能量守恒。",
+    "conditions": "理想无阻尼自由 LC 回路，无外电源；$Q_0$、$I_0$ 分别为电荷和电流的振幅，$I_0=\\omega Q_0$。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -656,8 +659,8 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "\\nu=\\dfrac{1}{2\\pi\\sqrt{LC}},\\qquad I_{0}=\\sqrt{\\dfrac{C}{L}}\\,U_{0}"
     ],
-    "symbols": "$\\nu$ 为振荡频率（Hz）；$L$ 为自感系数（H）；$C$ 为电容（F）；$U_0$ 为电容器最大电压，$Q_0=CU_0$ 为最大电荷；$I_0$ 为最大回路电流；$\\omega=2\\pi\\nu=1/\\sqrt{LC}$。",
-    "conditions": "无阻尼自由 LC 电磁振荡；求最大电流时取能量守恒（电场能最大等于磁场能最大），或由 $I_0=\\omega Q_0$ 且 $Q_0=CU_0$ 推出。",
+    "symbols": "$\\nu$ 为振荡频率（Hz）；$L$ 为自感系数（H）；$C$ 为电容（F）；$U_0$ 为电容器最大电压，$Q_0=CU_0$ 为最大电荷；$I_0$ 为最大回路电流；$\\omega=2\\pi\\nu=\\dfrac{1}{\\sqrt{LC}}$。",
+    "conditions": "理想无阻尼自由 LC 振荡；$U_0$、$I_0$ 为非负振幅。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -668,9 +671,9 @@ export const SEED_FORMULAS = [
     "order": 19,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "LC 回路的固有圆频率 $\\omega=\\dfrac1{\\sqrt{LC}}$，振荡频率 $\\nu=\\dfrac{\\omega}{2\\pi}=\\dfrac1{2\\pi\\sqrt{LC}}$。最大电流由最大电场能等于最大磁场能：$\\dfrac{Q_0^2}{2C}=\\dfrac12 LI_0^2\\Rightarrow I_0=\\sqrt{C/L}\\,U_0$。",
+    "intuition": "由 $\\omega=\\dfrac{1}{\\sqrt{LC}}$ 得 $\\nu=\\dfrac{\\omega}{2\\pi}$。由 $\\dfrac{Q_0^2}{2C}=\\dfrac{1}{2}LI_0^2$、$Q_0=CU_0$，得 $I_0=\\sqrt{\\dfrac{C}{L}}U_0$。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
-    "memoryTip": "LC 频率式与弹簧振子 $\\omega=\\sqrt{k/m}$ 类比：$L$ 像质量、$C$ 像劲度系数倒数；$L$ 或 $C$ 越大，振荡越慢。",
+    "memoryTip": "LC 圆频率为 $\\dfrac{1}{\\sqrt{LC}}$；最大电流由电场能与磁场能相等求得。",
     "enrichmentLevel": "basic"
   },
   {
@@ -701,7 +704,7 @@ export const SEED_FORMULAS = [
     "order": 20,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "波每经过一个周期 $T$ 沿传播方向前进一个波长 $\\lambda$：$u=\\lambda/T$。由于频率 $\\nu=1/T$，也可写成 $u=\\lambda\\nu$。注意波从一种介质进入另一种介质时频率由波源决定、通常不变，波速改变会导致波长改变。",
+    "intuition": "一个周期内同一相位点传播一个波长，$u=\\dfrac{\\lambda}{T}=\\lambda\\nu$。静止界面处频率不变，波速变化时波长随之变化。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
     "memoryTip": "“一圈波长一周期”：$\\lambda$ 对应 $T$；频率是每秒圈数，故每秒传播 $\\lambda\\nu$。",
     "enrichmentLevel": "basic"
@@ -722,8 +725,8 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "u=\\sqrt{\\dfrac{K}{\\rho}}"
     ],
-    "symbols": "$u$ 声速，单位 $\\mathrm{m\\cdot s^{-1}}$；$K$ 体积模量；$\\rho$ 气体密度，单位 $\\mathrm{kg\\cdot m^{-3}}$；$\\gamma=C_p/C_V$ 气体摩尔热容之比（无量纲；空气 $\\gamma=1.4$）；$p$ 压强；$R$ 摩尔气体常数，取 $8.31\\ \\mathrm{J\\cdot mol^{-1}\\cdot K^{-1}}$（p.17 代入值）；$T$ 热力学温度，单位 $\\mathrm{K}$；$M$ 摩尔质量，空气 $M=2.89\\times10^{-2}\\ \\mathrm{kg\\cdot mol^{-1}}$；$C_p$、$C_V$ 定压、定容摩尔热容",
-    "conditions": "声波在空气中的传播过程可看作绝热过程；视空气为理想气体",
+    "symbols": "$u$ 为声速（$\\mathrm{m/s}$）；$K$ 为绝热体积模量（$\\mathrm{Pa}$）；$\\rho$ 为密度（$\\mathrm{kg/m^3}$）；$\\gamma=\\dfrac{C_p}{C_V}$；$p$ 为压强，$T$ 为绝对温度，$M$ 为摩尔质量，$R$ 为摩尔气体常量。",
+    "conditions": "均匀气体中小振幅纵向声波，压缩与膨胀近似绝热。$K$ 为绝热体积模量，$\\rho$ 为平衡密度。理想气体有 $u=\\sqrt{\\dfrac{\\gamma p}{\\rho}}=\\sqrt{\\dfrac{\\gamma RT}{M}}$。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -734,7 +737,7 @@ export const SEED_FORMULAS = [
     "order": 21,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "在气体（小振幅声波）中波速 $u=\\sqrt{K/\\rho}$，其中 $K$ 为介质的体积模量、$\\rho$ 为密度；声波是纵波，靠压强的压缩与膨胀在气体中传播。温度一定时理想气体中声速主要由绝对温度决定，与密度、压强各自不成单调反比。",
+    "intuition": "在气体（小振幅声波）中波速 $u=\\sqrt{\\dfrac{K}{\\rho}}$，其中 $K$ 为介质的体积模量、$\\rho$ 为密度；声波是纵波，靠压强的压缩与膨胀在气体中传播。温度一定时理想气体中声速主要由绝对温度决定，与密度、压强各自不成单调反比。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
     "memoryTip": "波速由介质“弹性/惯性”决定：模量 $K$ 越大越硬传得越快，密度 $\\rho$ 越大越懒传得越慢。",
     "enrichmentLevel": "basic"
@@ -751,15 +754,15 @@ export const SEED_FORMULAS = [
       "机械波",
       "电磁波"
     ],
-    "latex": "y_P=y_O(t-\\Delta t)=A\\cos[\\omega(t-\\Delta t)+\\varphi]=A\\cos\\left[\\omega\\left(t-\\dfrac{x}{u}\\right)+\\varphi\\right]",
+    "latex": "y(x,t)=y_O\\left(t-\\dfrac{x}{u}\\right)=A\\cos\\left[\\omega\\left(t-\\dfrac{x}{u}\\right)+\\varphi\\right]",
     "acceptedLatex": [
-      "y_P=y_O(t-\\Delta t)=A\\cos[\\omega(t-\\Delta t)+\\varphi]=A\\cos\\left[\\omega\\left(t-\\dfrac{x}{u}\\right)+\\varphi\\right]"
+      "y(x,t)=y_O\\left(t-\\dfrac{x}{u}\\right)=A\\cos\\left[\\omega\\left(t-\\dfrac{x}{u}\\right)+\\varphi\\right]"
     ],
-    "symbols": "$y$ 质点位移，单位 $\\mathrm{m}$；$A$ 振幅，单位 $\\mathrm{m}$；$\\omega=2\\pi/T=2\\pi\\nu$ 角频率，单位 $\\mathrm{rad\\cdot s^{-1}}$；$t$ 时间，单位 $\\mathrm{s}$；$x$ 质点坐标，单位 $\\mathrm{m}$；$u$ 波速，单位 $\\mathrm{m\\cdot s^{-1}}$；$\\varphi$ 初相位，单位 $\\mathrm{rad}$",
-    "conditions": "沿 $x$ 轴正方向传播的平面简谐波（波线上任一点 $P$ 的振动比 $O$ 点落后 $\\Delta t=x/u$）",
-    "derivation": "传播距离 $x$ 所需时间 $\\Delta t=x/u$。$P$ 点在 $t$ 时刻的位移等于 $O$ 点在 $t-\\Delta t$ 时刻的位移：$y_P(t)=y_O(t-\\Delta t)=A\\cos[\\omega(t-\\Delta t)+\\varphi]$。代入 $\\Delta t=x/u$ 即得主式。",
-    "commonMistakes": "把 $+x$ 传播的波函数写成 $t+x/u$（那是 $-x$ 方向）；混用波速 $u$ 与质点振动速度；漏写 $\\varphi$ 或把它当成 $x$ 的函数；把 $A$ 写成随 $x$ 变化（平面简谐波在无吸收时振幅不变，球面波才随距离衰减）。",
-    "example": "沿 $+x$ 传播，$A=0.02\\,\\mathrm{m}$、$\\omega=2\\pi\\,\\mathrm{rad/s}$、$u=2\\,\\mathrm{m/s}$、$\\varphi=0$：$y=0.02\\cos[2\\pi(t-x/2)]\\,\\mathrm{m}$。",
+    "symbols": "$y$ 质点位移，单位 $\\mathrm{m}$；$A$ 振幅，单位 $\\mathrm{m}$；$\\omega=\\dfrac{2\\pi}{T}=2\\pi\\nu$ 角频率，单位 $\\mathrm{rad\\cdot s^{-1}}$；$t$ 时间，单位 $\\mathrm{s}$；$x$ 质点坐标，单位 $\\mathrm{m}$；$u$ 波速，单位 $\\mathrm{m\\cdot s^{-1}}$；$\\varphi$ 初相位，单位 $\\mathrm{rad}$",
+    "conditions": "均匀介质中沿 $+x$ 方向传播、无衰减的平面简谐行波；$O$ 为 $x=0$，$y_O(t)$ 为原点振动。",
+    "derivation": "传播距离 $x$ 所需时间 $\\Delta t=\\dfrac{x}{u}$。$P$ 点在 $t$ 时刻的位移等于 $O$ 点在 $t-\\Delta t$ 时刻的位移：$y_P(t)=y_O(t-\\Delta t)=A\\cos[\\omega(t-\\Delta t)+\\varphi]$。代入 $\\Delta t=\\dfrac{x}{u}$ 即得主式。",
+    "commonMistakes": "把 $+x$ 传播的波函数写成 $t+\\dfrac{x}{u}$（那是 $-x$ 方向）；混用波速 $u$ 与质点振动速度；漏写 $\\varphi$ 或把它当成 $x$ 的函数；把 $A$ 写成随 $x$ 变化（平面简谐波在无吸收时振幅不变，球面波才随距离衰减）。",
+    "example": "沿 $+x$ 传播，$A=0.02\\,\\mathrm{m}$、$\\omega=2\\pi\\,\\mathrm{rad/s}$、$u=2\\,\\mathrm{m/s}$、$\\varphi=0$：$y=0.02\\cos[2\\pi(t-\\dfrac{x}{2})]\\,\\mathrm{m}$。",
     "source": "10-2 p.3、p.5；标题/写法已按课程资料与通行定义在 2026-12-25 纠正（原题名：沿 $x$ 轴正方向传播的平面简谐波波函数）",
     "auditStatus": "checked",
     "highRisk": false,
@@ -767,9 +770,9 @@ export const SEED_FORMULAS = [
     "order": 22,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "波沿 $+x$ 方向以速度 $u$ 传播时，坐标 $x$ 处的质点比原点 $O$ 晚一段时间才重复同样的振动；它此刻的相位等于 $O$ 在 $t-x/u$ 时刻的相位，所以余弦中是 $\\omega(t-x/u)+\\varphi$。",
-    "equivNotes": "主式含 $\\Delta t=x/u$ 的中间记号，去掉它就是常用写法 $y=A\\cos[\\omega(t-x/u)+\\varphi]$。用 $\\omega/u=2\\pi/\\lambda$ 可改写为 $A\\cos(\\omega t-2\\pi x/\\lambda+\\varphi)$，二者等价。",
-    "memoryTip": "“向哪边跑，哪边减”：向 $+x$ 用 $t-x/u$，向 $-x$ 用 $t+x/u$。$\\omega$ 管时间演化，$2\\pi/\\lambda$ 管空间分布。",
+    "intuition": "波沿 $+x$ 方向以速度 $u$ 传播时，坐标 $x$ 处的质点比原点 $O$ 晚一段时间才重复同样的振动；它此刻的相位等于 $O$ 在 $t-\\dfrac{x}{u}$ 时刻的相位，所以余弦中是 $\\omega(t-\\dfrac{x}{u})+\\varphi$。",
+    "equivNotes": "主式含 $\\Delta t=\\dfrac{x}{u}$ 的中间记号，去掉它就是常用写法 $y=A\\cos[\\omega(t-\\dfrac{x}{u})+\\varphi]$。用 $\\dfrac{\\omega}{u}=\\dfrac{2\\pi}{\\lambda}$ 可改写为 $A\\cos(\\omega t-2\\pi \\dfrac{x}{\\lambda}+\\varphi)$，二者等价。",
+    "memoryTip": "“向哪边跑，哪边减”：向 $+x$ 用 $t-\\dfrac{x}{u}$，向 $-x$ 用 $t+\\dfrac{x}{u}$。$\\omega$ 管时间演化，$\\dfrac{2\\pi}{\\lambda}$ 管空间分布。",
     "enrichmentLevel": "deep"
   },
   {
@@ -789,7 +792,7 @@ export const SEED_FORMULAS = [
       "\\omega=\\dfrac{2\\pi}{T}=2\\pi\\nu"
     ],
     "symbols": "$\\omega$ 为角频率（rad/s）；$T$ 为周期（s）；$\\nu$ 为频率（Hz）；$1\\ \\mathrm{Hz}=1\\ \\mathrm{s^{-1}}$。",
-    "conditions": "简谐振动或简谐波；$\\nu=\\dfrac{1}{T}$；$\\omega$ 与介质、振幅无关时由振源或系统决定。",
+    "conditions": "周期运动中 $\\nu=\\dfrac{1}{T}$；简谐运动的角频率 $\\omega=2\\pi\\nu$。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -800,7 +803,7 @@ export const SEED_FORMULAS = [
     "order": 23,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "一个完整振动对应相位增加 $2\\pi$ 弧度；每秒振动 $\\nu$ 次，所以相位每秒增加 $2\\pi\\nu$，即角频率 $\\omega=2\\pi\\nu=2\\pi/T$。注意 $\\omega$ 是圆频率不是普通频率 $\\nu$；波长 $\\lambda=uT=u/\\nu$ 由波速和周期决定。",
+    "intuition": "一个完整振动对应相位增加 $2\\pi$ 弧度；每秒振动 $\\nu$ 次，所以相位每秒增加 $2\\pi\\nu$，即角频率 $\\omega=2\\pi\\nu=\\dfrac{2\\pi}{T}$。注意 $\\omega$ 是圆频率不是普通频率 $\\nu$；波长 $\\lambda=uT=\\dfrac{u}{\\nu}$ 由波速和周期决定。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
     "memoryTip": "$\\omega$ 比 $\\nu$ 多一个 $2\\pi$；$T$ 与 $\\nu$ 互为倒数。",
     "enrichmentLevel": "basic"
@@ -822,7 +825,7 @@ export const SEED_FORMULAS = [
       "y=A\\cos\\left[\\omega\\left(t-\\dfrac{x}{u}\\right)+\\varphi\\right]=A\\cos\\left[2\\pi\\left(\\dfrac{t}{T}-\\dfrac{x}{\\lambda}\\right)+\\varphi\\right]=A\\cos\\left[\\omega t-\\dfrac{2\\pi x}{\\lambda}+\\varphi\\right]"
     ],
     "symbols": "$y$ 位移，单位 $\\mathrm{m}$；$A$ 振幅，单位 $\\mathrm{m}$；$\\omega$ 角频率，单位 $\\mathrm{rad\\cdot s^{-1}}$；$t$ 时间，单位 $\\mathrm{s}$；$x$ 坐标，单位 $\\mathrm{m}$；$u$ 波速，单位 $\\mathrm{m\\cdot s^{-1}}$；$T$ 周期，单位 $\\mathrm{s}$；$\\lambda$ 波长，单位 $\\mathrm{m}$；$\\varphi$ 初相位，单位 $\\mathrm{rad}$",
-    "conditions": "沿 $x$ 轴正方向传播的平面简谐波",
+    "conditions": "沿 $+x$ 方向传播的无衰减平面简谐行波；$u=\\lambda\\nu$、$T=\\dfrac{1}{\\nu}$，各量取同一波的参数。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -833,7 +836,7 @@ export const SEED_FORMULAS = [
     "order": 24,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「平面简谐波波函数的不同形式」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "将 $u=\\lambda\\nu$、$T=\\dfrac{1}{\\nu}$ 代入行波函数，可在时间周期和空间波长之间换写。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -855,7 +858,7 @@ export const SEED_FORMULAS = [
       "v=\\dfrac{\\partial y}{\\partial t}=-\\omega A\\sin\\left[\\omega\\left(t-\\dfrac{x}{u}\\right)+\\varphi\\right]"
     ],
     "symbols": "$v$ 为介质质点的振动速度（不是波的传播速度 $u$）；$y$ 为质点位移；$A$ 为振幅；$\\omega$ 为角频率；$u$ 为波速；$x$ 为波线上位置；$t$ 为时间；$\\varphi$ 为初相位。",
-    "conditions": "沿 $x$ 轴正方向传播的平面简谐波 $y=A\\cos[\\omega(t-x/u)+\\varphi]$；求波线上固定 $x$ 处质点对时间的偏导数 $\\partial y/\\partial t$。",
+    "conditions": "沿 $x$ 轴正方向传播的平面简谐波 $y=A\\cos[\\omega(t-\\dfrac{x}{u})+\\varphi]$；求波线上固定 $x$ 处质点对时间的偏导数 $\\dfrac{\\partial y}{\\partial t}$。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -866,7 +869,7 @@ export const SEED_FORMULAS = [
     "order": 25,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "质点的振动速度是固定位置 $x$ 处 $y$ 对时间的偏导数：$v=\\dfrac{\\partial y}{\\partial t}=-\\omega A\\sin[\\omega(t-x/u)+\\varphi]$；它的大小和方向随时间周期变化，最大值为 $A\\omega$。不要把它与波速 $u$ 混淆。",
+    "intuition": "固定介质平衡位置 $x$，对 $y(x,t)$ 求时间偏导得 $v$。振动速率最大值为 $A\\omega$，与波速 $u$ 含义不同。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
     "memoryTip": "求质点速度固定 $x$、对 $t$ 求导；求波速 $u$ 是相位传播速度，两者完全不同。",
     "enrichmentLevel": "basic"
@@ -883,12 +886,12 @@ export const SEED_FORMULAS = [
       "机械波",
       "电磁波"
     ],
-    "latex": "y=y_O(t+\\Delta t)=A\\cos\\left[\\omega\\left(t+\\dfrac{x}{u}\\right)+\\varphi\\right]",
+    "latex": "y(x,t)=y_O\\left(t+\\dfrac{x}{u}\\right)=A\\cos\\left[\\omega\\left(t+\\dfrac{x}{u}\\right)+\\varphi\\right]",
     "acceptedLatex": [
-      "y=y_O(t+\\Delta t)=A\\cos\\left[\\omega\\left(t+\\dfrac{x}{u}\\right)+\\varphi\\right]"
+      "y(x,t)=y_O\\left(t+\\dfrac{x}{u}\\right)=A\\cos\\left[\\omega\\left(t+\\dfrac{x}{u}\\right)+\\varphi\\right]"
     ],
     "symbols": "$y$ 位移，单位 $\\mathrm{m}$；$A$ 振幅，单位 $\\mathrm{m}$；$\\omega$ 角频率，单位 $\\mathrm{rad\\cdot s^{-1}}$；$t$ 时间，单位 $\\mathrm{s}$；$x$ 坐标，单位 $\\mathrm{m}$；$u$ 波速，单位 $\\mathrm{m\\cdot s^{-1}}$；$\\varphi$ 初相位，单位 $\\mathrm{rad}$",
-    "conditions": "沿 $-x$ 轴方向传播的平面简谐波；$P$ 点振动比 $O$ 点超前 $\\Delta t=x/u$",
+    "conditions": "无衰减平面简谐波沿 $-x$ 方向传播，$u>0$ 为波速大小，$O$ 位于 $x=0$。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -899,7 +902,7 @@ export const SEED_FORMULAS = [
     "order": 26,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「沿 −x 轴方向传播的平面简谐波波函数」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "沿负方向传播时，正坐标处先振动，经过 $\\dfrac{x}{u}$ 的时间传到原点。因此 $y(x,t)=y_O\\left(t+\\dfrac{x}{u}\\right)$，其中 $u>0$。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -921,7 +924,7 @@ export const SEED_FORMULAS = [
       "\\varphi_B-\\varphi_A=-2\\pi\\dfrac{x_B-x_A}{\\lambda}"
     ],
     "symbols": "$\\varphi_A$、$\\varphi_B$ 分别为 $A$、$B$ 两点的相位，单位 $\\mathrm{rad}$；$x_A$、$x_B$ 为沿波传播方向的两点坐标，单位 $\\mathrm{m}$；$\\lambda$ 波长，单位 $\\mathrm{m}$",
-    "conditions": "沿 $x$ 轴正方向传播的简谐波；例题中 $\\varphi_B-\\varphi_A=-2\\pi(x_B-x_A)/\\lambda$ 用于求以 $B$ 为原点的初相及 $BC$、$CD$ 两点相位差（p.18、p.21）；沿传播方向 $C$ 点相位比 $A$ 点超前，$y_C$ 中取 $+2\\pi AC/\\lambda$（p.19）；$D$ 点相位落后于 $A$ 点，$y_D$ 中取 $-2\\pi AD/\\lambda$（p.20）",
+    "conditions": "沿 $+x$ 传播的平面简谐行波；比较同一时刻两点相位，定义相位差为 $\\varphi_B-\\varphi_A$。若取相反顺序，符号反转。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -932,7 +935,7 @@ export const SEED_FORMULAS = [
     "order": 27,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「两点的相位差」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "同一时刻沿正传播方向越远，相位越滞后。两点相位差由它们的坐标差与波长决定。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -949,12 +952,12 @@ export const SEED_FORMULAS = [
       "机械波",
       "电磁波"
     ],
-    "latex": "w=\\dfrac{\\mathrm{d}W}{\\mathrm{d}V}=\\rho A^2\\omega^2\\sin^2\\omega\\left(t-\\dfrac{x}{u}\\right)",
+    "latex": "w=\\rho A^2\\omega^2\\sin^2\\left[\\omega\\left(t-\\dfrac{x}{u}\\right)+\\varphi\\right]",
     "acceptedLatex": [
-      "w=\\dfrac{\\mathrm{d}W}{\\mathrm{d}V}=\\rho A^2\\omega^2\\sin^2\\omega\\left(t-\\dfrac{x}{u}\\right)"
+      "w=\\rho A^2\\omega^2\\sin^2\\left[\\omega\\left(t-\\dfrac{x}{u}\\right)+\\varphi\\right]"
     ],
     "symbols": "$w$ 能量密度（单位体积介质中的波动能量），单位 $\\mathrm{J\\cdot m^{-3}}$；$\\rho$ 密度，单位 $\\mathrm{kg\\cdot m^{-3}}$；$A$ 振幅，单位 $\\mathrm{m}$；$\\omega$ 角频率，单位 $\\mathrm{rad\\cdot s^{-1}}$；$x$ 坐标，单位 $\\mathrm{m}$；$u$ 波速，单位 $\\mathrm{m\\cdot s^{-1}}$；$t$ 时间，单位 $\\mathrm{s}$",
-    "conditions": "平面简谐波在介质中传播",
+    "conditions": "线性、无衰减的平面简谐行波，非色散弹性介质；$w$ 为动能密度与弹性势能密度之和，$\\varphi$ 为原点初相位。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -965,7 +968,7 @@ export const SEED_FORMULAS = [
     "order": 28,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「波的能量密度」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "对这类行波，动能密度与弹性势能密度各为总能量密度的一半；对位移分别求时间和空间导数可得两项。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -987,7 +990,7 @@ export const SEED_FORMULAS = [
       "\\overline{w}=\\dfrac{1}{T}\\int_0^T w\\,\\mathrm{d}t=\\dfrac{1}{2}\\rho\\omega^2A^2"
     ],
     "symbols": "$\\overline{w}$ 平均能量密度（能量密度在一个周期内的平均值），单位 $\\mathrm{J\\cdot m^{-3}}$；$T$ 周期，单位 $\\mathrm{s}$；$w$ 能量密度，单位 $\\mathrm{J\\cdot m^{-3}}$；$\\rho$ 密度，单位 $\\mathrm{kg\\cdot m^{-3}}$；$\\omega$ 角频率，单位 $\\mathrm{rad\\cdot s^{-1}}$；$A$ 振幅，单位 $\\mathrm{m}$",
-    "conditions": "平面简谐波在介质中传播；对一个周期取平均。",
+    "conditions": "线性均匀介质中无衰减平面简谐行波；对一个周期取总能量密度的时间平均。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -998,7 +1001,7 @@ export const SEED_FORMULAS = [
     "order": 29,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「平均能量密度」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "对行波总能量密度中的正弦平方在一周期内取平均，得到 $\\dfrac{1}{2}$。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -1020,7 +1023,7 @@ export const SEED_FORMULAS = [
       "\\overline{P}=\\overline{w}uS"
     ],
     "symbols": "$\\overline{P}$ 平均能流（单位时间内垂直通过某一面积的平均能量），单位 $\\mathrm{W}$；$\\overline{w}$ 平均能量密度，单位 $\\mathrm{J\\cdot m^{-3}}$；$u$ 波速，单位 $\\mathrm{m\\cdot s^{-1}}$；$S$ 垂直于波传播方向的面积，单位 $\\mathrm{m^2}$",
-    "conditions": "平面简谐波在介质中传播；S 取垂直于波传播方向的面积。",
+    "conditions": "均匀平面简谐行波，能量以波速 $u$ 传播；$S$ 垂直传播方向，面内平均能流密度均匀。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -1031,7 +1034,7 @@ export const SEED_FORMULAS = [
     "order": 30,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「平均能流」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "一小段时间内，波传过垂直截面的能量等于平均能量密度乘以扫过的体积。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -1053,7 +1056,7 @@ export const SEED_FORMULAS = [
       "I=\\dfrac{\\overline{P}}{S}=\\overline{w}u"
     ],
     "symbols": "$I$ 能流密度（波的强度），通过垂直于波传播方向的单位面积的平均能流，单位 $\\mathrm{W\\cdot m^{-2}}$；$\\overline{P}$ 平均能流，单位 $\\mathrm{W}$；$S$ 面积，单位 $\\mathrm{m^2}$；$\\overline{w}$ 平均能量密度，单位 $\\mathrm{J\\cdot m^{-3}}$；$\\rho$ 密度，单位 $\\mathrm{kg\\cdot m^{-3}}$；$A$ 振幅，单位 $\\mathrm{m}$；$\\omega$ 角频率，单位 $\\mathrm{rad\\cdot s^{-1}}$；$u$ 波速，单位 $\\mathrm{m\\cdot s^{-1}}$",
-    "conditions": "平面简谐波在介质中传播；S 取垂直于波传播方向的面积，并取平均能流。",
+    "conditions": "无衰减平面行波；$S$ 垂直传播方向且面上平均能流密度均匀，$u$ 为能量传播速度。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -1064,7 +1067,7 @@ export const SEED_FORMULAS = [
     "order": 31,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「能流密度（波的强度）」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "单位面积的平均功率为波强；在均匀行波中，它等于平均能量密度乘能量传播速度。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -1081,12 +1084,12 @@ export const SEED_FORMULAS = [
       "机械波",
       "电磁波"
     ],
-    "latex": "y=\\dfrac{A_{0}r_{0}}{r}\\cos\\left[\\omega\\left(t-\\dfrac{r}{u}\\right)\\right]",
+    "latex": "y(r,t)=\\dfrac{A_0r_0}{r}\\cos\\left[\\omega\\left(t-\\dfrac{r-r_0}{u}\\right)+\\varphi_0\\right]",
     "acceptedLatex": [
-      "y=\\dfrac{A_{0}r_{0}}{r}\\cos\\left[\\omega\\left(t-\\dfrac{r}{u}\\right)\\right]"
+      "y(r,t)=\\dfrac{A_0r_0}{r}\\cos\\left[\\omega\\left(t-\\dfrac{r-r_0}{u}\\right)+\\varphi_0\\right]"
     ],
-    "symbols": "$y$ 为在距离波源 $r$ 处的质点位移；$A_0$ 为参考球面 $r_0$ 处的振幅；$r$ 为离点波源的距离；$\\omega$ 为角频率；$u$ 为波速；$t$ 为时间。",
-    "conditions": "点波源在各向同性、均匀、无吸收介质中发出球面简谐波；取相位在 $r_0$ 处为零的参考；振幅只随距离 $r$ 衰减，$A(r)=A_0r_0/r$。",
+    "symbols": "$A_0$ 为半径 $r_0$ 处的振幅；$r$ 为到点源的距离；$u$ 为波速；$\\omega$ 为角频率；$\\varphi_0$ 为参考处初相位；$y$ 为所讨论的波动量。",
+    "conditions": "均匀各向同性无吸收介质中的向外传播球面波，远离点源、可忽略近场项；$r_0$ 为参考半径，$\\varphi_0$ 为该处在 $t=0$ 的相位。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -1097,9 +1100,9 @@ export const SEED_FORMULAS = [
     "order": 32,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "由于通过任意球面的平均能流 $\\overline P=\\overline w u\\,4\\pi r^2$ 守恒，平均能量密度 $\\overline w\\propto A^2$，所以 $A^2r^2$ 不变，振幅与距离成反比 $A=A_0r_0/r$。把平面波函数中的 $x$ 换成传播距离 $r$，振幅换成 $A_0r_0/r$，即得球面波函数。",
-    "equivNotes": "原资料同栏给出能流守恒、$A_1/A_2=r_2/r_1$、波函数等多个结论；本式把振幅随距离与波函数合成一条球面简谐波表达式，其余是推导步骤不是等价写法。",
-    "memoryTip": "球面波“能量摊在越来越大的球面上”：面积 $\\propto r^2$，振幅 $\\propto1/r$，能量密度 $\\propto1/r^2$。",
+    "intuition": "无吸收时通过同心球面的平均功率守恒，故 $A^2r^2$ 为常量，$A(r)=\\dfrac{A_0r_0}{r}$。参考球面与半径 $r$ 处的传播时延为 $\\dfrac{r-r_0}{u}$。",
+    "equivNotes": "原资料同栏给出能流守恒、$\\dfrac{A_1}{A_2}=\\dfrac{r_2}{r_1}$、波函数等多个结论；本式把振幅随距离与波函数合成一条球面简谐波表达式，其余是推导步骤不是等价写法。",
+    "memoryTip": "球面波“能量摊在越来越大的球面上”：面积 $\\propto r^2$，振幅 $\\propto\\dfrac{1}{r}$，能量密度 $\\propto\\dfrac{1}{r^2}$。",
     "enrichmentLevel": "basic"
   },
   {
@@ -1119,7 +1122,7 @@ export const SEED_FORMULAS = [
       "\\Delta\\varphi=2k\\pi"
     ],
     "symbols": "$\\Delta\\varphi=\\varphi_2-\\varphi_1$（同一相遇点两波的相位差）为常量；$k$ 为整数；$A_1,A_2$ 为两分振幅。",
-    "conditions": "两列频率相同、振动方向相同、相位差恒定的相干波；相长（加强）时相位差为 $2\\pi$ 的整数倍。",
+    "conditions": "同频、同振动方向且相位差稳定的两波；在同一观察点以 $\\Delta\\varphi$ 表示两波相位差。$\\Delta\\varphi=2k\\pi$，$k$ 为整数。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -1151,7 +1154,7 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "\\Delta\\varphi=\\dfrac{2\\pi}{\\lambda}(r_{1}-r_{2})=\\dfrac{2\\pi}{\\lambda}\\delta,\\qquad \\delta=r_{1}-r_{2}"
     ],
-    "symbols": "$\\Delta\\varphi$ 为相遇点两波的相位差；$\\lambda$ 为波长；$r_1,r_2$ 为两波源到相遇点的距离；$\\delta=r_1-r_2$ 为波程差。",
+    "symbols": "$\\Delta\\varphi=\\varphi_2-\\varphi_1$ 为相遇点第二波相位减第一波相位；$r_1,r_2$ 为相应传播距离；$\\delta=r_1-r_2$；$\\lambda$ 为介质内波长。",
     "conditions": "两列频率相同、振动方向相同、初相位相同的相干波源（$\\varphi_1=\\varphi_2$）；均匀介质中波速、波长恒定。",
     "derivation": "",
     "commonMistakes": "",
@@ -1163,7 +1166,7 @@ export const SEED_FORMULAS = [
     "order": 34,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "波从波源传播 $r$ 到达点会滞后相位 $\\dfrac{2\\pi r}{\\lambda}$。两同相相干波源在相遇点的相位差只由波程差决定：$\\Delta\\varphi=\\dfrac{2\\pi}{\\lambda}(r_1-r_2)$。相位差与波程差的关系是干涉加强与减弱判据的来源。",
+    "intuition": "同相源在同一介质中传播，分别滞后 $\\dfrac{2\\pi r_1}{\\lambda}$、$\\dfrac{2\\pi r_2}{\\lambda}$，故 $\\varphi_2-\\varphi_1=\\dfrac{2\\pi}{\\lambda}(r_1-r_2)$。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
     "memoryTip": "波程差每差一个波长 $\\lambda$，相位差就差 $2\\pi$；路径长的波相位滞后。",
     "enrichmentLevel": "basic"
@@ -1186,9 +1189,9 @@ export const SEED_FORMULAS = [
     ],
     "symbols": "$y$ 为驻波位移；$A$ 为两列相向行波各自的振幅（分振幅）；$\\lambda$ 为波长；$\\nu$ 为频率；$x$ 为坐标；$t$ 为时间。",
     "conditions": "两列振幅相同、频率相同、振动方向相同、传播方向相反的相干波叠加；取两波在 $x=0$ 处同相、初相位为零的坐标系；无阻尼。",
-    "derivation": "设 $y_1=A\\cos2\\pi(\\nu t-x/\\lambda)$、$y_2=A\\cos2\\pi(\\nu t+x/\\lambda)$。由和差化积 $\\cos\\alpha+\\cos\\beta=2\\cos\\frac{\\alpha+\\beta}{2}\\cos\\frac{\\alpha-\\beta}{2}$，得 $y=y_1+y_2=2A\\cos\\dfrac{2\\pi x}{\\lambda}\\cos2\\pi\\nu t$。",
-    "commonMistakes": "把合成振幅只写成时间函数，漏掉 $\\cos(2\\pi x/\\lambda)$ 空间因子；把相邻波节间距当成 $\\lambda$（应为 $\\lambda/2$）；把驻波的波节与行波某时刻的节点混淆；误认为驻波能量随行波迁移（驻波能量在波节与波腹间往复）。",
-    "example": "两列振幅均为 $A$ 的相向波形成驻波：波腹处振幅 $2A$，波节处恒为 0；相邻波节距离 $\\lambda/2$。",
+    "derivation": "设 $y_1=A\\cos2\\pi(\\nu t-\\dfrac{x}{\\lambda})$、$y_2=A\\cos2\\pi(\\nu t+\\dfrac{x}{\\lambda})$。由和差化积 $\\cos\\alpha+\\cos\\beta=2\\cos\\dfrac{\\alpha+\\beta}{2}\\cos\\dfrac{\\alpha-\\beta}{2}$，得 $y=y_1+y_2=2A\\cos\\dfrac{2\\pi x}{\\lambda}\\cos2\\pi\\nu t$。",
+    "commonMistakes": "局部振幅为 $\\left|2A\\cos\\left(\\dfrac{2\\pi x}{\\lambda}\\right)\\right|$。相邻波节间距为 $\\dfrac{\\lambda}{2}$；理想驻波平均净能流为零，瞬时能量可在邻近区域交换。",
+    "example": "两列振幅均为 $A$ 的相向波形成驻波：波腹处振幅 $2A$，波节处恒为 0；相邻波节距离 $\\dfrac{\\lambda}{2}$。",
     "source": "10-5 p.4、p.5",
     "auditStatus": "checked",
     "highRisk": true,
@@ -1196,7 +1199,7 @@ export const SEED_FORMULAS = [
     "order": 35,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "$y=y_1+y_2=A\\cos2\\pi(\\nu t-x/\\lambda)+A\\cos2\\pi(\\nu t+x/\\lambda)=2A\\cos\\dfrac{2\\pi x}{\\lambda}\\cos2\\pi\\nu t$。空间因子 $\\cos2\\pi x/\\lambda$ 决定各点振幅，时间因子 $\\cos2\\pi\\nu t$ 表示各点同频振动；波形不向传播方向移动，故称驻波。",
+    "intuition": "$y=y_1+y_2=A\\cos2\\pi(\\nu t-\\dfrac{x}{\\lambda})+A\\cos2\\pi(\\nu t+\\dfrac{x}{\\lambda})=2A\\cos\\dfrac{2\\pi x}{\\lambda}\\cos2\\pi\\nu t$。空间因子 $\\cos2\\pi \\dfrac{x}{\\lambda}$ 决定各点振幅，时间因子 $\\cos2\\pi\\nu t$ 表示各点同频振动；波形不向传播方向移动，故称驻波。",
     "equivNotes": "原资料先列两列相向行波 $y_1,y_2$，再用和差化积得驻波；主式只保留最终驻波方程，$y_1,y_2$ 是推导起点不是等价写法。",
     "memoryTip": "驻波=“空间余弦 × 时间余弦”：和差化积后 $x$ 与 $t$ 分离；振幅最大为 $2A$，波节为 0。",
     "enrichmentLevel": "deep"
@@ -1217,7 +1220,7 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "\\left|2A\\cos\\dfrac{2\\pi x}{\\lambda}\\right|"
     ],
-    "symbols": "$A$ 为分振幅；$x$ 为坐标；$\\lambda$ 为波长；$|2A\\cos2\\pi x/\\lambda|$ 为位置 $x$ 处各点的振动振幅（最大为 $2A$）。",
+    "symbols": "$A$ 为行波振幅；$x$ 为位置；$\\lambda$ 为波长。局部振幅为 $\\left|2A\\cos\\left(\\dfrac{2\\pi x}{\\lambda}\\right)\\right|$。",
     "conditions": "两列等幅、同频、同振动方向、相向传播的相干波形成的驻波；$x=0$ 处为波腹（选取合适相位零点）。",
     "derivation": "",
     "commonMistakes": "",
@@ -1229,15 +1232,18 @@ export const SEED_FORMULAS = [
     "order": 36,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "驻波中各点的振幅随位置变化：$A(x)=\\left|2A\\cos\\dfrac{2\\pi x}{\\lambda}\\right|$。当 $2\\pi x/\\lambda=k\\pi$ 时振幅最大 $2A$，为波腹；当 $2\\pi x/\\lambda=(k+\\frac12)\\pi$ 时振幅为零，为波节。相邻波节（或波腹）间距为 $\\lambda/2$，相邻波节与波腹间距为 $\\lambda/4$。",
+    "intuition": "驻波中各点的振幅随位置变化：$A(x)=\\left|2A\\cos\\dfrac{2\\pi x}{\\lambda}\\right|$。当 $2\\pi \\dfrac{x}{\\lambda}=k\\pi$ 时振幅最大 $2A$，为波腹；当 $2\\pi \\dfrac{x}{\\lambda}=(k+\\dfrac{1}{2})\\pi$ 时振幅为零，为波节。相邻波节（或波腹）间距为 $\\dfrac{\\lambda}{2}$，相邻波节与波腹间距为 $\\dfrac{\\lambda}{4}$。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
-    "memoryTip": "驻波“波节不动、波腹最忙”：相邻波节隔半个波长；选坐标不同波节位置会平移，但间距 $\\lambda/2$ 不变。",
+    "memoryTip": "驻波“波节不动、波腹最忙”：相邻波节隔半个波长；选坐标不同波节位置会平移，但间距 $\\dfrac{\\lambda}{2}$ 不变。",
     "enrichmentLevel": "basic"
   },
   {
     "id": "F10-36",
-    "title": "驻波中的势能密度与动能密度",
-    "aliases": [],
+    "title": "纵向弹性驻波的势能密度与动能密度",
+    "aliases": [
+      "纵向弹性驻波的势能密度与动能密度",
+      "驻波中的势能密度与动能密度"
+    ],
     "subject": "物理",
     "course": "大学物理（下册）",
     "chapter": "第10章 机械波与电磁波",
@@ -1246,12 +1252,12 @@ export const SEED_FORMULAS = [
       "机械波",
       "电磁波"
     ],
-    "latex": "\\mathrm{d}W_{p}\\propto\\left(\\dfrac{\\partial y}{\\partial x}\\right)^{2},\\qquad \\mathrm{d}W_{k}\\propto\\left(\\dfrac{\\partial y}{\\partial t}\\right)^{2}",
+    "latex": "\\begin{aligned}w_{\\mathrm p}&=\\dfrac{K}{2}\\left(\\dfrac{\\partial y}{\\partial x}\\right)^2\\\\ w_{\\mathrm k}&=\\dfrac{\\rho}{2}\\left(\\dfrac{\\partial y}{\\partial t}\\right)^2\\end{aligned}",
     "acceptedLatex": [
-      "\\mathrm{d}W_{p}\\propto\\left(\\dfrac{\\partial y}{\\partial x}\\right)^{2},\\qquad \\mathrm{d}W_{k}\\propto\\left(\\dfrac{\\partial y}{\\partial t}\\right)^{2}"
+      "\\begin{aligned}w_{\\mathrm p}&=\\dfrac{K}{2}\\left(\\dfrac{\\partial y}{\\partial x}\\right)^2\\\\ w_{\\mathrm k}&=\\dfrac{\\rho}{2}\\left(\\dfrac{\\partial y}{\\partial t}\\right)^2\\end{aligned}"
     ],
-    "symbols": "$\\mathrm dW_p$ 为势能密度（单位体积微元的弹性势能）；$\\mathrm dW_k$ 为动能密度；$y(x,t)$ 为驻波位移；$x$ 为坐标；$t$ 为时间。",
-    "conditions": "小振幅弹性驻波（弹性介质中两列等幅相向相干波叠加）；势能密度与相对形变 $\\partial y/\\partial x$ 的平方成正比，动能密度与质点速度 $\\partial y/\\partial t$ 的平方成正比。",
+    "symbols": "$w_{\\mathrm p},w_{\\mathrm k}$ 分别为势能密度和动能密度（$\\mathrm{J/m^3}$）；$y$ 为纵向位移；$K$ 为相应纵向弹性模量（$\\mathrm{Pa}$）；$\\rho$ 为密度（$\\mathrm{kg/m^3}$）。",
+    "conditions": "一维小振幅线性纵向弹性波；$K$ 与所用应变和应力关系对应。横向弦波可用单位长度能量的张力表达式。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -1262,9 +1268,9 @@ export const SEED_FORMULAS = [
     "order": 37,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "驻波中势能密度与形变（$\\partial y/\\partial x$）有关，动能密度与质点振动速度（$\\partial y/\\partial t$）有关；在最大位移时刻各点速度为零、势能密度最大；经过平衡位置时形变为零、动能密度最大；能量在波节与波腹间的区域内往复转化，不在空间持续迁移。",
+    "intuition": "弹性势能密度与应变平方成正比，动能密度与质点速度平方成正比。驻波中两者随时间和位置变化，平均净能流为零。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
-    "memoryTip": "势能看“形变斜率”$\\partial y/\\partial x$，动能看“振动快慢”$\\partial y/\\partial t$；驻波能量不随波传播方向流动。",
+    "memoryTip": "纵向位移的空间导数给出应变，时间导数给出质点速度。",
     "enrichmentLevel": "basic"
   },
   {
@@ -1284,8 +1290,8 @@ export const SEED_FORMULAS = [
       "\\nu'=\\begin{cases}\\dfrac{u+v_{o}}{u}\\nu & \\text{观察者靠近波源}\\\\[4pt] \\dfrac{u-v_{o}}{u}\\nu & \\text{观察者远离波源}\\end{cases}"
     ],
     "symbols": "$\\nu'$ 为观察者接收频率；$\\nu$ 为波源发射频率；$u$ 为波在介质中的传播速度；$v_o$ 为观察者相对介质的速度；$\\pm$ 对应靠近取 $+$、远离取 $-$。",
-    "conditions": "波源相对介质静止；观察者相对介质以速率 $v_o$ 沿波源与观察者连线运动；$v_o\\ll u$ 的常规声速范围；波长不变，接收频率因单位时间接收的波个数改变。",
-    "derivation": "观察者静止时接收频率 $\\nu=u/\\lambda$。以速度 $v_o$ 靠近波源时，单位时间经历的波程为 $u+v_o$，故 $\\nu'=(u+v_o)/\\lambda=\\frac{u+v_o}{u}\\nu$；远离时相对波程为 $u-v_o$。",
+    "conditions": "经典介质波的多普勒效应，波源相对介质静止；观察者沿连线以速率 $v_o$ 靠近或远离，常规情形取 $0\\le v_o<u$。",
+    "derivation": "由 $\\lambda=\\dfrac{u}{\\nu}$，靠近时 $\\nu^{\\prime}=\\dfrac{u+v_o}{\\lambda}=\\dfrac{u+v_o}{u}\\nu$；远离时将加号改为减号。",
     "commonMistakes": "把分母写成 $u\\mp v_o$（那是波源运动时波长改变的情形）；不区分靠近/远离而漏掉符号；把 $v_o$ 代入后超过声速仍盲套公式。",
     "example": "声速 $u=340\\,\\mathrm{m/s}$，静止波源频率 $\\nu$，观察者以 $v_o=34\\,\\mathrm{m/s}$ 迎着波源运动：$\\nu'=\\dfrac{340+34}{340}\\nu=1.1\\nu$。",
     "source": "10-6 p.4",
@@ -1295,7 +1301,7 @@ export const SEED_FORMULAS = [
     "order": 38,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "波源不动时，介质中波长 $\\lambda=u/\\nu$ 不变；观察者以 $v_o$ 靠近波源时，相对波的通过速度为 $u+v_o$，单位时间遇到更多波峰，所以接收频率 $\\nu'=\\dfrac{u+v_o}{u}\\nu$；远离时取负号。注意本情形是“观动改波速（相对）”。",
+    "intuition": "波长 $\\lambda=\\dfrac{u}{\\nu}$ 不变。靠近时遇到波峰的速率为 $u+v_o$，远离时为 $u-v_o$，故接收频率为 $\\dfrac{u\\pm v_o}{\\lambda}$。",
     "equivNotes": "两式分别对应“观察者靠近静止波源”和“观察者远离静止波源”两种情形，不是同一情形的两种等价写法。使用前先确定观察者运动方向。",
     "memoryTip": "观察者迎着波跑=迎面遇到更多波，频率升高；追着波跑=单位时间少遇到波，频率降低；分子是 $u\\pm v_o$，分母仍 $u$。",
     "enrichmentLevel": "deep"
@@ -1317,8 +1323,8 @@ export const SEED_FORMULAS = [
       "\\nu'=\\begin{cases}\\dfrac{u}{u-v_{s}}\\nu & \\text{波源靠近观察者}\\\\[4pt] \\dfrac{u}{u+v_{s}}\\nu & \\text{波源远离观察者}\\end{cases}"
     ],
     "symbols": "$\\nu'$ 为静止观察者接收频率；$\\nu$ 为波源发射频率；$u$ 为波速；$v_s$ 为波源相对介质速度；$T=1/\\nu$ 为发射周期；靠近时波长压缩为 $\\lambda_b=(u-v_s)T$，远离时拉长为 $(u+v_s)T$。",
-    "conditions": "观察者相对介质静止；波源相对介质以速率 $v_s$ 沿二者连线运动（常规 $v_s<u$）；接收频率等于相对波速 $u$ 除以被压缩/拉伸后的介质中波长 $\\lambda_b$；接收周期 $T'=\\lambda_b/u$。",
-    "derivation": "波源向观察者运动时，一个周期 $T$ 内波源前进 $v_sT$，此前发出的波前前进 $uT$，二者距离即被压缩的波长 $\\lambda'=(u-v_s)T$。观察者静止，接收频率 $\\nu'=u/\\lambda'=\\dfrac{u}{(u-v_s)T}=\\dfrac{u}{u-v_s}\\nu$。波源远离时波长变为 $(u+v_s)T$，得 $\\nu'=\\dfrac{u}{u+v_s}\\nu$。",
+    "conditions": "观察者相对介质静止；波源相对介质以速率 $v_s$ 沿二者连线运动（常规 $v_s<u$）；接收频率等于相对波速 $u$ 除以被压缩/拉伸后的介质中波长 $\\lambda_b$；接收周期 $T'=\\dfrac{\\lambda_b}{u}$。",
+    "derivation": "靠近时相邻波峰间距 $\\lambda^{\\prime}=(u-v_s)T$，故 $\\nu^{\\prime}=\\dfrac{u}{\\lambda^{\\prime}}=\\dfrac{u}{u-v_s}\\nu$。远离时把分母改为 $u+v_s$。",
     "commonMistakes": "与观察者运动的情形混淆（源动改波长，分母变；观动改相对波速，分子变）；不说明 $v_s$ 的正负方向直接套式；$v_s\\ge u$ 时（如超音速运动）仍直接使用会产生激波，简单公式不再适用。",
     "example": "鸣笛频率为 $\\nu$ 的救护车以 $v_s=0.1u$ 驶近静止观察者：$\\nu'=\\dfrac{u}{u-0.1u}\\nu=\\dfrac{1}{0.9}\\nu\\approx1.11\\nu$。",
     "source": "10-6 p.6、p.7",
@@ -1328,7 +1334,7 @@ export const SEED_FORMULAS = [
     "order": 39,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "观察者不动时，接收到的波速仍是介质波速 $u$；但波源每发出一个周期就向前移动 $v_sT$，使运动前方介质中波长被压缩为 $\\lambda_b=(u-v_s)T$，故 $\\nu'=\\dfrac{u}{\\lambda_b}=\\dfrac{u}{u-v_s}\\nu=\\dfrac{u}{u-v_s}\\cdot\\dfrac1T$。远离时波长被拉长为 $(u+v_s)T$，取加号分母。",
+    "intuition": "源在一个周期内移动 $v_sT$。靠近时前方波长为 $(u-v_s)T$，远离时为 $(u+v_s)T$。观察者静止，接收频率为波速除以相应波长。",
     "equivNotes": "原资料先由接收周期 $T'=\\dfrac{\\lambda_b}{u}=\\dfrac{(u-v_s)T}{u}$ 推出倒数，再给靠近/远离两种频率情形；主式只保留接收频率结论，周期推导不作为等价写法。",
     "memoryTip": "源动“改波长”：靠近时波长被压缩（分母变小，频率变高），远离时波长被拉长；分子始终是 $u$，分母 $u\\mp v_s$。与观察者动“改相对波速（分子 $u\\pm v_o$）”区分。",
     "enrichmentLevel": "deep"
@@ -1352,7 +1358,7 @@ export const SEED_FORMULAS = [
       "\\sin\\theta\\approx\\tan\\theta=\\dfrac{x}{d'}"
     ],
     "symbols": "$\\theta$：观测点对双缝中点的张角；$x$：屏幕上观测点相对中心 $O$ 的距离（m）；$d$：双缝间距（m）；$d'$：双缝到屏幕距离（m）；$r_1,r_2$：两缝到观测点的距离；$\\Delta r=r_2-r_1$：波程差（m）。课件图注单位为 m。",
-    "conditions": "$d'\\gg d$（课件 p.1 标明 $d'>>d$）；$\\theta$ 很小。",
+    "conditions": "$d^{\\prime}\\gg d$，且 $|x|\\ll d^{\\prime}$；屏与双缝平面平行，$x$ 从中央位置量起。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -1363,7 +1369,7 @@ export const SEED_FORMULAS = [
     "order": 40,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "双缝间距 $d$ 远小于缝到屏距离 $d'$ 时，衍射角 $\\theta$ 很小，可近似 $\\sin\\theta\\approx\\tan\\theta\\approx\\dfrac{x}{d'}$（$x$ 为屏上点到中央明纹的距离），从而把角度关系化成屏上位置关系。",
+    "intuition": "几何上 $\\tan\\theta=\\dfrac{x}{d^{\\prime}}$（采用有符号坐标）。当 $|\\theta|\\ll1$ 弧度时，$\\sin\\theta\\approx\\tan\\theta\\approx\\theta$。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
     "memoryTip": "小角近似三兄弟 $\\sin\\theta\\approx\\tan\\theta\\approx\\theta$；关键是 $d\\ll d'$。",
     "enrichmentLevel": "basic"
@@ -1382,12 +1388,12 @@ export const SEED_FORMULAS = [
       "衍射",
       "偏振"
     ],
-    "latex": "\\Delta r=d\\dfrac{x}{d'}=\\begin{cases}\\pm k\\lambda & \\text{加强}\\\\ \\pm(2k+1)\\dfrac{\\lambda}{2} & \\text{减弱}\\end{cases}",
+    "latex": "\\Delta r\\approx\\dfrac{dx}{d^{\\prime}},\\qquad \\begin{cases}\\Delta r=k\\lambda&\\text{明纹}\\\\ \\Delta r=\\left(k+\\dfrac{1}{2}\\right)\\lambda&\\text{暗纹}\\end{cases}\\quad(k\\in\\mathbb Z)",
     "acceptedLatex": [
-      "\\Delta r=d\\dfrac{x}{d'}=\\begin{cases}\\pm k\\lambda & \\text{加强}\\\\ \\pm(2k+1)\\dfrac{\\lambda}{2} & \\text{减弱}\\end{cases}"
+      "\\Delta r\\approx\\dfrac{dx}{d^{\\prime}},\\qquad \\begin{cases}\\Delta r=k\\lambda&\\text{明纹}\\\\ \\Delta r=\\left(k+\\dfrac{1}{2}\\right)\\lambda&\\text{暗纹}\\end{cases}\\quad(k\\in\\mathbb Z)"
     ],
-    "symbols": "$\\Delta r$：波程差（m）；$d$：双缝间距（m）；$d'$：双缝到屏幕距离（m）；$x$：条纹位置（m）；$\\lambda$：光波长（m）；$k$：干涉级次（0,1,2,…）。",
-    "conditions": "杨氏双缝干涉、$d'\\gg d$ 的近似条件下（文字条件）。",
+    "symbols": "$\\Delta r$ 为带符号的两路程差；$d$ 为缝距；$d^{\\prime}$ 为屏距；$x$ 为相对中央位置的坐标；$\\lambda$ 为介质中波长；$k$ 为整数。",
+    "conditions": "同相、同频、同偏振的单色双缝光；远场且 $|x|\\ll d^{\\prime}$、$d\\ll d^{\\prime}$。波程差符号随两缝编号约定，条纹级次可取整数。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -1398,7 +1404,7 @@ export const SEED_FORMULAS = [
     "order": 41,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「杨氏双缝干涉加强、减弱条件」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "同相双缝的波程差为波长整数倍时相长，为半波长奇数倍时相消。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -1422,7 +1428,7 @@ export const SEED_FORMULAS = [
       "x=\\begin{cases}\\pm k\\dfrac{d'}{d}\\lambda & \\text{明纹}\\\\ \\pm\\dfrac{d'}{d}(2k+1)\\dfrac{\\lambda}{2} & \\text{暗纹}\\end{cases}"
     ],
     "symbols": "$x$：屏幕上的条纹位置坐标（m）；$d$：双缝间距（m）；$d'$：双缝到屏幕距离（m）；$\\lambda$：光波长（m）；$k$：级次。",
-    "conditions": "杨氏双缝干涉；$d'\\gg d$；单色光照射（白光时出现彩色条纹）。",
+    "conditions": "同相相干单色光照明双缝，屏与缝面平行；$d\\ll d^{\\prime}$ 且 $|x|\\ll d^{\\prime}$。$k=0,1,2,\\ldots$，正负号对应中央两侧。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -1433,7 +1439,7 @@ export const SEED_FORMULAS = [
     "order": 42,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「杨氏双缝明纹和暗纹位置」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "将波程差的近轴表达式代入明暗条件，可求屏上条纹位置。正负号对应中央两侧。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -1457,7 +1463,7 @@ export const SEED_FORMULAS = [
       "\\Delta x=\\dfrac{d'\\lambda}{d}\\quad(\\Delta k=1)"
     ],
     "symbols": "$\\Delta x$：条纹间距（m）；$d'$：双缝到屏幕距离（m）；$d$：双缝间距（m）；$\\lambda$：光波长（m）；$\\Delta k=1$：相邻级次差。",
-    "conditions": "杨氏双缝干涉、$d'\\gg d$；条纹间距与 $\\lambda$ 成正比、与 $d$ 成反比。",
+    "conditions": "同相相干单色双缝干涉，远场近轴观察，$d\\ll d^{\\prime}$、$|x|\\ll d^{\\prime}$。相邻明纹之间或相邻暗纹之间的间距为主式。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -1468,7 +1474,7 @@ export const SEED_FORMULAS = [
     "order": 43,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「杨氏双缝相邻明纹（暗纹）间距」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "相邻同类条纹的级次相差一，因此位置差为 $\\dfrac{d^{\\prime}\\lambda}{d}$。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -1492,7 +1498,7 @@ export const SEED_FORMULAS = [
       "\\Delta\\varphi=\\pi"
     ],
     "symbols": "$\\Delta\\varphi$：反射光相对于入射光（或光疏介质中反射）的相位突变（rad）。",
-    "conditions": "光由光速较大的介质（光疏介质）射向光速较小的介质（光密介质）时反射（课件文字）；课件 p.15 注：附加波程差取 $\\pm\\lambda/2$ 均可，符号不同 $k$ 取值不同。",
+    "conditions": "正入射于非吸收、非磁性介质界面，入射侧折射率小于透射侧；反射电场相对入射电场发生 $\\pi$ 相位变化。斜入射、全反射或吸收介质需另用菲涅耳系数判断。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -1503,7 +1509,7 @@ export const SEED_FORMULAS = [
     "order": 44,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「半波损失（反射光相位突变）」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "在常见正入射介质界面上，电场反射系数为负时反射波出现 $\\pi$ 相位变化。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -1526,7 +1532,7 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "\\text{光程}=nr"
     ],
-    "symbols": "$n$：介质折射率；$r$：光在介质中通过的几何路程（m）；$\\lambda'$：介质中波长；$\\lambda$：真空中波长；$nr$：光程（m）。",
+    "symbols": "$n$ 为介质折射率；$r$ 为几何路程（$\\mathrm{m}$）；$\\lambda_0$ 为真空波长，介质内波长为 $\\dfrac{\\lambda_0}{n}$。",
     "conditions": "介质中传播的光；物理意义：光在介质中通过的几何路程按相位差相等折合到真空中的路程。",
     "derivation": "",
     "commonMistakes": "",
@@ -1538,7 +1544,7 @@ export const SEED_FORMULAS = [
     "order": 45,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "光在折射率为 $n$ 的介质中传播几何路程 $r$ 时，光程定义为 $\\text{光程}=nr$。它的意义是把介质中的传播折算成真空中的等效路程：光在介质中波长变为 $\\lambda/n$，同样路程包含的相位变化增大 $n$ 倍，$nr$ 正是相位变化 $\\dfrac{2\\pi}{\\lambda_0}(nr)$ 对应的真空路程。",
+    "intuition": "光在折射率为 $n$ 的介质中传播几何路程 $r$ 时，光程定义为 $\\text{光程}=nr$。它的意义是把介质中的传播折算成真空中的等效路程：光在介质中波长变为 $\\dfrac{\\lambda}{n}$，同样路程包含的相位变化增大 $n$ 倍，$nr$ 正是相位变化 $\\dfrac{2\\pi}{\\lambda_0}(nr)$ 对应的真空路程。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
     "memoryTip": "光程=折射率×几何路程；比较相位差/干涉时用光程，不用几何路程。",
     "enrichmentLevel": "basic"
@@ -1562,7 +1568,7 @@ export const SEED_FORMULAS = [
       "\\text{加强：}\\begin{cases}\\Delta=\\pm k\\lambda\\\\ \\Delta\\varphi=\\pm2k\\pi\\end{cases}k=0,1,2,\\cdots"
     ],
     "symbols": "$\\Delta$：光程差（m）；$\\Delta\\varphi$：相位差；$\\lambda$：真空波长（m）；$k$：级次。",
-    "conditions": "两相干光叠加；同页给出一般判据。",
+    "conditions": "同频、同偏振的相干光。主式中 $\\Delta$ 为包含初相位与反射相变折算后的等效光程差，或两束光初相相同且无附加相变时的光程差。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -1573,7 +1579,7 @@ export const SEED_FORMULAS = [
     "order": 46,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "两相干光在相遇点的光程差 $\\Delta$ 与相位差 $\\Delta\\varphi=\\dfrac{2\\pi}{\\lambda}\\Delta$ 满足：$\\Delta=\\pm k\\lambda$（即 $\\Delta\\varphi=\\pm2k\\pi$，$k=0,1,2,\\cdots$）时相长加强；若 $\\Delta=\\pm(2k+1)\\dfrac{\\lambda}{2}$（$\\Delta\\varphi=\\pm(2k+1)\\pi$）则相消减弱。使用前先确认两束光经过半波损失后的总附加光程差。",
+    "intuition": "总相位差为 $2\\pi\\dfrac{\\Delta}{\\lambda}$（符号依定义）。总相位差为 $2k\\pi$ 时相长，为 $(2k+1)\\pi$ 时相消；完全相消还要求两波振幅相等。",
     "equivNotes": "本条目只列加强条件；减弱条件与两者的对应关系放在直观理解中，不作为同一条主式的等价写法。",
     "memoryTip": "加强：光程差是波长整数倍、相位差是 $2\\pi$ 整数倍；减弱：半波长奇数倍、$\\pi$ 奇数倍。",
     "enrichmentLevel": "basic"
@@ -1596,8 +1602,8 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "\\Delta_r=2d\\sqrt{n_2^2-n_1^2\\sin^2 i}+\\dfrac{\\lambda}{2}"
     ],
-    "symbols": "$\\Delta_r$：反射光相干光程差（m）；$d$：薄膜厚度（m）；$n_2$：膜层折射率；$n_1$：膜外介质折射率；$i$：入射角；$\\lambda$：真空波长（m）。",
-    "conditions": "薄膜上、下表面反射光干涉，$n_2>n_1$；$+\\lambda/2$ 为半波损失项；课件 p.11 注“$\\lambda/2$ 根据具体情况而定”（若两界面半波损失抵消则不加）。",
+    "symbols": "$\\Delta_r$ 为含反射相变的等效光程差；$d$ 为厚度；$n_1,n_2$ 为入射介质和膜的折射率；$i$ 为入射角；$\\lambda$ 为真空波长。",
+    "conditions": "透明均匀平行薄膜的反射干涉，入射角 $i$，膜内有传播波。两界面反射相变相差 $\\pi$ 时采用主式；相同则去掉 $\\dfrac{\\lambda}{2}$。斜入射还需按偏振判断反射相位。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -1608,7 +1614,7 @@ export const SEED_FORMULAS = [
     "order": 47,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「反射光的光程差（折射率、入射角形式）」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "斜入射薄膜的往返传播相位由膜厚、折射率和折射角决定；另需计入两个反射界面的相对相变。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -1627,15 +1633,15 @@ export const SEED_FORMULAS = [
       "衍射",
       "偏振"
     ],
-    "latex": "\\Delta_{r}=\\begin{cases}2dn_{2}+\\dfrac{\\lambda}{2}, & n_{2}>n_{1},\\ n_{3}<n_{2}\\\\[4pt] 2dn_{2}, & n_{1}<n_{2}<n_{3}\\end{cases}",
+    "latex": "\\Delta_r=\\begin{cases}2dn_2+\\dfrac{\\lambda}{2}&\\text{两界面反射相变相差 }\\pi\\\\ 2dn_2&\\text{两界面反射相变相同}\\end{cases}",
     "acceptedLatex": [
-      "\\Delta_{r}=\\begin{cases}2dn_{2}+\\dfrac{\\lambda}{2}, & n_{2}>n_{1},\\ n_{3}<n_{2}\\\\[4pt] 2dn_{2}, & n_{1}<n_{2}<n_{3}\\end{cases}"
+      "\\Delta_r=\\begin{cases}2dn_2+\\dfrac{\\lambda}{2}&\\text{两界面反射相变相差 }\\pi\\\\ 2dn_2&\\text{两界面反射相变相同}\\end{cases}"
     ],
     "symbols": "$\\Delta_r$ 为反射光的光程差；$d$ 为薄膜厚度；$n_1$ 为膜上方介质折射率，$n_2$ 为膜层折射率，$n_3$ 为膜下方（基底）折射率；$\\lambda$ 为真空波长。",
-    "conditions": "单层平行薄膜、光垂直入射（$i=0$）；应按 $n_1,n_2,n_3$ 的相对大小判断半波损失：光从光疏介质射向光密介质反射时附加 $\\lambda/2$ 光程。上表面 $n_1\\to n_2$：$n_2>n_1$ 有半波损失；下表面 $n_2\\to n_3$：$n_3>n_2$ 有半波损失，两次均有则相互抵消。主式只列最常用的两种全由光疏到光密的排列；其他大小顺序按“数半波损失次数”处理。",
-    "derivation": "反射光1在膜上表面反射，光2进入膜、经下表面反射后再穿出。光2比光1多走膜内往返路程 $2d$，对应光程 $2dn_2$。再逐界面判断半波损失：从 $n_1$ 到 $n_2$ 界面反射若 $n_2>n_1$ 有一次；从 $n_2$ 到 $n_3$ 界面反射若 $n_3>n_2$ 有一次；两次都有则相互抵消。",
-    "commonMistakes": "不看折射率相对大小就多写或漏写 $\\lambda/2$；把膜内光程写成 $2d$（漏了乘 $n_2$）；把光程差公式和加强/减弱条件混在一起不作判断；忘记条件 $i=0$（垂直入射）时才直接写 $2dn_2$。",
-    "example": "空气($n_1=1$)–膜($n_2=1.38$)–玻璃($n_3=1.5$)，垂直入射：上表面反射有半波损失，下表面反射无，因此 $\\Delta_r=2dn_2+\\lambda/2$。",
+    "conditions": "透明非磁性介质平行薄膜，垂直入射；相变以模 $2\\pi$ 计，$\\lambda$ 为真空波长。",
+    "derivation": "先求膜内往返光程 $2dn_2$，再比较两个界面反射的相位变化。反射自低折射率侧射向高折射率侧时有 $\\pi$ 相变。",
+    "commonMistakes": "不看折射率相对大小就多写或漏写 $\\dfrac{\\lambda}{2}$；把膜内光程写成 $2d$（漏了乘 $n_2$）；把光程差公式和加强/减弱条件混在一起不作判断；忘记条件 $i=0$（垂直入射）时才直接写 $2dn_2$。",
+    "example": "空气、膜、玻璃的折射率分别为 $1$、$1.38$、$1.5$。两次反射均有 $\\pi$ 相变，故等效光程差为 $2dn_2$。",
     "source": "11-3 p.12；标题/写法已按课程资料与通行定义在 2026-12-25 纠正（原题名：垂直入射薄膜干涉光程差）",
     "auditStatus": "checked",
     "highRisk": false,
@@ -1643,9 +1649,9 @@ export const SEED_FORMULAS = [
     "order": 48,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "垂直入射时两束反射光的光程差由膜内往返光程 $2dn_2$ 与两个界面反射的半波损失共同决定。若只有上表面反射有半波损失（$n_2>n_1$ 且 $n_2>n_3$），附加 $\\lambda/2$，得 $2dn_2+\\lambda/2$；若 $n_1<n_2<n_3$，上下两个界面反射都有半波损失，各附加 $\\lambda/2$ 相互抵消，得 $2dn_2$。口诀：先比 $n$ 大小数损失，不能见膜就加 $\\lambda/2$。",
+    "intuition": "膜内往返光程为 $2dn_2$。若只有一个界面反射发生 $\\pi$ 相变，附加 $\\dfrac{\\lambda}{2}$；两界面都发生或都不发生时，相对相变为零。",
     "equivNotes": "原资料在“垂直入射”栏只写条件 $i=0$，具体反射光程差需分两种折射率排列；本式补全为这两种情形，二者不是彼此等价，而是适用条件不同。",
-    "memoryTip": "两张界面三次折射率比较：$n_1<n_2$ 上表面有损失；$n_2<n_3$ 下表面有损失；两次都有抵消，只有一次才多写 $\\lambda/2$。",
+    "memoryTip": "两张界面三次折射率比较：$n_1<n_2$ 上表面有损失；$n_2<n_3$ 下表面有损失；两次都有抵消，只有一次才多写 $\\dfrac{\\lambda}{2}$。",
     "enrichmentLevel": "deep"
   },
   {
@@ -1667,7 +1673,7 @@ export const SEED_FORMULAS = [
       "2dn_{2}=(2k+1)\\dfrac{\\lambda}{2}\\quad\\Rightarrow\\quad d_{\\min}=\\dfrac{\\lambda}{4n_{2}}\\quad(k=0,1,2,\\cdots)"
     ],
     "symbols": "$d$ 为膜厚；$n_{2}$ 为膜层折射率；$\\lambda$ 为真空中光波长；$k$ 为非负整数。",
-    "conditions": "单层增透膜、光垂直入射，常见情形 $n_{\\text{空气}}<n_{\\text{膜}}<n_{\\text{玻璃}}$；上下界面反射光各发生一次半波损失时总附加 $\\lambda/2$ 抵消，使两反射光相消的条件为膜内往返光程 $2n_2d$ 等于半波长的奇数倍；反射率同时需满足折射率匹配/阻抗条件，厚度条件只是相位条件。",
+    "conditions": "单层增透膜、光垂直入射，常见情形 $n_{\\text{空气}}<n_{\\text{膜}}<n_{\\text{玻璃}}$；上下界面反射光各发生一次半波损失时总附加 $\\dfrac{\\lambda}{2}$ 抵消，使两反射光相消的条件为膜内往返光程 $2n_2d$ 等于半波长的奇数倍；反射率同时需满足折射率匹配/阻抗条件，厚度条件只是相位条件。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -1678,9 +1684,9 @@ export const SEED_FORMULAS = [
     "order": 49,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "增透膜利用薄膜上下表面两束反射光相消来减少反射、增加透射。对常见的空气—膜—玻璃系统，两界面半波损失相互抵消，相位差只由膜内往返光程 $2n_2d$ 决定；令其等于奇数倍半波长，反射光相消。取 $k=0$ 得最薄厚度 $d_{\\min}=\\dfrac{\\lambda}{4n_2}$，约为介质中波长的四分之一，所以叫“四分之一波长膜”。单靠相位条件不能保证完全消反射，还要求膜折射率接近 $\\sqrt{n_{\\text{空气}}n_{\\text{玻璃}}}$。",
+    "intuition": "当折射率依次增大时，两次反射的相位变化相同。令往返光程为奇数倍半波长，反射光相位相反。最小正厚度为 $\\dfrac{\\lambda}{4n_2}$。垂直入射、无吸收时，完全减反还要求 $n_2=\\sqrt{n_1n_3}$。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
-    "memoryTip": "增透“四分之一波长膜”：$d=\\lambda/(4n)$；光学厚度 $n d=\\lambda/4$ 时往返光程差 $\\lambda/2$ 相消。",
+    "memoryTip": "四分之一波长膜的光学厚度 $n_2d=\\dfrac{\\lambda}{4}$，并核对折射率匹配。",
     "enrichmentLevel": "basic"
   },
   {
@@ -1701,8 +1707,8 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "\\Delta=2nd+\\dfrac{\\lambda}{2}"
     ],
-    "symbols": "$\\Delta$：劈尖薄膜反射光光程差（m）；$n$：劈尖介质折射率；$d$：该处薄膜厚度（m）；$\\lambda$：真空波长（m）；$\\lambda/2$ 为下表面反射半波损失。",
-    "conditions": "劈尖（空气/介质薄层），垂直入射；$n_1>n$（课件图示：玻璃 $n_1$ 与劈尖介质 $n$，$n_1>n$）使下表面反射经历半波损失。",
+    "symbols": "$\\Delta$：劈尖薄膜反射光光程差（m）；$n$：劈尖介质折射率；$d$：该处薄膜厚度（m）；$\\lambda$：真空波长（m）；$\\dfrac{\\lambda}{2}$ 为下表面反射半波损失。",
+    "conditions": "垂直入射的薄劈尖反射干涉；膜上方与膜下方介质使两次反射的相变相差 $\\pi$，例如空气劈尖夹在玻璃间。若净相变为零，去掉半波项。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -1713,7 +1719,7 @@ export const SEED_FORMULAS = [
     "order": 50,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「劈尖干涉光程差」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "劈尖厚度随位置变化。两反射界面的相对相变为 $\\pi$ 时，等效光程差多出半个真空波长。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -1736,8 +1742,8 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "\\Delta=\\begin{cases}k\\lambda, & k=1,2,\\cdots\\ \\text{明纹}\\\\ (2k+1)\\dfrac{\\lambda}{2}, & k=0,1,\\cdots\\ \\text{暗纹}\\end{cases}"
     ],
-    "symbols": "$\\Delta$：光程差（m）；$\\lambda$：真空波长（m）；$k$：级次。",
-    "conditions": "劈尖等厚干涉、反射光观察、含 $+\\lambda/2$ 半波损失。",
+    "symbols": "$\\Delta$ 为包含反射相变的等效光程差（$\\mathrm{m}$）；$\\lambda$ 为真空波长；$k$ 为整数级次。",
+    "conditions": "劈尖反射等厚干涉，采用包含半波相变的等效光程差；两波相干且有相同偏振。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -1748,7 +1754,7 @@ export const SEED_FORMULAS = [
     "order": 51,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「劈尖明纹、暗纹条件」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "把反射相变计入等效光程差后，整数波长对应相长，半整数波长对应相消。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -1772,7 +1778,7 @@ export const SEED_FORMULAS = [
       "r_{\\text{明}}=\\sqrt{\\left(k-\\dfrac{1}{2}\\right)R\\lambda},\\qquad r_{\\text{暗}}=\\sqrt{kR\\lambda}"
     ],
     "symbols": "$r_{\\text{明}}$ 为第 $k$ 级明环半径（$k=1,2,\\cdots$）；$r_{\\text{暗}}$ 为第 $k$ 级暗环半径（$k=0,1,2,\\cdots$，$k=0$ 为中心暗斑）；$R$ 为平凸透镜曲率半径；$\\lambda$ 为入射光波长。",
-    "conditions": "牛顿环反射光观察：平凸透镜凸面放在平板玻璃上，中间为空气膜（$n=1$），垂直单色光入射，$R\\gg d$；属于等厚干涉，中心为暗斑，条纹越往外越密。",
+    "conditions": "平凸透镜与平板玻璃接触，中间为空气膜，垂直单色光反射观察；曲率半径远大于膜厚，采用 $d\\approx\\dfrac{r^2}{2R}$。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -1783,9 +1789,9 @@ export const SEED_FORMULAS = [
     "order": 52,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "空气膜厚度 $d(r)\\approx\\dfrac{r^2}{2R}$，上下表面反射光有半波损失时净附加 $\\lambda/2$，光程差 $\\Delta\\approx2d+\\lambda/2$。由暗纹条件 $\\Delta=k\\lambda$ 得 $d=k\\lambda/2$，明纹 $2d+\\lambda/2=(k+\\frac12)\\lambda$（对应 $r_{\\text{明}}^2=(k-\\frac12)R\\lambda$）。因此明暗环半径都正比于 $\\sqrt{k}$，不是等间距条纹。",
+    "intuition": "空气膜厚度 $d\\approx\\dfrac{r^2}{2R}$。反射的等效光程差为 $\\Delta\\approx2d+\\dfrac{\\lambda}{2}$。暗环满足 $r_{\\text{暗}}^2=kR\\lambda$，明环满足 $r_{\\text{明}}^2=\\left(k-\\dfrac{1}{2}\\right)R\\lambda$。环半径随级次平方根变化，间距向外减小。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
-    "memoryTip": "牛顿环“中心暗、外圈密”：$r\\propto\\sqrt{k\\lambda R}$；反射光中心暗斑对应暗环 $k=0$，明环从 $k=1$ 起且分子 $k-\\frac12$。",
+    "memoryTip": "牛顿环“中心暗、外圈密”：$r\\propto\\sqrt{k\\lambda R}$；反射光中心暗斑对应暗环 $k=0$，明环从 $k=1$ 起且分子 $k-\\dfrac{1}{2}$。",
     "enrichmentLevel": "basic"
   },
   {
@@ -1807,7 +1813,7 @@ export const SEED_FORMULAS = [
       "b\\sin\\theta=\\pm2k\\dfrac{\\lambda}{2}=\\pm k\\lambda\\quad(k=1,2,3,\\cdots)"
     ],
     "symbols": "$b$：单缝宽度（m）；$\\theta$：衍射角；$\\lambda$：波长（m）；$k$：暗纹级次（正整数）；对应 $2k$ 个半波带。",
-    "conditions": "夫琅禾费单缝衍射、垂直入射；相邻半波带两两干涉相消（暗纹）。",
+    "conditions": "垂直入射的夫琅禾费单缝衍射；$k=1,2,\\ldots$ 且 $k\\lambda\\le b$。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -1818,14 +1824,14 @@ export const SEED_FORMULAS = [
     "order": 53,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「单缝衍射暗纹条件」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "当缝宽包含偶数个相应半波带时，可将各带的贡献两两相消，得到暗纹。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
   },
   {
     "id": "F11-57",
-    "title": "单缝衍射明纹条件",
+    "title": "单缝衍射次级明纹位置的近似式",
     "aliases": [],
     "subject": "物理",
     "course": "大学物理（下册）",
@@ -1837,23 +1843,23 @@ export const SEED_FORMULAS = [
       "衍射",
       "偏振"
     ],
-    "latex": "b\\sin\\theta=\\pm(2k+1)\\dfrac{\\lambda}{2}\\quad(k=1,2,3,\\cdots)",
+    "latex": "b\\sin\\theta\\approx\\pm\\left(k+\\dfrac{1}{2}\\right)\\lambda\\quad(k=1,2,3,\\ldots)",
     "acceptedLatex": [
-      "b\\sin\\theta=\\pm(2k+1)\\dfrac{\\lambda}{2}\\quad(k=1,2,3,\\cdots)"
+      "b\\sin\\theta\\approx\\pm\\left(k+\\dfrac{1}{2}\\right)\\lambda\\quad(k=1,2,3,\\ldots)"
     ],
     "symbols": "$b$：单缝宽度（m）；$\\theta$：衍射角；$\\lambda$：波长（m）；$k$：明纹级次（正整数）；对应 $2k+1$ 个半波带。",
-    "conditions": "夫琅禾费单缝衍射、垂直入射；干涉加强（明纹）。",
+    "conditions": "垂直入射的夫琅禾费单缝衍射；此式为次级极大近似，中央极大在 $\\theta=0$。令 $\\beta=\\dfrac{\\pi b\\sin\\theta}{\\lambda}$，非零极大满足 $\\tan\\beta=\\beta$。",
     "derivation": "",
-    "commonMistakes": "",
+    "commonMistakes": "半整数倍波长给出近似位置；不能当作精确极大条件，也不能用 $k=0$ 表示中央明纹。",
     "example": "",
-    "source": "11-7 p.2；11-7 p.3；11-7 p.4；11-7 p.6；11-7 p.12",
+    "source": "11-7 p.2；11-7 p.3；11-7 p.4；11-7 p.6；11-7 p.12；标题/写法已按课程资料与通行定义在 2026-12-25 纠正（原题名：单缝衍射明纹条件）",
     "auditStatus": "checked",
     "highRisk": false,
     "version": 1,
     "order": 54,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「单缝衍射明纹条件」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "单缝强度正比于 $\\left(\\dfrac{\\sin\\beta}{\\beta}\\right)^2$。次级极大近似位于相邻暗纹之间，精确位置由 $\\tan\\beta=\\beta$ 求得。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -1877,10 +1883,10 @@ export const SEED_FORMULAS = [
       "-\\dfrac{\\lambda}{b}<\\sin\\theta<\\dfrac{\\lambda}{b},\\qquad -\\dfrac{\\lambda f}{b}<x<\\dfrac{\\lambda f}{b},\\qquad l_{0}\\approx\\dfrac{2\\lambda f}{b}"
     ],
     "symbols": "$\\lambda$ 为入射光波长；$b$ 为单缝宽度；$\\theta$ 为衍射角；$f$ 为透镜焦距（或缝到屏距离，小角远场下近似）；$x$ 为屏上距中央的距离；$l_0$ 为中央明纹线宽度。",
-    "conditions": "夫琅禾费单缝衍射（平行单色光垂直入射、透镜聚焦到屏上）；小角近似 $\\sin\\theta\\approx\\tan\\theta\\approx x/f$；中央明纹位于第一级暗纹 $\\pm\\lambda/b$ 之间。",
-    "derivation": "单缝暗纹条件 $b\\sin\\theta=k\\lambda$（$k=\\pm1,\\pm2,\\dots$）。第一级暗纹 $k=1$，$\\sin\\theta_1=\\lambda/b$；小角下 $\\sin\\theta\\approx\\theta$，中央明纹在 $-\\theta_1<\\theta<\\theta_1$ 之间，故全角宽 $2\\lambda/b$。经焦距为 $f$ 的透镜会聚后，屏上线坐标 $x\\approx f\\theta$，中央明纹线宽 $l_0=2f\\lambda/b$。",
-    "commonMistakes": "把半角宽 $\\lambda/b$ 当成中央明纹全角宽（漏乘 2）；与双缝干涉条纹间距 $d'/d\\lambda$ 混淆（单缝用缝宽 $b$，双缝用双缝间距 $d$）；把 $b$ 与光栅常数 $d=b+b'$ 混用；不注明小角条件。",
-    "example": "$\\lambda=600\\,\\mathrm{nm}$ 光垂直照 $b=0.10\\,\\mathrm{mm}$ 的单缝：$\\theta_1\\approx\\lambda/b=600\\times10^{-9}/1.0\\times10^{-4}=6.0\\times10^{-3}\\,\\mathrm{rad}$，全角宽约 $1.2\\times10^{-2}\\,\\mathrm{rad}$。",
+    "conditions": "夫琅禾费单缝衍射（平行单色光垂直入射、透镜聚焦到屏上）；小角近似 $\\sin\\theta\\approx\\tan\\theta\\approx \\dfrac{x}{f}$；中央明纹位于第一级暗纹 $\\pm\\dfrac{\\lambda}{b}$ 之间。",
+    "derivation": "由 $b\\sin\\theta_1=\\lambda$ 得第一暗纹角。小角下 $x_1\\approx f\\theta_1\\approx\\dfrac{f\\lambda}{b}$，中央宽度为 $2x_1$。",
+    "commonMistakes": "把半角宽 $\\dfrac{\\lambda}{b}$ 当成中央明纹全角宽（漏乘 2）；与双缝干涉条纹间距 $\\dfrac{d^{\\prime}}{d}\\lambda$ 混淆（单缝用缝宽 $b$，双缝用双缝间距 $d$）；把 $b$ 与光栅常数 $d=b+b'$ 混用；不注明小角条件。",
+    "example": "取 $\\lambda=600\\,\\mathrm{nm}$、$b=0.10\\,\\mathrm{mm}$，则 $\\theta_1\\approx\\dfrac{600\\times10^{-9}}{1.0\\times10^{-4}}\\,\\mathrm{rad}=6.0\\times10^{-3}\\,\\mathrm{rad}$，全角宽约为 $1.2\\times10^{-2}\\,\\mathrm{rad}$。",
     "source": "11-7 p.9；11-7 p.16（$\\Delta x_0=2\\lambda f/b$）；标题/写法已按课程资料与通行定义在 2026-12-25 纠正（原题名：单缝衍射中央明纹角范围、线范围与宽度）",
     "auditStatus": "checked",
     "highRisk": false,
@@ -1888,14 +1894,14 @@ export const SEED_FORMULAS = [
     "order": 55,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "第一级暗纹满足 $b\\sin\\theta_1=\\pm\\lambda$，故中央明纹的角半宽为 $\\lambda/b$、角全宽 $2\\lambda/b$。在透镜焦平面上 $x=f\\tan\\theta\\approx f\\sin\\theta$，所以线半宽 $\\lambda f/b$、线全宽 $l_0\\approx2\\lambda f/b$；其他次级明纹宽约为 $\\lambda f/b$，中央明纹宽度是它们的两倍。",
-    "equivNotes": "三种写法分别给角范围、透镜焦平面上的线范围、中央明纹线宽，是同一角宽度在“小角近似 + 薄透镜”下的等价表示：$x\\approx f\\theta$。答题时主式写角范围，$l_0=2f\\lambda/b$ 为中央明纹线宽，不是半角宽。",
-    "memoryTip": "中央明纹“夹在 $\\pm1$ 级暗纹之间”：暗纹 $b\\sin\\theta=\\pm k\\lambda$，取 $k=1$ 得半角宽 $\\lambda/b$；线宽 $2\\lambda f/b$。",
+    "intuition": "第一暗纹满足 $\\sin\\theta_1=\\dfrac{\\lambda}{b}$。小角时全角宽约为 $\\dfrac{2\\lambda}{b}$，焦平面线宽约为 $\\dfrac{2f\\lambda}{b}$。",
+    "equivNotes": "角范围与焦平面线范围通过 $x=f\\tan\\theta$ 联系；主式后两项采用小角近似。",
+    "memoryTip": "中央明纹“夹在 $\\pm1$ 级暗纹之间”：暗纹 $b\\sin\\theta=\\pm k\\lambda$，取 $k=1$ 得半角宽 $\\dfrac{\\lambda}{b}$；线宽 $\\dfrac{2\\lambda f}{b}$。",
     "enrichmentLevel": "deep"
   },
   {
     "id": "F11-63",
-    "title": "斜入射单缝衍射光程差（衍射光与入射光分居法线两侧）",
+    "title": "斜入射单缝两边缘的几何程差",
     "aliases": [],
     "subject": "物理",
     "course": "大学物理（下册）",
@@ -1911,19 +1917,19 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "\\Delta=DB+BC=b(\\sin\\theta+\\sin\\varphi)"
     ],
-    "symbols": "$\\Delta$：单缝两边缘子波光程差（m）；$b$：单缝宽度（m）；$\\theta$：衍射角（出射光与法线夹角）；$\\varphi$：入射角（入射光与法线夹角）；$DB,BC$：几何光程（m）。",
-    "conditions": "入射光非垂直入射；衍射光与入射光位于法线两侧（课件图）；中央明纹向下移动。",
+    "symbols": "$\\Delta$ 为两边缘对应光线的光程差；$b$ 为缝宽；$\\varphi$ 为入射角大小；$\\theta$ 为衍射角大小。",
+    "conditions": "夫琅禾费衍射；入射与出射方向分居法线两侧，$\\varphi,\\theta$ 取各自与法线的非负夹角。位于同侧时需按方向改变符号。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
-    "source": "11-7 p.14",
+    "source": "11-7 p.14；标题/写法已按课程资料与通行定义在 2026-12-25 纠正（原题名：斜入射单缝衍射光程差（衍射光与入射光分居法线两侧））",
     "auditStatus": "checked",
     "highRisk": true,
     "version": 1,
     "order": 56,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「斜入射单缝衍射光程差（衍射光与入射光分居法线两侧）」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "比较两边缘对应的入射与出射路径。两方向分居法线两侧时，按非负夹角计，几何程差为两项之和。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -1947,7 +1953,7 @@ export const SEED_FORMULAS = [
       "(b+b')\\sin\\theta=\\pm k\\lambda\\quad(k=0,1,2,\\cdots)"
     ],
     "symbols": "$b+b'$：光栅常数（m）；$\\theta$：衍射角；$\\lambda$：入射光波长（m）；$k$：明纹级次（0级为中央明纹）。",
-    "conditions": "光栅夫琅禾费衍射、平行光垂直入射；各缝划分出的同方向衍射光干涉加强形成明纹（光强受单缝衍射调制，课件图为光强分布）。",
+    "conditions": "平行单色光垂直入射透射光栅，夫琅禾费衍射；$b+b^{\\prime}$ 为光栅常数，$k$ 为非负整数且 $k\\lambda\\le b+b^{\\prime}$。单缝包络可导致缺级。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -1958,7 +1964,7 @@ export const SEED_FORMULAS = [
     "order": 57,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「光栅衍射明纹条件（光栅方程）」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "相邻缝对应光线的程差为光栅常数乘衍射角正弦。程差为波长整数倍时各缝同相。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -1977,12 +1983,12 @@ export const SEED_FORMULAS = [
       "衍射",
       "偏振"
     ],
-    "latex": "\\sin\\theta_k=\\pm\\dfrac{k\\lambda}{b+b'}",
+    "latex": "\\sin\\theta_k=\\dfrac{k\\lambda}{b+b^{\\prime}}\\quad(k=0,\\pm1,\\pm2,\\ldots)",
     "acceptedLatex": [
-      "\\sin\\theta_k=\\pm\\dfrac{k\\lambda}{b+b'}"
+      "\\sin\\theta_k=\\dfrac{k\\lambda}{b+b^{\\prime}}\\quad(k=0,\\pm1,\\pm2,\\ldots)"
     ],
     "symbols": "$k$ 为衍射级次（$k=0,\\pm1,\\pm2,\\cdots$）；$\\theta_k$ 为第 $k$ 级主极大方向与光栅法线夹角；$\\lambda$ 为波长；$b$ 为单缝宽度，$b'$ 为两缝间不透光部分宽度，光栅常数 $d=b+b'$。",
-    "conditions": "平行单色光垂直入射透射光栅；相邻两缝对应光线光程差为 $(b+b')\\sin\\theta$；主极大由光栅方程 $(b+b')\\sin\\theta=\\pm k\\lambda$ 给出（本式解出 $\\sin\\theta_k$）。",
+    "conditions": "垂直入射的透射光栅夫琅禾费衍射；$|k|\\lambda\\le b+b^{\\prime}$。单缝衍射包络可能使某级缺失。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -2018,9 +2024,9 @@ export const SEED_FORMULAS = [
     ],
     "symbols": "$I_0$ 为入射到检偏器的线偏振光强度；$I$ 为透射光强度；$\\alpha$ 为入射光振动方向与检偏器偏振化方向（透光轴）的夹角；$E_0,E$ 分别为入射与透射光的振幅。",
     "conditions": "入射光为线偏振光；检偏器理想（无吸收、反射损失）；若入射为自然光，先经起偏器后强度变为一半，再按马吕斯定律计算；$\\alpha$ 是光振动方向与检偏器透光轴的夹角，不是与入射面的夹角。",
-    "derivation": "入射的线偏振光振幅 $E_0$，其沿透光轴的分量 $E=E_0\\cos\\alpha$，垂直分量被吸收。各向同性介质中 $I\\propto E^2$，故 $I/I_0=(E/E_0)^2=\\cos^2\\alpha$，即 $I=I_0\\cos^2\\alpha$。",
-    "commonMistakes": "把 $\\cos^2\\alpha$ 写成 $\\cos\\alpha$；$\\alpha$ 取成了两偏振片透光轴夹角本身却仍把 $I_0$ 当自然光光强（自然光先过起偏器后光强变为 $I_0/2$）；忘记 $\\alpha$ 取两透光轴夹角（锐角）。",
-    "example": "线偏振光 $I_0$ 通过透光轴与偏振方向成 $60^\\circ$ 的检偏器：$I=I_0\\cos^2 60^\\circ=I_0/4$。若入射的是自然光强 $I_N$，则先经理想起偏器得 $I_0=I_N/2$，再经检偏器得 $I=(I_N/2)\\cos^2\\alpha$。",
+    "derivation": "由透光轴投影得 $E=E_0\\cos\\alpha$。光强与振幅平方成正比，因此 $I=I_0\\cos^2\\alpha$。",
+    "commonMistakes": "把 $\\cos^2\\alpha$ 写成 $\\cos\\alpha$；$\\alpha$ 取成了两偏振片透光轴夹角本身却仍把 $I_0$ 当自然光光强（自然光先过起偏器后光强变为 $\\dfrac{I_0}{2}$）；忘记 $\\alpha$ 取两透光轴夹角（锐角）。",
+    "example": "线偏振光 $I_0$ 通过透光轴与偏振方向成 $60^{\\circ}$ 的检偏器：$I=I_0\\cos^2 60^{\\circ}=\\dfrac{I_0}{4}$。若入射的是自然光强 $I_N$，则先经理想起偏器得 $I_0=\\dfrac{I_N}{2}$，再经检偏器得 $I=(\\dfrac{I_N}{2})\\cos^2\\alpha$。",
     "source": "11-10 p.8；标题/写法已按课程资料与通行定义在 2026-12-25 纠正（原题名：马吕斯定律）",
     "auditStatus": "checked",
     "highRisk": true,
@@ -2028,8 +2034,8 @@ export const SEED_FORMULAS = [
     "order": 59,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "线偏振光通过检偏器时，透射振幅等于入射振幅在检偏器透光轴方向的投影：$E=E_0\\cos\\alpha$；光强与振幅平方成正比，故 $I=I_0\\cos^2\\alpha$。$\\alpha=0$ 时全部透射，$\\alpha=90^\\circ$ 时完全消光，$\\alpha=45^\\circ$ 时透射一半。",
-    "equivNotes": "主式 $E=E_0\\cos\\alpha$ 是振幅投影关系；$I/I_0=E^2/E_0^2$ 是光强定义；$I=I_0\\cos^2\\alpha$ 是最终光强结果。三者描述同一物理，但答题时常用的是 $I=I_0\\cos^2\\alpha$（主式与光强版都列，便于对照）；$I_0$ 是进入检偏器的线偏振光光强，不是自然光总光强。",
+    "intuition": "$\\alpha=0^{\\circ}$ 时透射强度最大，$\\alpha=90^{\\circ}$ 时为零，$\\alpha=45^{\\circ}$ 时为 $I_0$ 的一半。",
+    "equivNotes": "振幅投影为 $E=E_0\\cos\\alpha$，同一介质中 $\\dfrac{I}{I_0}=\\left(\\dfrac{E}{E_0}\\right)^2=\\cos^2\\alpha$。主式描述光强。",
     "memoryTip": "“振幅投影 $\\cos\\alpha$，光强再平方得 $\\cos^2\\alpha$”；平行最亮、垂直全暗；自然光先减半。",
     "enrichmentLevel": "deep"
   },
@@ -2045,12 +2051,12 @@ export const SEED_FORMULAS = [
       "气体动理论",
       "热学"
     ],
-    "latex": "T=273+t",
+    "latex": "\\dfrac{T}{\\mathrm{K}}=\\dfrac{t}{^{\\circ}\\mathrm{C}}+273.15",
     "acceptedLatex": [
-      "T=273+t"
+      "\\dfrac{T}{\\mathrm{K}}=\\dfrac{t}{^{\\circ}\\mathrm{C}}+273.15"
     ],
     "symbols": "$T$ 为热力学温度，单位 $\\mathrm{K}$（开尔文）；$t$ 为摄氏温度，单位 $^{\\circ}\\mathrm{C}$。",
-    "conditions": "（式中常数 273 为课件原样写法）。",
+    "conditions": "$T$ 为热力学温度，$t$ 为摄氏温度。计算中用 273 代替 273.15 时须标为近似。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -2061,14 +2067,14 @@ export const SEED_FORMULAS = [
     "order": 60,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「摄氏温度与热力学温度的关系」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "开尔文与摄氏温标的单位间隔相同，零点相差 273.15。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
   },
   {
     "id": "F12-05",
-    "title": "理想气体物态方程一",
+    "title": "理想气体状态方程的物质的量形式",
     "aliases": [],
     "subject": "物理",
     "course": "大学物理（下册）",
@@ -2083,18 +2089,18 @@ export const SEED_FORMULAS = [
       "pV=\\nu RT=\\dfrac{m'}{M}RT"
     ],
     "symbols": "$p$ 为压强（$\\mathrm{Pa}$）；$V$ 为体积（$\\mathrm{m^{3}}$）；$T$ 为热力学温度（$\\mathrm{K}$）；$\\nu$ 为气体物质的量（$\\mathrm{mol}$）；$m'$ 为气体总质量（$\\mathrm{kg}$，由 $m'=Nm$ 得）；$M$ 为摩尔质量（$\\mathrm{kg\\cdot mol^{-1}}$）；$R$ 为摩尔气体常量，$R=8.31\\ \\mathrm{J\\cdot mol^{-1}\\cdot K^{-1}}$。",
-    "conditions": "理想气体平衡态（课件注明物态方程为理想气体平衡态宏观参量间的函数关系；“理想气体的宏观定义：遵守三个实验定律的气体”）。",
+    "conditions": "一定量、组成确定的理想气体处于平衡态；$T$ 取热力学温度，$p$ 取绝对压强。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
-    "source": "12-1 p.9",
+    "source": "12-1 p.9；标题/写法已按课程资料与通行定义在 2026-12-25 纠正（原题名：理想气体物态方程一）",
     "auditStatus": "checked",
     "highRisk": false,
     "version": 1,
     "order": 61,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「理想气体物态方程一」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "理想气体的压强、体积和绝对温度满足 $pV=\\nu RT$。物质的量也可由质量和摩尔质量求得。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -2115,8 +2121,8 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "p=nkT"
     ],
-    "symbols": "$p$ 为压强（$\\mathrm{Pa}$）；$n=N/V$ 为气体分子数密度（$\\mathrm{m^{-3}}$）；$k$ 为玻耳兹曼常量，$k=1.38\\times10^{-23}\\,\\mathrm{J\\cdot K^{-1}}$（课件注明）；$T$ 为热力学温度（$\\mathrm{K}$）。",
-    "conditions": "理想气体平衡态（由理想气体物态方程一结合 $m'=Nm$、$M=N_{\\mathrm{A}}m$、$n=N/V$ 得到）。",
+    "symbols": "$p$ 为压强（$\\mathrm{Pa}$）；$n=\\dfrac{N}{V}$ 为气体分子数密度（$\\mathrm{m^{-3}}$）；$k$ 为玻耳兹曼常量，$k=1.38\\times10^{-23}\\,\\mathrm{J\\cdot K^{-1}}$（课件注明）；$T$ 为热力学温度（$\\mathrm{K}$）。",
+    "conditions": "理想气体平衡态；$n$ 为单位体积的分子数，$p$ 为绝对压强。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -2127,7 +2133,7 @@ export const SEED_FORMULAS = [
     "order": 62,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「理想气体物态方程二」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "将 $pV=NkT$ 两边除以 $V$，并令 $n=\\dfrac{N}{V}$，得到主式。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -2144,12 +2150,12 @@ export const SEED_FORMULAS = [
       "气体动理论",
       "热学"
     ],
-    "latex": "n=\\dfrac{N}{V}=\\dfrac{\\mathrm{d}N}{\\mathrm{d}V}",
+    "latex": "n=\\dfrac{\\mathrm{d}N}{\\mathrm{d}V},\\qquad n_{\\mathrm{avg}}=\\dfrac{N}{V}",
     "acceptedLatex": [
-      "n=\\dfrac{N}{V}=\\dfrac{\\mathrm{d}N}{\\mathrm{d}V}"
+      "n=\\dfrac{\\mathrm{d}N}{\\mathrm{d}V},\\qquad n_{\\mathrm{avg}}=\\dfrac{N}{V}"
     ],
-    "symbols": "$n$ 为气体分子数密度（课件：$n=N/V$，为气体分子数密度）；$N$ 为分子总数；$V$ 为体积；$\\mathrm{d}N$ 为体积元 $\\mathrm{d}V$ 内的分子数。课件同时指出平衡态下“分子按位置的分布是均匀的”。",
-    "conditions": "热动平衡（平衡态）下分子按位置均匀分布。",
+    "symbols": "$n$ 为局部数密度（$\\mathrm{m^{-3}}$）；$\\mathrm{d}N$ 为体积元内的分子数；$n_{\\mathrm{avg}}$ 为总体积内的平均数密度。",
+    "conditions": "均匀气体中 $n=\\dfrac{N}{V}$。非均匀时局部数密度定义为 $n(\\mathbf r)=\\dfrac{\\mathrm{d}N}{\\mathrm{d}V}$，整体平均值仍为 $\\dfrac{N}{V}$。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -2160,7 +2166,7 @@ export const SEED_FORMULAS = [
     "order": 63,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「分子数密度」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "均匀气体的分子数除以体积给出数密度；非均匀时需用局部体积元定义。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -2181,8 +2187,8 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "p=\\dfrac{\\overline{F}}{yz}=\\dfrac{Nm}{xyz}\\overline{v_{x}^{2}}"
     ],
-    "symbols": "$p$ 为气体压强（$\\mathrm{Pa}$）；$\\overline{F}$ 为器壁 $A_{1}$ 所受平均冲力；$y,z$ 为长方体另外两边长，$A_{1}$ 壁面积 $=yz$；$V=xyz$ 为体积；其余同前。",
-    "conditions": "长方体容器、大量分子、热动平衡态（理想气体压强公式推导）。",
+    "symbols": "$p$ 为压强（$\\mathrm{Pa}$）；$\\overline F$ 为壁面受力的时间平均值；$yz$ 为壁面积；$V=xyz$；$N$ 为分子数，$m$ 为单分子质量，$v_x$ 为垂直该壁的速度分量。",
+    "conditions": "均匀理想气体平衡态，分子与壁面弹性碰撞，速度分布各向同性。取足够长时间或作统计平均。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -2193,7 +2199,7 @@ export const SEED_FORMULAS = [
     "order": 64,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「气体压强的微观表达式」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "分子与壁面弹性碰撞时，垂直壁面的动量分量反向。把动量变化率对所有分子求和并除以面积，得到压强。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -2215,7 +2221,7 @@ export const SEED_FORMULAS = [
       "\\overline{\\varepsilon}_{\\mathrm{k}}=\\dfrac{1}{2}m\\overline{v^{2}}"
     ],
     "symbols": "$\\overline{\\varepsilon}_{\\mathrm{k}}$ 为分子平均平动动能；$m$ 为单个分子质量；$\\overline{v^{2}}$ 为分子速率平方的平均值。",
-    "conditions": "分子平动动能取统计平均（附加条件）。",
+    "conditions": "对分子的平动动能取统计平均；$v$ 是速率，$\\overline{v^2}$ 为其平方的平均。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -2226,7 +2232,7 @@ export const SEED_FORMULAS = [
     "order": 65,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「分子平均平动动能」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "先对每个分子计算 $\\dfrac{1}{2}mv^2$，再取统计平均，即得主式。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -2248,7 +2254,7 @@ export const SEED_FORMULAS = [
       "\\overline{\\varepsilon}_{\\mathrm{k}}=\\dfrac{1}{2}m\\overline{v^{2}}=\\dfrac{3}{2}kT"
     ],
     "symbols": "$\\overline{\\varepsilon}_{\\mathrm{k}}$ 为分子平均平动动能（12-5 p.1 记作 $\\overline{\\varepsilon}_{\\mathrm{kt}}$）；$m$ 为单个分子质量；$\\overline{v^{2}}$ 为速率平方平均值；$k$ 为玻耳兹曼常量（$\\mathrm{J\\cdot K^{-1}}$）；$T$ 为热力学温度（$\\mathrm{K}$）。",
-    "conditions": "理想气体平衡态（由 $p=\\frac{2}{3}n\\overline{\\varepsilon}_{\\mathrm{k}}$ 与 $p=nkT$ 联立得到）。",
+    "conditions": "经典热平衡下的理想气体，平动自由度为三；平均按分子统计。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -2259,7 +2265,7 @@ export const SEED_FORMULAS = [
     "order": 66,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「分子平均平动动能与温度的关系」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "联立理想气体压强的微观表达式与 $p=nkT$，得每个分子的平均平动动能为 $\\dfrac{3}{2}kT$。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -2280,8 +2286,8 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "p=nkT=\\dfrac{N}{V}kT=\\rho\\dfrac{k}{m}T"
     ],
-    "symbols": "$p$ 为压强（$\\mathrm{Pa}$）；$n$ 为分子数密度；$N$ 为分子数；$V$ 为体积；$k$ 为玻耳兹曼常量；$m$ 为单个分子质量；$T$ 为热力学温度；$\\rho$ 为气体密度（由 $N/V\\cdot kT=(Nm/V)(k/m)T$ 引入）。",
-    "conditions": "理想气体平衡态（课件“讨论”题解）。",
+    "symbols": "$p$ 为压强（$\\mathrm{Pa}$）；$n$ 为分子数密度；$N$ 为分子数；$V$ 为体积；$k$ 为玻耳兹曼常量；$m$ 为单个分子质量；$T$ 为热力学温度；$\\rho$ 为气体密度（由 $\\dfrac{N}{V}\\cdot kT=(\\dfrac{Nm}{V})(\\dfrac{k}{m})T$ 引入）。",
+    "conditions": "均匀理想气体平衡态；单组分气体中 $m$ 为单分子质量，$\\rho$ 为质量密度。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -2292,14 +2298,14 @@ export const SEED_FORMULAS = [
     "order": 67,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「压强与分子数密度、密度及温度的关系」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "将 $n=\\dfrac{N}{V}$、$\\rho=\\dfrac{Nm}{V}$ 代入理想气体状态方程，即得密度形式。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
   },
   {
     "id": "F12-37",
-    "title": "分子自由度数目",
+    "title": "能量均分所用的分子二次自由度数",
     "aliases": [],
     "subject": "物理",
     "course": "大学物理（下册）",
@@ -2313,19 +2319,19 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "i=t+r+v"
     ],
-    "symbols": "$i$ 为自由度数目（分子能量中独立的速度和坐标的二次方项数目，简称自由度）；$t$ 为平动自由度；$r$ 为转动自由度；$v$ 为振动自由度（均无量纲）。",
-    "conditions": "分子自由度定义。",
+    "symbols": "$i$ 为参与均分的独立二次能量项数；$t$、$r$ 分别为平动、转动项数；$v$ 为振动贡献的二次项数，每个经典谐振模式贡献两项。",
+    "conditions": "经典能量均分适用时按独立二次项计数；量子冻结的振动模式不能直接按经典均分计入。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
-    "source": "12-5 p.3",
+    "source": "12-5 p.3；标题/写法已按课程资料与通行定义在 2026-12-25 纠正（原题名：分子自由度数目）",
     "auditStatus": "checked",
     "highRisk": false,
     "version": 1,
     "order": 68,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「分子自由度数目」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "经典均分计数按能量中的独立二次项进行。每个振动模式含动能与势能两个二次项。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -2347,7 +2353,7 @@ export const SEED_FORMULAS = [
       "\\overline{\\varepsilon}=\\dfrac{i}{2}kT"
     ],
     "symbols": "$\\overline{\\varepsilon}$ 为分子的平均能量；$i$ 为分子自由度数目；$k$ 为玻耳兹曼常量（$\\mathrm{J\\cdot K^{-1}}$）；$T$ 为热力学温度（$\\mathrm{K}$）。课件文字：每个自由度的平均能量均为 $\\dfrac{1}{2}kT$。",
-    "conditions": "气体处于平衡态时。",
+    "conditions": "经典热平衡，哈密顿量中所计自由度为独立二次项；$i$ 为参与均分的项数。量子效应显著时需修正。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -2358,7 +2364,7 @@ export const SEED_FORMULAS = [
     "order": 69,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「能量均分定理（分子的平均能量）」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "经典热平衡下，每个独立二次能量项平均贡献 $\\dfrac{1}{2}kT$。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -2380,10 +2386,10 @@ export const SEED_FORMULAS = [
       "E=\\nu\\dfrac{i}{2}RT"
     ],
     "symbols": "$E$ 为理想气体内能；$\\nu$ 为物质的量（摩尔数）；$i$ 为自由度；$R$ 为摩尔气体常量；$T$ 为热力学温度（$\\mathrm{K}$）。",
-    "conditions": "理想气体（平衡态）。",
-    "derivation": "能量均分定理：平衡态下每个自由度平均分配 $\\frac12kT$ 的动能（此处 $k$ 为玻尔兹曼常量）。一个分子有 $i$ 个自由度，平均动能 $i\\cdot\\frac12kT$。$\\nu$ mol 气体有 $\\nu N_A$ 个分子，乘 $k N_A=R$，得 $E=\\nu\\frac{i}{2}RT$。",
-    "commonMistakes": "把 $\\nu$ 当成分子数 $N$（分子数时是 $E=N\\frac{i}{2}kT$）；把 $i$ 当分子个数；对非理想气体或非平衡态仍套用；温度不用热力学温度；单原子气体误取 $i=5$。",
-    "example": "$\\nu=2\\,\\mathrm{mol}$ 的单原子理想气体（$i=3$），$T=300\\,\\mathrm{K}$：$E=\\nu\\frac{i}{2}RT=2\\times\\frac32\\times8.31\\times300\\approx7.48\\times10^{3}\\,\\mathrm{J}$。相同条件下刚性双原子气体 $i=5$，内能约为 $1.25\\times10^{4}\\,\\mathrm{J}$。",
+    "conditions": "物质的量固定的理想气体，经典能量均分适用且所计二次项数 $i$ 在温区内不变。",
+    "derivation": "参与均分的每个独立二次项贡献 $\\dfrac{1}{2}kT$。乘以 $i$ 和 $\\nu N_{\\mathrm A}$，得 $E=\\nu\\dfrac{i}{2}RT$。",
+    "commonMistakes": "把 $\\nu$ 当成分子数 $N$（分子数时是 $E=N\\dfrac{i}{2}kT$）；把 $i$ 当分子个数；对非理想气体或非平衡态仍套用；温度不用热力学温度；单原子气体误取 $i=5$。",
+    "example": "$\\nu=2\\,\\mathrm{mol}$ 的单原子理想气体（$i=3$），$T=300\\,\\mathrm{K}$：$E=\\nu\\dfrac{i}{2}RT=2\\times\\dfrac32\\times8.31\\times300\\approx7.48\\times10^{3}\\,\\mathrm{J}$。相同条件下刚性双原子气体 $i=5$，内能约为 $1.25\\times10^{4}\\,\\mathrm{J}$。",
     "source": "12-5 p.6；标题/写法已按课程资料与通行定义在 2026-12-25 纠正（原题名：$\\nu$ mol 理想气体的内能）",
     "auditStatus": "checked",
     "highRisk": false,
@@ -2391,9 +2397,9 @@ export const SEED_FORMULAS = [
     "order": 70,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "理想气体内能是所有分子无规则运动动能的总和。能量均分定理给出每个自由度平均动能 $\\frac12kT$（每个分子），对 $\\nu$ mol 气体为 $\\nu N_A\\cdot\\frac{i}{2}kT=\\nu\\frac{i}{2}RT$；内能只与温度和物质的量有关（一定量、一定自由度时），与体积、压强无直接关系。",
+    "intuition": "每个分子的平均能量为 $\\dfrac{i}{2}kT$。乘以分子数 $\\nu N_{\\mathrm A}$，并用 $N_{\\mathrm A}k=R$，得主式。内能零点按该模型选定。",
     "equivNotes": "没有第二个同条件等价写法。使用本式时 $i$ 是该模型下每个分子的自由度数（单原子 $i=3$；刚性双原子 $i=5$；刚性多原子 $i=6$，按课程采用的经典模型），$\\nu$ 是物质的量（mol），不是分子数。",
-    "memoryTip": "“每个自由度每摩尔分到 $\\frac12RT$”：$E=\\nu\\cdot i\\cdot\\frac12RT$。先确定分子模型下的 $i$，再乘摩尔数 $\\nu$。",
+    "memoryTip": "“每个自由度每摩尔分到 $\\dfrac{1}{2}RT$”：$E=\\nu\\cdot i\\cdot\\dfrac{1}{2}RT$。先确定分子模型下的 $i$，再乘摩尔数 $\\nu$。",
     "enrichmentLevel": "deep"
   },
   {
@@ -2413,7 +2419,7 @@ export const SEED_FORMULAS = [
       "\\mathrm{d}E=\\nu\\dfrac{i}{2}R\\,\\mathrm{d}T"
     ],
     "symbols": "$\\mathrm{d}E$ 为内能微元变化；$\\nu$ 为物质的量；$i$ 为自由度；$R$ 为摩尔气体常量；$\\mathrm{d}T$ 为温度微元变化（$\\mathrm{K}$）。",
-    "conditions": "理想气体（内能仅是温度的函数）。",
+    "conditions": "一定量理想气体，经典均分且 $i$ 为常量。一般情形写为 $\\mathrm{d}E=\\nu C_{V,\\mathrm m}(T)\\,\\mathrm{d}T$。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -2424,7 +2430,7 @@ export const SEED_FORMULAS = [
     "order": 71,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「理想气体内能的变化」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "固定物质的量且自由度不变时，对 $E=\\nu\\dfrac{i}{2}RT$ 关于温度微分即得主式。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -2445,7 +2451,7 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "f(v)=\\lim_{\\Delta v\\to0}\\dfrac{\\Delta N}{N\\Delta v}=\\dfrac{1}{N}\\lim_{\\Delta v\\to0}\\dfrac{\\Delta N}{\\Delta v}=\\dfrac{1}{N}\\dfrac{\\mathrm{d}N}{\\mathrm{d}v}"
     ],
-    "symbols": "$f(v)$ 为速率分布函数；$\\Delta N$ 为速率 $v\\to v+\\Delta v$ 间的分子数；$\\mathrm{d}N$ 为速率 $v\\to v+\\mathrm{d}v$ 间的分子数；$N$ 为分子总数。$f(v)$ 的。",
+    "symbols": "$f(v)$ 为速率概率密度（单位为 $\\mathrm{s/m}$）；$\\Delta N$ 为速率在 $v$ 到 $v+\\Delta v$ 间的分子数；$N$ 为分子总数。连续极限下 $\\int_0^\\infty f(v)\\,\\mathrm{d}v=1$。",
     "conditions": "温度为 $T$ 的平衡状态下（课件对 $f(v)\\mathrm{d}v$ 物理意义的说明）。",
     "derivation": "",
     "commonMistakes": "",
@@ -2457,7 +2463,7 @@ export const SEED_FORMULAS = [
     "order": 72,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「速率分布函数的定义」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "$f(v)\\,\\mathrm{d}v$ 是分子速率落在相应微小区间内的概率，分布在非负速率范围内归一化。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -2479,7 +2485,7 @@ export const SEED_FORMULAS = [
       "\\mathrm{d}N=Nf(v)\\,\\mathrm{d}v"
     ],
     "symbols": "$\\mathrm{d}N$ 为速率在 $v\\to v+\\mathrm{d}v$ 内的分子数；$N$ 为分子总数；$f(v)$ 为速率分布函数；$\\mathrm{d}v$ 为速率微元。",
-    "conditions": "平衡态速率分布。",
+    "conditions": "速率按连续分布描述；$f(v)$ 为归一化概率密度，$Nf(v)\\,\\mathrm{d}v$ 为统计意义下该速率区间的分子数。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -2490,7 +2496,7 @@ export const SEED_FORMULAS = [
     "order": 73,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「速率在 v 到 v+dv 内的分子数」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "速率区间内的分子比例为 $f(v)\\,\\mathrm{d}v$，乘以总分子数即得相应数量。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -2511,7 +2517,7 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "f(v)=4\\pi\\left(\\dfrac{m}{2\\pi kT}\\right)^{3/2}\\mathrm{e}^{-\\frac{mv^{2}}{2kT}}v^{2}"
     ],
-    "symbols": "$f(v)$ 为麦氏分布函数（速率分布函数）；$m$ 为单个分子质量；$k$ 为玻耳兹曼常量（$\\mathrm{J\\cdot K^{-1}}$）；$T$ 为热力学温度（$\\mathrm{K}$）；$v$ 为分子速率；$\\pi$ 为圆周率（$f(v)$ ）。",
+    "symbols": "$f(v)$ 为速率概率密度（$\\mathrm{s/m}$）；$m$ 为单分子质量；$k$ 为玻耳兹曼常量；$T$ 为绝对温度；$v\\ge0$ 为速率；$\\pi$ 为圆周率。",
     "conditions": "麦克斯韦气体分子速率分布定律（平衡态理想气体）。",
     "derivation": "",
     "commonMistakes": "",
@@ -2523,7 +2529,7 @@ export const SEED_FORMULAS = [
     "order": 74,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「麦克斯韦气体分子速率分布函数」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "麦克斯韦分布给出热平衡气体的速率概率密度。速率空间中球壳面积带来 $v^2$ 因子。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -2540,12 +2546,12 @@ export const SEED_FORMULAS = [
       "气体动理论",
       "热学"
     ],
-    "latex": "v_{\\mathrm{p}}=\\sqrt{\\dfrac{2kT}{m}}\\approx1.41\\sqrt{\\dfrac{RT}{M}}=\\sqrt{\\dfrac{2RT}{M}}",
+    "latex": "v_{\\mathrm p}=\\sqrt{\\dfrac{2kT}{m}}=\\sqrt{\\dfrac{2RT}{M}}",
     "acceptedLatex": [
-      "v_{\\mathrm{p}}=\\sqrt{\\dfrac{2kT}{m}}\\approx1.41\\sqrt{\\dfrac{RT}{M}}=\\sqrt{\\dfrac{2RT}{M}}"
+      "v_{\\mathrm p}=\\sqrt{\\dfrac{2kT}{m}}=\\sqrt{\\dfrac{2RT}{M}}"
     ],
     "symbols": "$v_{\\mathrm{p}}$ 为最概然速率；$k$ 为玻耳兹曼常量；$T$ 为热力学温度（$\\mathrm{K}$）；$m$ 为单个分子质量；$R$ 为摩尔气体常量（$\\mathrm{J\\cdot mol^{-1}\\cdot K^{-1}}$）；$M$ 为摩尔质量。",
-    "conditions": "由 $M=mN_{\\mathrm{A}}$、$R=N_{\\mathrm{A}}k$ 代入得到；麦克斯韦速率分布。",
+    "conditions": "热平衡理想气体的麦克斯韦速率分布；$M=mN_{\\mathrm A}$，$R=N_{\\mathrm A}k$。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -2556,7 +2562,7 @@ export const SEED_FORMULAS = [
     "order": 75,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「最概然速率（按摩尔质量表示）」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "对麦克斯韦速率密度求极大，得到最概然速率；用摩尔质量可改写为 $\\sqrt{\\dfrac{2RT}{M}}$。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -2573,11 +2579,11 @@ export const SEED_FORMULAS = [
       "气体动理论",
       "热学"
     ],
-    "latex": "\\overline{v}=\\sqrt{\\dfrac{8kT}{\\pi m}}\\approx1.60\\sqrt{\\dfrac{kT}{m}}=1.60\\sqrt{\\dfrac{RT}{M}}",
+    "latex": "\\overline v=\\sqrt{\\dfrac{8kT}{\\pi m}}=\\sqrt{\\dfrac{8RT}{\\pi M}}\\approx1.60\\sqrt{\\dfrac{RT}{M}}",
     "acceptedLatex": [
-      "\\overline{v}=\\sqrt{\\dfrac{8kT}{\\pi m}}\\approx1.60\\sqrt{\\dfrac{kT}{m}}=1.60\\sqrt{\\dfrac{RT}{M}}"
+      "\\overline v=\\sqrt{\\dfrac{8kT}{\\pi m}}=\\sqrt{\\dfrac{8RT}{\\pi M}}\\approx1.60\\sqrt{\\dfrac{RT}{M}}"
     ],
-    "symbols": "$\\overline{v}$ 为平均速率；$k$ 为玻耳兹曼常量；$T$ 为热力学温度（$\\mathrm{K}$）；$m$ 为单个分子质量；$R$ 为摩尔气体常量；$M$ 为摩尔质量（$\\pi$ 为圆周率）。",
+    "symbols": "$\\overline v$ 为平均速率；$k$ 为玻耳兹曼常量；$T$ 为热力学温度；$m$ 为单分子质量；$R$ 为摩尔气体常量；$M$ 为摩尔质量；$\\pi$ 为圆周率。",
     "conditions": "麦克斯韦速率分布；摩尔质量形式由 $M=mN_{\\mathrm{A}}$、$R=N_{\\mathrm{A}}k$ 得到。",
     "derivation": "",
     "commonMistakes": "",
@@ -2589,7 +2595,7 @@ export const SEED_FORMULAS = [
     "order": 76,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「平均速率（结果）」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "对速率按麦克斯韦概率密度取平均，得 $\\overline v=\\sqrt{\\dfrac{8RT}{\\pi M}}$。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -2611,7 +2617,7 @@ export const SEED_FORMULAS = [
       "v_{\\mathrm{rms}}=\\sqrt{\\overline{v^{2}}}=\\sqrt{\\dfrac{3kT}{m}}=\\sqrt{\\dfrac{3RT}{M}}\\approx1.73\\sqrt{\\dfrac{RT}{M}}"
     ],
     "symbols": "$v_{\\mathrm{rms}}=\\sqrt{\\overline{v^{2}}}$ 为方均根速率；$k$ 为玻耳兹曼常量（$\\mathrm{J\\cdot K^{-1}}$）；$T$ 为热力学温度（$\\mathrm{K}$）；$m$ 为单个分子质量；$R$ 为摩尔气体常量；$M$ 为摩尔质量。",
-    "conditions": "麦克斯韦速率分布；摩尔质量形式由 $M=mN_{\\mathrm{A}}$、$R=N_{\\mathrm{A}}k$ 得到。",
+    "conditions": "热平衡理想气体的麦克斯韦速率分布；$M=mN_{\\mathrm A}$。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -2622,14 +2628,14 @@ export const SEED_FORMULAS = [
     "order": 77,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「方均根速率」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "先平均速率平方，再开平方，得到方均根速率 $\\sqrt{\\dfrac{3RT}{M}}$。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
   },
   {
     "id": "F12-65",
-    "title": "分子平均碰撞次数",
+    "title": "单个分子的平均碰撞频率",
     "aliases": [],
     "subject": "物理",
     "course": "大学物理（下册）",
@@ -2643,19 +2649,19 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "\\overline{Z}=\\sqrt{2}\\pi d^{2}\\overline{v}n"
     ],
-    "symbols": "$\\overline{Z}$ 为分子平均碰撞次数（单位时间一个分子与其它分子碰撞的平均次数）；$d$ 为分子有效直径；$\\overline{v}$ 为分子平均速率；$n$ 为分子数密度。",
-    "conditions": "刚性小球简化模型，并考虑其它分子的运动（$\\overline{u}=\\sqrt{2}\\,\\overline{v}$）。",
+    "symbols": "$\\overline Z$ 为单分子单位时间的平均碰撞次数（$\\mathrm{s^{-1}}$）；$d$ 为硬球碰撞直径；$\\overline v$ 为平均速率；$n$ 为分子数密度。",
+    "conditions": "稀薄、同种硬球气体的热平衡模型；平均相对速率为 $\\sqrt{2}\\,\\overline v$。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
-    "source": "12-8 p.5",
+    "source": "12-8 p.5；标题/写法已按课程资料与通行定义在 2026-12-25 纠正（原题名：分子平均碰撞次数）",
     "auditStatus": "checked",
     "highRisk": false,
     "version": 1,
     "order": 78,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「分子平均碰撞次数」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "每个分子的平均碰撞频率等于数密度、碰撞截面和平均相对速率的乘积。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -2677,7 +2683,7 @@ export const SEED_FORMULAS = [
       "\\overline{\\lambda}=\\dfrac{kT}{\\sqrt{2}\\pi d^{2}p}"
     ],
     "symbols": "$\\overline{\\lambda}$ 为平均自由程；$k$ 为玻耳兹曼常量（$\\mathrm{J\\cdot K^{-1}}$）；$T$ 为热力学温度（$\\mathrm{K}$）；$d$ 为分子有效直径（例中空气分子 $d=3.10\\times10^{-10}\\,\\mathrm{m}$）；$p$ 为压强（$\\mathrm{Pa}$）。",
-    "conditions": "理想气体平衡态，由 $p=nkT$ 代入 $\\overline{\\lambda}=\\frac{1}{\\sqrt{2}\\pi d^{2}n}$ 得到；刚性小球简化模型。",
+    "conditions": "稀薄同种硬球理想气体处于热平衡；由 $p=nkT$ 和 $\\overline\\lambda=\\dfrac{1}{\\sqrt{2}\\pi d^2n}$ 得主式。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -2688,7 +2694,7 @@ export const SEED_FORMULAS = [
     "order": 79,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「平均自由程（用压强、温度表示）」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "硬球模型中平均自由程与数密度及碰撞截面成反比。用 $p=nkT$ 可换成压强形式。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -2710,7 +2716,7 @@ export const SEED_FORMULAS = [
       "\\mathrm{d}W = F\\,\\mathrm{d}l = pS\\,\\mathrm{d}l"
     ],
     "symbols": "$F$ 为气体对活塞的作用力（N）；$\\mathrm{d}l$ 为活塞位移微元（m）；$p$ 为气体压强（Pa）；$S$ 为活塞面积（m$^2$）；$\\mathrm{d}W$ 为元功（J）。",
-    "conditions": "准静态过程（课件在“准静态过程功的计算”下给出）。",
+    "conditions": "准静态、仅考虑体积功的过程；活塞两侧作用力近似平衡，取活塞向外位移为正。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -2721,7 +2727,7 @@ export const SEED_FORMULAS = [
     "order": 80,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「准静态过程的元功」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "活塞向外移动时，气体做元功 $F\\,\\mathrm{d}l$。准静态下 $F=pS$，且 $\\mathrm{d}V=S\\,\\mathrm{d}l$。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -2743,7 +2749,7 @@ export const SEED_FORMULAS = [
       "W = \\int_{V_1}^{V_2} p\\,\\mathrm{d}V"
     ],
     "symbols": "$W$ 为过程总功（J）；$p$ 为压强（Pa）；$V_1,V_2$ 为初、末体积（m$^3$）。",
-    "conditions": "准静态过程；课件注明作功与过程有关。",
+    "conditions": "准静态过程的体积功，系统对外做功为正；$p$ 为边界处与外压近似平衡的系统压强。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -2754,7 +2760,7 @@ export const SEED_FORMULAS = [
     "order": 81,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「准静态过程的总功」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "准静态体积功为过程曲线下的有符号面积，膨胀时为正，压缩时为负。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -2776,7 +2782,7 @@ export const SEED_FORMULAS = [
       "E = E(T)"
     ],
     "symbols": "$E$ 为理想气体内能（J）；$T$ 为热力学温度（K）。",
-    "conditions": "理想气体；内能仅是温度的函数。",
+    "conditions": "一定量、组成固定的理想气体；内能零点固定。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -2787,7 +2793,7 @@ export const SEED_FORMULAS = [
     "order": 82,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「理想气体内能是温度的单值函数」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "固定组成和物质的量的理想气体，其内能变化由温度变化决定。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -2809,7 +2815,7 @@ export const SEED_FORMULAS = [
       "Q = E_2 - E_1 + W = \\Delta E + W"
     ],
     "symbols": "$Q$ 为系统从外界吸收的热量（J）；$E_1,E_2$ 为初、末态内能（J）；$W$ 为系统对外界做的功（J）；$\\Delta E=E_2-E_1$ 为内能增量（J）。符号规定：$Q>0$ 吸热、$Q<0$ 放热；$\\Delta E>0$ 内能增加；$W>0$ 系统对外界做功。",
-    "conditions": "热力学第一定律，普遍形式（条件）。",
+    "conditions": "闭系统，忽略系统整体动能和势能变化；$Q$ 为吸热，$W$ 为系统对外做的总功。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -2820,7 +2826,7 @@ export const SEED_FORMULAS = [
     "order": 83,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「热力学第一定律」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "系统吸收的热量可用于增加内能或对外做功。采用对外功为正的约定得主式。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -2837,12 +2843,12 @@ export const SEED_FORMULAS = [
       "热力学",
       "热学"
     ],
-    "latex": "\\mathrm{d}Q = \\mathrm{d}E + \\mathrm{d}W = \\mathrm{d}E + p\\,\\mathrm{d}V",
+    "latex": "\\delta Q=\\mathrm{d}E+\\delta W=\\mathrm{d}E+p\\,\\mathrm{d}V",
     "acceptedLatex": [
-      "\\mathrm{d}Q = \\mathrm{d}E + \\mathrm{d}W = \\mathrm{d}E + p\\,\\mathrm{d}V"
+      "\\delta Q=\\mathrm{d}E+\\delta W=\\mathrm{d}E+p\\,\\mathrm{d}V"
     ],
-    "symbols": "$\\mathrm{d}Q$ 为元热量（J）；$\\mathrm{d}E$ 为内能微增量（J）；$\\mathrm{d}W$ 为元功（J）；$p$ 为压强（Pa）；$\\mathrm{d}V$ 为体积微元（m$^3$）。",
-    "conditions": "微变过程（准静态）。",
+    "symbols": "$\\delta Q$ 为系统吸收的元热量；$\\mathrm{d}E$ 为内能微增量；$\\delta W$ 为系统对外做的元功；$p$ 为压强；$\\mathrm{d}V$ 为体积微增量。",
+    "conditions": "闭系统准静态过程，仅有体积功，忽略宏观动能和势能变化；热量和功依赖过程路径。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -2853,7 +2859,7 @@ export const SEED_FORMULAS = [
     "order": 84,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「微变过程的热力学第一定律」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "对闭系统，吸热等于内能增加与对外功之和。准静态体积功为 $p\\,\\mathrm{d}V$。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -2870,12 +2876,12 @@ export const SEED_FORMULAS = [
       "热力学",
       "热学"
     ],
-    "latex": "C_{V,\\mathrm{m}} = \\dfrac{\\mathrm{d}Q_V}{\\mathrm{d}T},\\qquad \\mathrm{d}Q_V = C_{V,\\mathrm{m}}\\,\\mathrm{d}T",
+    "latex": "C_{V,\\mathrm m}=\\dfrac{\\delta Q_V}{\\nu\\,\\mathrm{d}T}",
     "acceptedLatex": [
-      "C_{V,\\mathrm{m}} = \\dfrac{\\mathrm{d}Q_V}{\\mathrm{d}T},\\qquad \\mathrm{d}Q_V = C_{V,\\mathrm{m}}\\,\\mathrm{d}T"
+      "C_{V,\\mathrm m}=\\dfrac{\\delta Q_V}{\\nu\\,\\mathrm{d}T}"
     ],
-    "symbols": "$C_{V,\\mathrm{m}}$ 为摩尔定体热容，单位 $\\mathrm{J\\cdot mol^{-1}\\cdot K^{-1}}$；$\\mathrm{d}Q_V$ 为 1 mol 理想气体等体过程吸收的热量（J）；$\\mathrm{d}T$ 为温度升高（K）。",
-    "conditions": "1 mol 理想气体的等体过程（定义式）。",
+    "symbols": "$C_{V,\\mathrm m}$ 为摩尔定体热容；$\\delta Q_V$ 为定容时吸收的元热量；$\\nu$ 为物质的量；$\\mathrm{d}T$ 为温度变化。",
+    "conditions": "固定物质的量、仅有体积功的定容过程；$\\nu=1\\,\\mathrm{mol}$ 时得到一摩尔的热容数值。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -2886,7 +2892,7 @@ export const SEED_FORMULAS = [
     "order": 85,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「摩尔定体热容」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "定容且仅有体积功时不做体积功，吸热用于增加内能。摩尔定体热容按物质的量归一化。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -2908,7 +2914,7 @@ export const SEED_FORMULAS = [
       "p=\\text{常量},\\qquad VT^{-1}=\\text{常量},\\qquad W=p(V_2-V_1)"
     ],
     "symbols": "$p$ 为压强（Pa）；$V$ 为体积（m$^3$）；$T$ 为热力学温度（K）；$W$ 为气体对外做的功（J）；$V_1,V_2$ 为初、末体积（m$^3$）。",
-    "conditions": "等压过程（一定量理想气体）。",
+    "conditions": "一定量理想气体的准静态等压过程；$W$ 为气体对外做的体积功。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -2919,7 +2925,7 @@ export const SEED_FORMULAS = [
     "order": 86,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「等压过程特征、过程方程与功」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "等压过程由理想气体状态方程得 $\\dfrac{V}{T}$ 恒定。将恒压代入体积功积分得功。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -2936,12 +2942,12 @@ export const SEED_FORMULAS = [
       "热力学",
       "热学"
     ],
-    "latex": "\\mathrm{d}Q_p = \\mathrm{d}E + \\mathrm{d}W",
+    "latex": "\\delta Q_p=\\mathrm{d}E+p\\,\\mathrm{d}V",
     "acceptedLatex": [
-      "\\mathrm{d}Q_p = \\mathrm{d}E + \\mathrm{d}W"
+      "\\delta Q_p=\\mathrm{d}E+p\\,\\mathrm{d}V"
     ],
-    "symbols": "$\\mathrm{d}Q_p$ 为等压过程元热量（J）；$\\mathrm{d}E$ 为内能微增量（J）；$\\mathrm{d}W$ 为元功（J）。",
-    "conditions": "等压过程。",
+    "symbols": "$\\delta Q_p$ 为等压过程吸热微元；$\\mathrm{d}E$ 为内能微增量；$p$ 为恒定压强；$\\mathrm{d}V$ 为体积微增量。",
+    "conditions": "闭系统准静态等压过程，仅有体积功，忽略宏观动能和势能变化。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -2952,7 +2958,7 @@ export const SEED_FORMULAS = [
     "order": 87,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「等压过程的热力学第一定律」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "等压准静态过程中，体积功为 $p\\,\\mathrm{d}V$，代入第一定律得主式。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -2974,7 +2980,7 @@ export const SEED_FORMULAS = [
       "Q_T = W = \\int_{V_1}^{V_2} p\\,\\mathrm{d}V = \\int_{V_1}^{V_2}\\nu\\frac{RT}{V}\\,\\mathrm{d}V = \\nu RT\\ln\\frac{V_2}{V_1} = \\nu RT\\ln\\frac{p_1}{p_2}"
     ],
     "symbols": "$Q_T$ 为等温过程吸热（J）；$W$ 为气体对外做功（J）；$p$ 为压强（Pa）；$V_1,V_2$ 为初、末体积（m$^3$）；$p_1,p_2$ 为初、末压强（Pa）；$\\nu$ 为物质的量（mol）；$R$ 为摩尔气体常量（J·mol$^{-1}$·K$^{-1}$）；$T$ 为恒定温度（K）。",
-    "conditions": "$\\nu$ mol 理想气体的准静态等温过程（$p=\\nu RT/V$）。",
+    "conditions": "固定物质的量的理想气体准静态等温过程，仅有体积功；$\\Delta E=0$，$p=\\dfrac{\\nu RT}{V}$。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -2985,7 +2991,7 @@ export const SEED_FORMULAS = [
     "order": 88,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「等温过程的功与热量」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "理想气体等温时内能不变，故吸热等于对外体积功。将状态方程代入积分得对数式。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -3002,12 +3008,12 @@ export const SEED_FORMULAS = [
       "热力学",
       "热学"
     ],
-    "latex": "\\mathrm{d}Q=0,\\qquad \\mathrm{d}W+\\mathrm{d}E=0,\\qquad \\mathrm{d}W=-\\mathrm{d}E,\\qquad \\mathrm{d}E=\\nu C_{V,\\mathrm{m}}\\,\\mathrm{d}T",
+    "latex": "\\delta Q=0,\\qquad \\delta W=-\\mathrm{d}E,\\qquad \\mathrm{d}E=\\nu C_{V,\\mathrm m}\\,\\mathrm{d}T",
     "acceptedLatex": [
-      "\\mathrm{d}Q=0,\\qquad \\mathrm{d}W+\\mathrm{d}E=0,\\qquad \\mathrm{d}W=-\\mathrm{d}E,\\qquad \\mathrm{d}E=\\nu C_{V,\\mathrm{m}}\\,\\mathrm{d}T"
+      "\\delta Q=0,\\qquad \\delta W=-\\mathrm{d}E,\\qquad \\mathrm{d}E=\\nu C_{V,\\mathrm m}\\,\\mathrm{d}T"
     ],
     "symbols": "$\\mathrm{d}Q$ 为元热量（J）；$\\mathrm{d}W$ 为元功（J）；$\\mathrm{d}E$ 为内能微增量（J）；$\\nu$ 为物质的量（mol）；$C_{V,\\mathrm{m}}$ 为摩尔定体热容（J·mol$^{-1}$·K$^{-1}$）；$\\mathrm{d}T$ 为温度微元（K）。",
-    "conditions": "绝热过程（与外界无热量交换，绝热汽缸壁和活塞）。",
+    "conditions": "闭系统绝热过程，取系统对外做功为正；最后一式适用于固定物质的量的理想气体。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -3018,7 +3024,7 @@ export const SEED_FORMULAS = [
     "order": 89,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「绝热过程特征与第一定律形式」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "绝热过程没有热量交换。第一定律表明系统对外做功时内能相应减少。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -3035,12 +3041,12 @@ export const SEED_FORMULAS = [
       "热力学",
       "热学"
     ],
-    "latex": "W=\\int_{V_1}^{V_2} p\\,\\mathrm{d}V=-\\int_{T_1}^{T_2}\\nu C_{V,\\mathrm{m}}\\,\\mathrm{d}T=-\\nu C_{V,\\mathrm{m}}(T_2-T_1)=-\\Delta E=\\nu C_{V,\\mathrm{m}}(T_1-T_2)",
+    "latex": "W=-\\Delta E=-\\int_{T_1}^{T_2}\\nu C_{V,\\mathrm m}(T)\\,\\mathrm{d}T",
     "acceptedLatex": [
-      "W=\\int_{V_1}^{V_2} p\\,\\mathrm{d}V=-\\int_{T_1}^{T_2}\\nu C_{V,\\mathrm{m}}\\,\\mathrm{d}T=-\\nu C_{V,\\mathrm{m}}(T_2-T_1)=-\\Delta E=\\nu C_{V,\\mathrm{m}}(T_1-T_2)"
+      "W=-\\Delta E=-\\int_{T_1}^{T_2}\\nu C_{V,\\mathrm m}(T)\\,\\mathrm{d}T"
     ],
-    "symbols": "$W$ 为绝热过程气体对外做功（J）；$p$ 为压强（Pa）；$V_1,V_2$ 为初、末体积（m$^3$）；$T_1,T_2$ 为初、末温度（K）；$\\nu$ 为物质的量（mol）；$C_{V,\\mathrm{m}}$ 为摩尔定体热容（J·mol$^{-1}$·K$^{-1}$）；$\\Delta E$ 为内能增量（J）。",
-    "conditions": "$\\nu$ mol 理想气体的准静态绝热过程。",
+    "symbols": "$W$ 为系统对外做功；$\\Delta E$ 为内能增量；$\\nu$ 为物质的量；$C_{V,\\mathrm m}$ 为摩尔定体热容；$T_1,T_2$ 为初末温度。",
+    "conditions": "固定物质的量的理想气体绝热过程；仅有体积功时 $W=\\int_{V_1}^{V_2}p\\,\\mathrm{d}V$ 还要求准静态。热容恒定时 $W=\\nu C_{V,\\mathrm m}(T_1-T_2)$。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -3051,7 +3057,7 @@ export const SEED_FORMULAS = [
     "order": 90,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「绝热过程的功」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "绝热闭系统的对外功等于内能减少量。热容随温度变化时应保留积分。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -3072,8 +3078,8 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "\\int\\frac{\\mathrm{d}V}{V}=-\\int\\frac{1}{\\gamma-1}\\frac{\\mathrm{d}T}{T};\\qquad V^{\\gamma-1}T=\\text{常量},\\quad pV^{\\gamma}=\\text{常量},\\quad p^{\\gamma-1}T^{-\\gamma}=\\text{常量}"
     ],
-    "symbols": "$p$ 为压强（Pa）；$V$ 为体积（m$^3$）；$T$ 为热力学温度（K）；$\\gamma=C_{p,\\mathrm{m}}/C_{V,\\mathrm{m}}$ 为摩尔热容比（无量纲）；各“常量”由初态确定。",
-    "conditions": "理想气体的准静态绝热过程（$\\gamma$ 为常量）。",
+    "symbols": "$p$ 为压强（Pa）；$V$ 为体积（m$^3$）；$T$ 为热力学温度（K）；$\\gamma=\\dfrac{C_{p,\\mathrm{m}}}{C_{V,\\mathrm{m}}}$ 为摩尔热容比（无量纲）；各“常量”由初态确定。",
+    "conditions": "固定物质的量的理想气体准静态绝热过程，仅有体积功；$\\gamma=\\dfrac{C_{p,\\mathrm m}}{C_{V,\\mathrm m}}$ 在过程内为常量。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -3084,7 +3090,7 @@ export const SEED_FORMULAS = [
     "order": 91,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「绝热过程方程（泊松方程）」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "将绝热第一定律与理想气体状态方程联立，热容比恒定时积分得泊松关系。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -3106,7 +3112,7 @@ export const SEED_FORMULAS = [
       "T_2=T_1\\left(\\dfrac{V_1}{V_2}\\right)^{\\gamma-1},\\qquad p_2=p_1\\left(\\dfrac{V_1}{V_2}\\right)^{\\gamma},\\qquad T_2=T_1\\left(\\dfrac{p_2}{p_1}\\right)^{(\\gamma-1)/\\gamma}"
     ],
     "symbols": "$T_1,T_2$ 为初、末温度（K）；$V_1,V_2$ 为初、末体积（m$^3$）；$p_1,p_2$ 为初、末压强（Pa）；$\\gamma$ 为摩尔热容比（无量纲）。",
-    "conditions": "理想气体准静态绝热过程（由 $V^{\\gamma-1}T=$常量、$pV^\\gamma=$常量、$p^{\\gamma-1}T^{-\\gamma}=$常量改写）。",
+    "conditions": "固定物质的量的理想气体准静态绝热过程，仅有体积功；热容比 $\\gamma$ 近似恒定。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -3117,7 +3123,7 @@ export const SEED_FORMULAS = [
     "order": 92,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「绝热过程方程的常用推论」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "从同一条泊松关系出发，消去不同变量即可得到三种端态换算式。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -3139,7 +3145,7 @@ export const SEED_FORMULAS = [
       "\\Delta E=0,\\qquad Q=W"
     ],
     "symbols": "$\\Delta E$ 为循环一周内能增量（J）；$Q$ 为循环净吸热（J）；$W$ 为循环净功（J）。",
-    "conditions": "系统经一系列变化后回到原来状态的热力学循环过程。",
+    "conditions": "闭系统回到同一热力学状态的循环，忽略宏观动能和势能的净变化。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -3150,7 +3156,7 @@ export const SEED_FORMULAS = [
     "order": 93,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「循环过程的特征」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "循环终态与初态相同，内能增量为零。第一定律给出净吸热等于净功。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -3172,7 +3178,7 @@ export const SEED_FORMULAS = [
       "W=Q_1-Q_2=Q"
     ],
     "symbols": "$W$ 为循环净功（J）；$Q_1$ 为总吸热（J）；$Q_2$ 为总放热（取绝对值）（J）；$Q$ 为净吸热（J）。",
-    "conditions": "循环过程；热机（正循环）$W>0$，致冷机（逆循环）$W<0$。",
+    "conditions": "闭系统完成循环，$Q_1$ 为总吸热大小，$Q_2$ 为总放热大小，$W$ 为对外净功。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -3183,7 +3189,7 @@ export const SEED_FORMULAS = [
     "order": 94,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「循环的净功」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "把吸热和放热分别按正值大小记为 $Q_1,Q_2$，其差为净吸热，也等于循环净功。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -3205,7 +3211,7 @@ export const SEED_FORMULAS = [
       "\\eta = \\dfrac{W}{Q_1}=\\dfrac{Q_1-Q_2}{Q_1}=1-\\dfrac{Q_2}{Q_1}"
     ],
     "symbols": "$\\eta$ 为热机效率（无量纲，可写为百分数）；$W$ 为净功（J）；$Q_1$ 为从高温热源吸收的热量（J）；$Q_2$ 为向低温热源放出的热量（取绝对值）（J）。",
-    "conditions": "热机正循环（$W>0$）。",
+    "conditions": "循环热机对外输出净功，$Q_1>0$ 为吸热量，$Q_2\\ge0$ 为放热量的绝对值。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -3216,7 +3222,7 @@ export const SEED_FORMULAS = [
     "order": 95,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「热机效率」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "热机效率是净输出功与吸热量的比值。循环中净功等于吸热量减放热量。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -3233,12 +3239,12 @@ export const SEED_FORMULAS = [
       "热力学",
       "热学"
     ],
-    "latex": "\\eta=1-\\dfrac{Q_2}{Q_1}=1-\\dfrac{T_2}{T_1}\\dfrac{\\ln(V_3/V_4)}{\\ln(V_2/V_1)}=1-\\dfrac{T_2}{T_1}",
+    "latex": "\\eta=1-\\dfrac{Q_2}{Q_1}=1-\\dfrac{T_2}{T_1}",
     "acceptedLatex": [
-      "\\eta=1-\\dfrac{Q_2}{Q_1}=1-\\dfrac{T_2}{T_1}\\dfrac{\\ln(V_3/V_4)}{\\ln(V_2/V_1)}=1-\\dfrac{T_2}{T_1}"
+      "\\eta=1-\\dfrac{Q_2}{Q_1}=1-\\dfrac{T_2}{T_1}"
     ],
     "symbols": "$\\eta$ 为卡诺热机效率（无量纲）；$Q_1$ 为从高温热源吸热（J）；$Q_2$ 为向低温热源放热绝对值（J）；$T_1,T_2$ 为高、低温热源温度（K）；$V_1,V_2,V_3,V_4$ 为各状态体积（m$^3$）。",
-    "conditions": "理想气体卡诺热机（可逆卡诺循环）；课件注：卡诺热机效率与工作物质无关，只与两个热源温度有关，两热源温差越大效率越高。",
+    "conditions": "可逆卡诺热机在两个恒温热源间工作，$T_1>T_2>0$，温度以开尔文计。原体积对数比形式须另规定理想气体循环各状态。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -3249,7 +3255,7 @@ export const SEED_FORMULAS = [
     "order": 96,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「卡诺热机效率」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "可逆卡诺循环满足 $\\dfrac{Q_2}{Q_1}=\\dfrac{T_2}{T_1}$。固定冷源温度时提高热源温度，或固定热源温度时降低冷源温度，效率提高。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -3271,7 +3277,7 @@ export const SEED_FORMULAS = [
       "e=\\dfrac{Q_2}{Q_1-Q_2}=\\dfrac{T_2}{T_1-T_2}"
     ],
     "symbols": "$e$ 为致冷系数（无量纲）；$Q_2$ 为从低温热源吸收的热量（J）；$Q_1$ 为向高温热源放出的热量（J）；$T_1,T_2$ 为高、低温热源温度（K）。",
-    "conditions": "卡诺致冷机（卡诺逆循环）。",
+    "conditions": "可逆卡诺制冷机，两个热源温度以开尔文计且 $T_1>T_2>0$。本条 $Q_2$ 为从冷源吸热的大小，$Q_1$ 为向热源放热的大小。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -3282,7 +3288,7 @@ export const SEED_FORMULAS = [
     "order": 97,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「卡诺致冷机的致冷系数」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "制冷系数是从冷源吸收的热量与外界输入功之比。卡诺逆循环可用两热源温度表示。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -3299,12 +3305,12 @@ export const SEED_FORMULAS = [
       "热力学",
       "热学"
     ],
-    "latex": "S_B-S_A=\\displaystyle\\int_A^B\\dfrac{\\mathrm{d}Q}{T},\\qquad \\mathrm{d}S=\\dfrac{\\mathrm{d}Q}{T}",
+    "latex": "S_B-S_A=\\displaystyle\\int_{A}^{B}\\dfrac{\\delta Q_{\\mathrm{rev}}}{T},\\qquad \\mathrm{d}S=\\dfrac{\\delta Q_{\\mathrm{rev}}}{T}",
     "acceptedLatex": [
-      "S_B-S_A=\\displaystyle\\int_A^B\\dfrac{\\mathrm{d}Q}{T},\\qquad \\mathrm{d}S=\\dfrac{\\mathrm{d}Q}{T}"
+      "S_B-S_A=\\displaystyle\\int_{A}^{B}\\dfrac{\\delta Q_{\\mathrm{rev}}}{T},\\qquad \\mathrm{d}S=\\dfrac{\\delta Q_{\\mathrm{rev}}}{T}"
     ],
-    "symbols": "$S_A,S_B$ 为初、末态熵（J·K$^{-1}$）；$\\mathrm{d}S$ 为熵微增量（J·K$^{-1}$）；$\\mathrm{d}Q$ 为可逆过程吸收的元热量（J）；$T$ 为热力学温度（K）；熵的单位课件标注为 J/K。",
-    "conditions": "可逆过程；无限小可逆过程用 $\\mathrm{d}S=\\mathrm{d}Q/T$。物理意义：系统熵的增量等于初态 A 和末态 B 之间任意一可逆过程热温比（$\\mathrm{d}Q/T$）的积分。",
+    "symbols": "$S_A,S_B$ 为平衡态熵（$\\mathrm{J/K}$）；$\\delta Q_{\\mathrm{rev}}$ 为可逆路径上的元吸热；$T$ 为该路径上的绝对温度。",
+    "conditions": "在平衡态之间沿可逆路径积分。不可逆过程的熵变可由连接同一端态的可逆路径求得。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -3315,9 +3321,9 @@ export const SEED_FORMULAS = [
     "order": 98,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "热力学中熵是状态函数。沿可逆过程从平衡态 A 到 B，熵的增量由 $S_B-S_A=\\int_A^B\\dfrac{\\mathrm dQ_{\\text{可逆}}}{T}$ 定义；无穷小可逆过程 $\\mathrm dS=\\dfrac{\\mathrm dQ_{\\text{可逆}}}{T}$。$T$ 为热力学温度（K），熵的单位为 $\\mathrm{J/K}$。不可逆过程不能直接把实际 $\\mathrm dQ/T$ 当熵变，要在相同初末态间设计可逆路径计算。",
+    "intuition": "熵是状态函数。沿可逆路径从平衡态 $A$ 到 $B$，有 $S_B-S_A=\\int_A^B\\dfrac{\\delta Q_{\\mathrm{rev}}}{T}$。不可逆过程可用连接相同端态的可逆路径计算熵变。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
-    "memoryTip": "熵是“热量按热力学温度折算的累积”：$\\mathrm dS=\\mathrm dQ_{\\text{可逆}}/T$；一定要标“可逆”，单位 $\\mathrm{J/K}$。",
+    "memoryTip": "可逆路径上 $\\mathrm{d}S=\\dfrac{\\delta Q_{\\mathrm{rev}}}{T}$，熵的单位为 $\\mathrm{J/K}$。",
     "enrichmentLevel": "basic"
   },
   {
@@ -3337,10 +3343,10 @@ export const SEED_FORMULAS = [
       "\\Delta S\\ge 0"
     ],
     "symbols": "$\\Delta S$ 为系统熵变（J·K$^{-1}$）。",
-    "conditions": "孤立系统或绝热过程；用于判断自发过程进行方向。",
-    "derivation": "由热力学第二定律的克劳修斯表述可推出克劳修斯不等式 $\\oint\\frac{\\delta Q}{T}\\le0$，对可逆过程取等号，由此定义熵变 $\\mathrm dS=\\frac{\\delta Q_{可逆}}{T}$。对孤立系统 $\\delta Q=0$，可逆过程 $\\mathrm dS=0$，不可逆自发过程熵变大于零。",
+    "conditions": "孤立系统或绝热闭系统的熵变满足 $\\Delta S\\ge0$。可逆时取等号，有内部熵产生时大于零。",
+    "derivation": "由热力学第二定律的克劳修斯表述可推出克劳修斯不等式 $\\oint\\dfrac{\\delta Q}{T}\\le0$，对可逆过程取等号，由此定义熵变 $\\mathrm{d}S=\\dfrac{\\delta Q_{可逆}}{T}$。对孤立系统 $\\delta Q=0$，可逆过程 $\\mathrm{d}S=0$，不可逆自发过程熵变大于零。",
     "commonMistakes": "把 $\\Delta S\\ge0$ 无条件用于任何系统（忘记孤立/绝热前提）；把熵增与“能量不守恒”混为一谈；以为熵是绝对不可逆地增加、可逆过程也会增熵。",
-    "example": "理想气体向真空绝热自由膨胀（初末温度相同）：此过程为不可逆绝热过程，$\\Delta S>0$；若换为可逆等温膨胀到同样体积，则要吸热，$\\Delta S=Q/T>0$。可逆绝热（等熵）过程则 $\\Delta S=0$。",
+    "example": "理想气体向真空绝热自由膨胀（初末温度相同）：此过程为不可逆绝热过程，$\\Delta S>0$；若换为可逆等温膨胀到同样体积，则要吸热，$\\Delta S=\\dfrac{Q}{T}>0$。可逆绝热（等熵）过程则 $\\Delta S=0$。",
     "source": "13-7 p.13；13-7 p.14",
     "auditStatus": "checked",
     "highRisk": false,
@@ -3350,7 +3356,7 @@ export const SEED_FORMULAS = [
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "intuition": "熵是系统无序程度的量度。孤立系统（或可逆绝热过程的系统）中熵永不减少：可逆过程 $\\Delta S=0$，不可逆自发过程 $\\Delta S>0$，这就是熵增加原理。",
     "equivNotes": "三行是同一原理在不同情形下的表述，不是同一过程的等价写法：$\\Delta S\\ge0$ 是合并写法，具体取等或取正取决于可逆/不可逆；均以“孤立系统”或“绝热过程”为前提。普通有热交换的非孤立系统不能直接只看 $\\Delta S\\ge0$ 判定过程方向。",
-    "memoryTip": "记“孤立系统：可逆不变、自发增大”；关键词是“孤立”或“绝热”。若系统与外界有热交换，应比较系统+环境的总熵变。",
+    "memoryTip": "孤立系统熵不减。对有热量或物质交换的系统，应同时考虑熵流和熵产生。",
     "enrichmentLevel": "deep"
   },
   {
@@ -3369,8 +3375,8 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "\\begin{cases} x' = \\dfrac{x-vt}{\\sqrt{1-\\beta^2}} = \\gamma(x-vt) \\\\ y' = y \\\\ z' = z \\\\ t' = \\dfrac{t-\\dfrac{v}{c^2}x}{\\sqrt{1-\\beta^2}} = \\gamma\\left(t-\\dfrac{v}{c^2}x\\right) \\end{cases}"
     ],
-    "symbols": "$x,y,z$ 与 $x',y',z'$ 分别为事件 $P$ 在 $S$ 系、$S'$ 系的空间坐标；$t,t'$ 为两系时刻；$v$ 为 $S'$ 系相对 $S$ 系沿 $x$ 轴的速度；$c$ 为真空光速；$\\beta=v/c$ 为无量纲速率比；$\\gamma=1/\\sqrt{1-\\beta^2}$ 为洛伦兹因子（无量纲）。（各坐标取长度、时间取时间单位）。",
-    "conditions": "符合相对论理论的时空变换关系；$t=t'=0$ 时 $o$ 与 $o'$ 重合，$S'$ 系相对 $S$ 系沿 $x$ 轴以匀速 $v$ 运动。$v\\ll c$（$\\beta\\ll1$）时转换为伽利略变换式。",
+    "symbols": "$x,y,z$ 与 $x',y',z'$ 分别为事件 $P$ 在 $S$ 系、$S'$ 系的空间坐标；$t,t'$ 为两系时刻；$v$ 为 $S'$ 系相对 $S$ 系沿 $x$ 轴的速度；$c$ 为真空光速；$\\beta=\\dfrac{v}{c}$ 为无量纲速率比；$\\gamma=\\dfrac{1}{\\sqrt{1-\\beta^2}}$ 为洛伦兹因子（无量纲）。（各坐标取长度、时间取时间单位）。",
+    "conditions": "两惯性系坐标轴平行，原点在 $t=t^{\\prime}=0$ 重合，$S^{\\prime}$ 沿 $+x$ 方向以速度 $v$ 运动，$|v|<c$。在非相对论近似下取伽利略变换。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -3381,7 +3387,7 @@ export const SEED_FORMULAS = [
     "order": 100,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「洛伦兹坐标变换式（正变换）」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "洛伦兹正变换同时改变纵向空间坐标和时间坐标，横向坐标保持不变。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -3402,8 +3408,8 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "\\begin{cases} x = \\gamma(x'+vt') \\\\ y = y' \\\\ z = z' \\\\ t = \\gamma\\left(t'+\\dfrac{v}{c^2}x'\\right) \\end{cases}"
     ],
-    "symbols": "$x,y,z,t$ 为 $S$ 系时空坐标；$x',y',z',t'$ 为 $S'$ 系时空坐标；$v$ 为 $S'$ 系相对 $S$ 系速度；$\\gamma=1/\\sqrt{1-\\beta^2}$，$\\beta=v/c$，$c$ 为真空光速。",
-    "conditions": "$S'$ 系相对 $S$ 系以匀速 $v$ 沿 $x$ 轴运动、$t=t'=0$ 时原点重合；由 $S'$ 系时空坐标反求 $S$ 系时空坐标。",
+    "symbols": "$x,y,z,t$ 为 $S$ 系时空坐标；$x',y',z',t'$ 为 $S'$ 系时空坐标；$v$ 为 $S'$ 系相对 $S$ 系速度；$\\gamma=\\dfrac{1}{\\sqrt{1-\\beta^2}}$，$\\beta=\\dfrac{v}{c}$，$c$ 为真空光速。",
+    "conditions": "两惯性系采用标准构型，$S^{\\prime}$ 相对 $S$ 沿 $+x$ 方向以 $v$ 匀速运动，$|v|<c$，两原点在零时刻重合。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -3414,7 +3420,7 @@ export const SEED_FORMULAS = [
     "order": 101,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「洛伦兹坐标变换式（逆变换）」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "将正变换中的相对速度改为反向并交换两系坐标，得到逆变换。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -3435,8 +3441,8 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "\\begin{cases} u_x' = \\dfrac{u_x - v}{1 - \\dfrac{v}{c^2}u_x} \\\\[6pt] u_y' = \\dfrac{u_y}{\\gamma\\left(1 - \\dfrac{v}{c^2}u_x\\right)} \\\\[6pt] u_z' = \\dfrac{u_z}{\\gamma\\left(1 - \\dfrac{v}{c^2}u_x\\right)} \\end{cases}"
     ],
-    "symbols": "$u_x,u_y,u_z$ 为质点速度在 $S$ 系中的分量；$u_x',u_y',u_z'$ 为在 $S'$ 系中的分量；$v$ 为 $S'$ 系相对 $S$ 系沿 $x$ 轴的速度；$c$ 为真空光速；$\\gamma=1/\\sqrt{1-\\beta^2}$，$\\beta=v/c$。",
-    "conditions": "$S'$ 系相对 $S$ 系沿 $x$ 轴以匀速 $v$ 运动（洛伦兹变换时空下）；由 $S$ 系速度求 $S'$ 系速度。",
+    "symbols": "$u_x,u_y,u_z$ 为质点速度在 $S$ 系中的分量；$u_x',u_y',u_z'$ 为在 $S'$ 系中的分量；$v$ 为 $S'$ 系相对 $S$ 系沿 $x$ 轴的速度；$c$ 为真空光速；$\\gamma=\\dfrac{1}{\\sqrt{1-\\beta^2}}$，$\\beta=\\dfrac{v}{c}$。",
+    "conditions": "标准构型惯性系，$S^{\\prime}$ 沿 $+x$ 方向相对 $S$ 以 $v$ 匀速运动，$|v|<c$；速度分量均按各自系的坐标与时间定义。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -3447,7 +3453,7 @@ export const SEED_FORMULAS = [
     "order": 102,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「洛伦兹速度变换式（正变换）」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "对坐标正变换取时间微分，并以变换后的时间微分相除，得到速度分量变换。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -3468,7 +3474,7 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "\\begin{cases} u_x = \\dfrac{u_x' + v}{1 + \\dfrac{v}{c^2}u_x'} \\\\[6pt] u_y = \\dfrac{u_y'}{\\gamma\\left(1 + \\dfrac{v}{c^2}u_x'\\right)} \\\\[6pt] u_z = \\dfrac{u_z'}{\\gamma\\left(1 + \\dfrac{v}{c^2}u_x'\\right)} \\end{cases}"
     ],
-    "symbols": "$u_x,u_y,u_z$ 为质点速度在 $S$ 系中的分量；$u_x',u_y',u_z'$ 为在 $S'$ 系中的分量；$v$ 为 $S'$ 系相对 $S$ 系沿 $x$ 轴的速度；$c$ 为真空光速；$\\gamma=1/\\sqrt{1-\\beta^2}$。",
+    "symbols": "$u_x,u_y,u_z$ 为 $S$ 系速度分量，带撇者为 $S^{\\prime}$ 系分量；$v$ 为两系相对速度；$c$ 为真空光速；$\\beta=\\dfrac{v}{c}$，$\\gamma=\\dfrac{1}{\\sqrt{1-\\beta^2}}$。",
     "conditions": "$S'$ 系相对 $S$ 系沿 $x$ 轴以匀速 $v$ 运动；由 $S'$ 系速度求 $S$ 系速度。",
     "derivation": "",
     "commonMistakes": "",
@@ -3480,7 +3486,7 @@ export const SEED_FORMULAS = [
     "order": 103,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「洛伦兹速度变换式（逆变换）」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "由逆坐标变换的微分比值求速度。纵向与横向分量共享时间变换因子。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -3501,8 +3507,8 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "\\Delta t' = \\dfrac{\\Delta t - \\dfrac{v}{c^2}\\Delta x}{\\sqrt{1-\\beta^2}}"
     ],
-    "symbols": "$\\Delta t = t_2 - t_1$ 为两事件在 $S$ 系中的时间间隔；$\\Delta x = x_2 - x_1$ 为两事件在 $S$ 系中的空间间隔（$x_1,x_2$ 为两事件发生地点）；$\\Delta t'$ 为在 $S'$ 系中的时间间隔；$v$ 为 $S'$ 系相对 $S$ 系沿 $x$ 轴速度；$\\beta=v/c$；$c$ 为真空光速。",
-    "conditions": "$S$ 系中 $x_1$、$x_2$ 两处发生两事件，$S'$ 系相对 $S$ 系沿 $x$ 轴以匀速 $v$ 运动；由洛伦兹变换导出，用于讨论同时的相对性。",
+    "symbols": "$\\Delta t = t_2 - t_1$ 为两事件在 $S$ 系中的时间间隔；$\\Delta x = x_2 - x_1$ 为两事件在 $S$ 系中的空间间隔（$x_1,x_2$ 为两事件发生地点）；$\\Delta t'$ 为在 $S'$ 系中的时间间隔；$v$ 为 $S'$ 系相对 $S$ 系沿 $x$ 轴速度；$\\beta=\\dfrac{v}{c}$；$c$ 为真空光速。",
+    "conditions": "标准构型惯性系；对同一对事件取 $\\Delta t=t_2-t_1$、$\\Delta x=x_2-x_1$，$|v|<c$。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -3513,7 +3519,7 @@ export const SEED_FORMULAS = [
     "order": 104,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「两事件时间间隔的变换（同时的相对性）」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "对同一对事件的洛伦兹时间变换作差，时间差还依赖纵向坐标差。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -3535,8 +3541,8 @@ export const SEED_FORMULAS = [
       "\\Delta t = \\dfrac{v}{c^2}\\Delta x"
     ],
     "symbols": "$\\Delta t$、$\\Delta x$ 为两事件在 $S$ 系中的时间、空间间隔；$v$ 为 $S'$ 系相对 $S$ 系沿 $x$ 轴的速度；$c$ 为真空光速。",
-    "conditions": "讨论第 4 种情形“不同时不同地”（$\\Delta x\\neq0$）下，两事件在 $S'$ 系中同时（$\\Delta t'=0$）时，它们在 $S$ 系中的时间间隔 $\\Delta t$ 与空间间隔 $\\Delta x$ 满足该式；表明同时具有相对性。",
-    "derivation": "洛伦兹时间变换：$\\Delta t'=\\gamma\\left(\\Delta t-\\dfrac{v}{c^2}\\Delta x\\right)$，其中 $\\gamma=1/\\sqrt{1-v^2/c^2}$。令 $\\Delta t'=0$（在 $S'$ 系同时），因 $\\gamma\\ne0$，得 $\\Delta t-\\dfrac{v}{c^2}\\Delta x=0$，即 $\\Delta t=\\dfrac{v}{c^2}\\Delta x$。",
+    "conditions": "标准构型惯性系，要求 $\\Delta t^{\\prime}=0$ 时由时间变换得主式。若事件在 $S$ 同地且同时，则所有惯性系均同时。",
+    "derivation": "洛伦兹时间变换：$\\Delta t'=\\gamma\\left(\\Delta t-\\dfrac{v}{c^2}\\Delta x\\right)$，其中 $\\gamma=\\dfrac{1}{\\sqrt{1-\\dfrac{v^2}{c^2}}}$。令 $\\Delta t'=0$（在 $S'$ 系同时），因 $\\gamma\\ne0$，得 $\\Delta t-\\dfrac{v}{c^2}\\Delta x=0$，即 $\\Delta t=\\dfrac{v}{c^2}\\Delta x$。",
     "commonMistakes": "把 $\\Delta t$ 与 $\\Delta t'$ 所属参考系弄反；忽略 $\\Delta x\\ne0$（不同地）前提；认为 $\\Delta t'=0$ 时 $\\Delta t$ 一定也为零；把 $\\Delta x$ 当成两参考系间的距离而不是两事件在 $S$ 系的空间间隔。",
     "example": "在 $S$ 系两事件相距 $\\Delta x=1.0\\times10^{6}\\,\\mathrm{m}$；若 $S'$ 系相对 $S$ 系沿 $x$ 轴以 $v=0.6c$ 运动，求它们在 $S'$ 系同时时 $S$ 系的时间差：$\\Delta t=\\dfrac{v\\Delta x}{c^2}=\\dfrac{0.6c\\cdot\\Delta x}{c^2}\\approx2.0\\times10^{-3}\\,\\mathrm{s}$。",
     "source": "14-4 p.5；标题/写法已按课程资料与通行定义在 2026-12-25 纠正（原题名：两事件在 $S'$ 系中同时的条件）",
@@ -3548,7 +3554,7 @@ export const SEED_FORMULAS = [
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "intuition": "在 $S$ 系中不同地点（$\\Delta x\\ne0$）同时发生的两个事件，在相对 $S$ 沿 $x$ 轴以速度 $v$ 运动的 $S'$ 系中一般不再同时；反之，若要它们在 $S'$ 系中同时（$\\Delta t'=0$），它们在 $S$ 系中的时间差必须正好等于 $\\dfrac{v}{c^2}\\Delta x$。这说明“同时”是相对的。",
     "equivNotes": "主式是特定条件下（要求在 $S'$ 系同时）的结论关系，不是对任意两事件都成立的恒等式。使用它之前必须确认两事件的 $\\Delta t'=0$；若两事件在 $S$ 系中同地（$\\Delta x=0$），则同时具有绝对性，$\\Delta t=0$ 时任何惯性系都同时。",
-    "memoryTip": "从洛伦兹时间变换出发：同时意味着 $\\Delta t'=0$，移项得 $\\Delta t=\\frac{v}{c^2}\\Delta x$。若 $\\Delta x=0$（同地），则同时与参考系无关。",
+    "memoryTip": "从洛伦兹时间变换出发：同时意味着 $\\Delta t'=0$，移项得 $\\Delta t=\\dfrac{v}{c^2}\\Delta x$。若 $\\Delta x=0$（同地），则同时与参考系无关。",
     "enrichmentLevel": "deep"
   },
   {
@@ -3563,12 +3569,12 @@ export const SEED_FORMULAS = [
       "狭义相对论",
       "近代物理"
     ],
-    "latex": "l_0 = x_2' - x_1'",
+    "latex": "l_0=|x_2^{\\prime}-x_1^{\\prime}|",
     "acceptedLatex": [
-      "l_0 = x_2' - x_1'"
+      "l_0=|x_2^{\\prime}-x_1^{\\prime}|"
     ],
     "symbols": "$l_0$ 为棒的固有长度（物体相对静止时所测得的长度，最长）；$x_1',x_2'$ 为棒在 $S'$ 系中同时测得的两端坐标。",
-    "conditions": "棒沿 $Ox'$ 轴对 $S'$ 系静止放置，在 $S'$ 系中同时测得两端坐标。",
+    "conditions": "棒在 $S^{\\prime}$ 系沿 $x^{\\prime}$ 轴静止，测量该系中同时的两端坐标。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -3579,7 +3585,7 @@ export const SEED_FORMULAS = [
     "order": 106,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「固有长度」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "棒在自身静止系中两端同时测量所得的坐标差的大小为固有长度。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -3600,9 +3606,9 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "l = l_0\\sqrt{1 - \\dfrac{v^2}{c^2}}"
     ],
-    "symbols": "$l$ 为运动长度（观察者测得的长度）；$l_0$（或 $l'$）为固有长度（物体相对静止时测得的长度）；$v$ 为物体相对观察者的速度；$c$ 为真空光速；$\\beta=v/c$。结论：$l<l_0$。例题：$v=0.95c$，$l_0=15\\ \\text{m}$，$l=15\\sqrt{1-0.95^2}\\ \\text{m}=4.68\\ \\text{m}$。",
+    "symbols": "$l_0$ 为沿运动方向的固有长度；$l$ 为观察者系同时测量两端得到的长度；$v$ 为相对速率；$c$ 为真空光速。$v=0$ 时 $l=l_0$。",
     "conditions": "棒沿运动方向放置、相对静止于 $S'$ 系，在 $S$ 系中同时测两端；物体对观察者向何处运动，观察者观测到该方向上其长度收缩。",
-    "derivation": "由洛伦兹坐标变换的差值 $\\Delta x'=\\gamma(\\Delta x-v\\Delta t)$。长度测量要求“同时测两端”，在观察者系（事件同时）$\\Delta t=0$，得 $\\Delta x'=\\gamma\\Delta x$；把固有长度记为 $l_0=\\Delta x'$，运动系测得的长度 $l=\\Delta x$，则 $l=l_0/\\gamma=l_0\\sqrt{1-v^2/c^2}$。",
+    "derivation": "由洛伦兹坐标变换的差值 $\\Delta x'=\\gamma(\\Delta x-v\\Delta t)$。长度测量要求“同时测两端”，在观察者系（事件同时）$\\Delta t=0$，得 $\\Delta x'=\\gamma\\Delta x$；把固有长度记为 $l_0=\\Delta x'$，运动系测得的长度 $l=\\Delta x$，则 $l=\\dfrac{l_0}{\\gamma}=l_0\\sqrt{1-\\dfrac{v^2}{c^2}}$。",
     "commonMistakes": "把“运动物体长度变短”用反（应是测得的运动尺 $l<l_0$）；以为垂直运动方向也收缩；把固有长度与运动系长度对调；把长度收缩误当成视觉观测到的形状畸变（测量定义不同）。",
     "example": "固有长度 $l_0=1.0\\,\\mathrm{m}$ 的尺沿长度方向以 $v=0.6c$ 运动，$\\sqrt{1-0.36}=0.8$，观察者测得 $l=0.80\\,\\mathrm{m}$；垂直方向的厚度不变。",
     "source": "14-4 p.10、p.12（p.12 为定量应用，采用 $l=l'\\sqrt{1-\\beta^2}$ 形式）；p.11 为例题题干",
@@ -3612,9 +3618,9 @@ export const SEED_FORMULAS = [
     "order": 107,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "在与物体相对静止的参考系中测得的长度叫固有长度 $l_0$，是最长的；在物体沿其长度方向以速率 $v$ 运动的参考系中，沿运动方向测得的长度 $l$ 缩短为 $l_0\\sqrt{1-v^2/c^2}$。垂直运动方向的长度不变。",
-    "equivNotes": "$l_0$ 是固有长度（原长），$l$ 是相对运动参考系测得的长度；$v=0$ 时两者相等。$\\sqrt{1-v^2/c^2}=1/\\gamma$，$\\gamma\\ge1$，所以 $l\\le l_0$。没有“$l_0=l\\sqrt{1-v^2/c^2}$”这种写法；不要把两个符号对调。",
-    "memoryTip": "固有长度最长，运动测得短：$l=l_0/\\gamma=l_0\\sqrt{1-v^2/c^2}$，$\\gamma\\ge1$。收缩只发生在运动方向；速度越大收缩越明显。",
+    "intuition": "在与物体相对静止的参考系中测得的长度叫固有长度 $l_0$，是最长的；在物体沿其长度方向以速率 $v$ 运动的参考系中，沿运动方向测得的长度 $l$ 缩短为 $l_0\\sqrt{1-\\dfrac{v^2}{c^2}}$。垂直运动方向的长度不变。",
+    "equivNotes": "$l_0$ 是固有长度（原长），$l$ 是相对运动参考系测得的长度；$v=0$ 时两者相等。$\\sqrt{1-\\dfrac{v^2}{c^2}}=\\dfrac{1}{\\gamma}$，$\\gamma\\ge1$，所以 $l\\le l_0$。没有“$l_0=l\\sqrt{1-\\dfrac{v^2}{c^2}}$”这种写法；不要把两个符号对调。",
+    "memoryTip": "固有长度最长，运动测得短：$l=\\dfrac{l_0}{\\gamma}=l_0\\sqrt{1-\\dfrac{v^2}{c^2}}$，$\\gamma\\ge1$。收缩只发生在运动方向；速度越大收缩越明显。",
     "enrichmentLevel": "deep"
   },
   {
@@ -3629,15 +3635,15 @@ export const SEED_FORMULAS = [
       "狭义相对论",
       "近代物理"
     ],
-    "latex": "l_x = l_{x'}'\\sqrt{1 - \\dfrac{v^2}{c^2}}",
+    "latex": "l_x=l_x^{\\prime}\\sqrt{1-\\dfrac{v^2}{c^2}}",
     "acceptedLatex": [
-      "l_x = l_{x'}'\\sqrt{1 - \\dfrac{v^2}{c^2}}"
+      "l_x=l_x^{\\prime}\\sqrt{1-\\dfrac{v^2}{c^2}}"
     ],
-    "symbols": "$l_{x'}',l_{y'}'$ 为棒在 $S'$ 系中沿 $x'$、$y'$ 方向的投影长度（$l_{x'}'=l_{y'}'=\\sqrt{2}/2\\ \\text{m}$，$l'=1\\ \\text{m}$，$\\theta'=45^\\circ$）；$l_x,l_y$ 为在 $S$ 系中的投影长度（$l_y=l_{y'}'=\\sqrt{2}/2\\ \\text{m}$，$l_x=l_{x'}'\\sqrt{1-v^2/c^2}=\\sqrt{2}l'/4$）；$l$ 为 $S$ 系中测得的棒长（$l=\\sqrt{l_x^2+l_y^2}=0.79\\ \\text{m}$）；$\\theta$ 为在 $S$ 系中棒与 $Ox$ 轴的夹角（$\\theta\\approx63.43^\\circ$）；$v=\\sqrt{3}c/2$ 为 $S'$ 系相对 $S$ 系的运动速度；$c$ 为真空光速。",
-    "conditions": "长为 $l'$ 的棒静止地放在 $O'x'y'$ 平面内，$S'$ 系相对 $S$ 系沿 $x$ 轴以速度 $v$ 运动；长度收缩只发生在运动方向（$x$ 方向），垂直方向（$y$ 方向）长度不变。",
+    "symbols": "$l_x^{\\prime}$ 为棒静止系中沿相对运动方向的投影长度；$l_x$ 为观察者系同时测两端得到的纵向投影长度；$v$ 为相对速率，$c$ 为真空光速。",
+    "conditions": "棒在 $S^{\\prime}$ 系静止，$S^{\\prime}$ 相对 $S$ 沿 $x$ 轴运动。横向投影不收缩，$l_y=l_y^{\\prime}$。",
     "derivation": "",
     "commonMistakes": "",
-    "example": "",
+    "example": "棒在静止系长 $1\\,\\mathrm{m}$，与运动方向成 $45^{\\circ}$，取 $v=\\dfrac{\\sqrt{3}}{2}c$。纵向投影为 $\\dfrac{\\sqrt{2}}{4}\\,\\mathrm{m}$，横向为 $\\dfrac{\\sqrt{2}}{2}\\,\\mathrm{m}$，总长约 $0.79\\,\\mathrm{m}$。",
     "source": "14-4 p.13（题干）、p.14（求解）；标题/写法已按课程资料与通行定义在 2026-12-25 纠正（原题名：长度收缩的分量形式（例2：斜放棒的长度与夹角））",
     "auditStatus": "checked",
     "highRisk": false,
@@ -3645,7 +3651,7 @@ export const SEED_FORMULAS = [
     "order": 108,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "长度收缩只发生在相对运动方向（平行于速度方向）：$l_x=\\dfrac{l'_{x}}{\\gamma}=l'_{x}\\sqrt{1-v^2/c^2}$；垂直于运动方向的横向长度不变 $l_y=l'_y$。式中 $l'_{x}$ 是在相对棒静止的参考系测得的固有长度（原长），$l_x$ 是相对棒以速度 $v$ 运动的参考系测得的长度。",
+    "intuition": "同时测量运动棒两端时，纵向投影为 $\\dfrac{l_x^{\\prime}}{\\gamma}$，横向投影不变。总长度由投影平方和开方得到。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
     "memoryTip": "尺缩只缩运动方向、不缩横向；固有长度最长；$\\gamma\\ge1$ 使运动系测得短。",
     "enrichmentLevel": "basic"
@@ -3666,8 +3672,8 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "\\Delta t' = t_2' - t_1' = \\dfrac{2d}{c}"
     ],
-    "symbols": "$\\Delta t'$ 为固有时（与事件同地、相对事件静止的惯性系测得的时间间隔）；$d$ 为光钟两反射镜间距；$c$ 为真空光速；$\\gamma=1/\\sqrt{1-v^2/c^2}$。",
-    "conditions": "光钟模型中光在相距 $d$ 的两镜间往返一次，计时事件发生在同一地点（同一只钟）；该钟相对观察者静止时测得时间间隔 $\\Delta t'=2d/c$ 为固有时。",
+    "symbols": "$\\Delta t'$ 为固有时（与事件同地、相对事件静止的惯性系测得的时间间隔）；$d$ 为光钟两反射镜间距；$c$ 为真空光速；$\\gamma=\\dfrac{1}{\\sqrt{1-\\dfrac{v^2}{c^2}}}$。",
+    "conditions": "光钟静止系中两镜间距为 $d$，光沿镜间连线往返一次；发射与返回发生在该系同一地点。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -3678,9 +3684,9 @@ export const SEED_FORMULAS = [
     "order": 109,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "如果某惯性系中两个事件发生在同一地点，该系中同一只钟测得的时间间隔称为固有时。在光钟示例中光往返一次路程 $2d$，故固有时 $\\Delta t'=2d/c$。相对该系以速度 $v$ 运动的观察者测得时间更长：$\\Delta t=\\gamma\\Delta t'>\\Delta t'$，这就是时间延缓。",
+    "intuition": "如果某惯性系中两个事件发生在同一地点，该系中同一只钟测得的时间间隔称为固有时。在光钟示例中光往返一次路程 $2d$，故固有时 $\\Delta t'=\\dfrac{2d}{c}$。相对该系以速度 $v$ 运动的观察者测得时间更长：$\\Delta t=\\gamma\\Delta t'>\\Delta t'$，这就是时间延缓。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
-    "memoryTip": "固有时=“同一地点、同一只钟”的最短时间；$2d/c$ 只是光钟这一示例的具体值。",
+    "memoryTip": "固有时=“同一地点、同一只钟”的最短时间；$\\dfrac{2d}{c}$ 只是光钟这一示例的具体值。",
     "enrichmentLevel": "basic"
   },
   {
@@ -3699,9 +3705,9 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "\\Delta t = \\dfrac{\\Delta t'}{\\sqrt{1-\\beta^2}}"
     ],
-    "symbols": "$\\Delta t'$（$=\\Delta t_0$）为固有时间，即同一地点发生的两事件的时间间隔（在相对事件静止的 $S'$ 系中测得）；$\\Delta t$ 为在相对 $S'$ 系以速度 $v$ 运动的 $S$ 系中测得的时间间隔；$\\beta=v/c$；$c$ 为真空光速。例题：$v=0.95c$，$\\Delta t'=10\\ \\text{min}$，$\\Delta t=\\dfrac{10}{\\sqrt{1-0.95^2}}\\ \\text{min}=32.01\\ \\text{min}$。“运动的钟似乎走慢了”。",
-    "conditions": "在 $S'$ 系中同一地点发生两事件；$S'$ 系相对 $S$ 系以速度 $v$ 运动。结论：运动将改变时间的进程（时间延缓是一种相对效应；$v\\ll c$ 时退化为 $\\Delta t\\approx\\Delta t'$）。",
-    "derivation": "由洛伦兹时间变换 $\\Delta t=\\gamma(\\Delta t'+\\frac{v}{c^2}\\Delta x')$。固有时对应两事件在 $S'$ 系同地发生，$\\Delta x'=0$，故 $\\Delta t=\\gamma\\Delta t'$；其中 $\\Delta t'=\\Delta t_0$。也可用光子钟模型：光在相对运动的镜间往返一次，观察者看到光走折线更长，而光速不变，所以耗时更长。",
+    "symbols": "$\\Delta t'$（$=\\Delta t_0$）为固有时间，即同一地点发生的两事件的时间间隔（在相对事件静止的 $S'$ 系中测得）；$\\Delta t$ 为在相对 $S'$ 系以速度 $v$ 运动的 $S$ 系中测得的时间间隔；$\\beta=\\dfrac{v}{c}$；$c$ 为真空光速。例题：$v=0.95c$，$\\Delta t'=10\\ \\text{min}$，$\\Delta t=\\dfrac{10}{\\sqrt{1-0.95^2}}\\ \\text{min}=32.01\\ \\text{min}$。“运动的钟似乎走慢了”。",
+    "conditions": "两事件在 $S^{\\prime}$ 系同地发生，$\\Delta t^{\\prime}$ 为该钟的固有时；$S^{\\prime}$ 相对 $S$ 以恒定速率 $v<c$ 运动。",
+    "derivation": "由洛伦兹时间变换 $\\Delta t=\\gamma(\\Delta t'+\\dfrac{v}{c^2}\\Delta x')$。固有时对应两事件在 $S'$ 系同地发生，$\\Delta x'=0$，故 $\\Delta t=\\gamma\\Delta t'$；其中 $\\Delta t'=\\Delta t_0$。也可用光子钟模型：光在相对运动的镜间往返一次，观察者看到光走折线更长，而光速不变，所以耗时更长。",
     "commonMistakes": "把 $\\Delta t$ 与 $\\Delta t_0$ 对调；误写成 $\\Delta t=\\Delta t_0/\\gamma$（用反）；把“动钟变慢”理解为运动系内所有过程的时间都不变；忘记固有时是同地两事件间隔；把 $\\gamma$ 当成小于 1。",
     "example": "某不稳定粒子静止寿命 $\\Delta t_0=1.0\\,\\mu\\mathrm{s}$，若以 $v=0.8c$ 运动，实验室测得寿命 $\\Delta t=\\gamma\\Delta t_0\\approx1.67\\,\\mu\\mathrm{s}$；它在这段时间内飞行的距离约 $0.8c\\times1.67\\,\\mu\\mathrm{s}\\approx400\\,\\mathrm{m}$。",
     "source": "14-4 p.17、p.18、p.19（$v\\ll c$ 近似）、p.21（例3 定量计算）",
@@ -3711,8 +3717,8 @@ export const SEED_FORMULAS = [
     "order": 110,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "在事件发生地相对静止的系中，测得同地两事件的时间间隔叫固有时 $\\Delta t_0$，它最短；在相对该物体以速度 $v$ 运动的参考系中，测得的时间间隔 $\\Delta t=\\gamma\\Delta t_0$ 更长，称为时间延缓（动钟变慢）。",
-    "equivNotes": "$\\Delta t_0$（原资料也写 $\\Delta t'$）是固有时，要求两事件在同一地点发生；$\\Delta t$ 是相对运动参考系测得的时间。$\\Delta t>\\Delta t_0$ 是结论不等式，不是公式；$v\\ll c$ 时 $\\Delta t\\approx\\Delta t'$ 是非相对论极限。注意 $\\gamma=1/\\sqrt{1-v^2/c^2}\\ge1$，所以应乘 $\\gamma$ 后变大，不是变小。",
+    "intuition": "同一只钟记录同地两事件的固有时 $\\Delta t_0$。另一惯性系测得的坐标时间间隔为 $\\Delta t=\\gamma\\Delta t_0$，其中 $\\gamma\\ge1$。",
+    "equivNotes": "$\\Delta t_0$（原资料也写 $\\Delta t'$）是固有时，要求两事件在同一地点发生；$\\Delta t$ 是相对运动参考系测得的时间。$\\Delta t>\\Delta t_0$ 是结论不等式，不是公式；$v\\ll c$ 时 $\\Delta t\\approx\\Delta t'$ 是非相对论极限。注意 $\\gamma=\\dfrac{1}{\\sqrt{1-\\dfrac{v^2}{c^2}}}\\ge1$，所以应乘 $\\gamma$ 后变大，不是变小。",
     "memoryTip": "“谁测同地两事件，谁的时间最短（固有时）”；要算运动系看到的时间，用固有时乘 $\\gamma$（变大）。$v=0.6c$ 时 $\\gamma=1.25$；$v=0.8c$ 时 $\\gamma\\approx1.67$。",
     "enrichmentLevel": "deep"
   },
@@ -3732,8 +3738,8 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "\\vec p = \\dfrac{m_0\\vec v}{\\sqrt{1-\\beta^2}} = \\gamma m_0\\vec v = m\\vec v"
     ],
-    "symbols": "$\\vec p$ 为质点相对论动量；$m_0$ 为静止质量；$\\vec v$ 为质点速度；$m$ 为相对论质量；$v$ 为速率（图中写作 $V$）；$\\beta=v/c$；$\\gamma=1/\\sqrt{1-\\beta^2}$；$c$ 为真空光速。例题动量单位：$\\text{kg}\\cdot\\text{m}\\cdot\\text{s}^{-1}$。",
-    "conditions": "狭义相对论（相对论动量遵循洛伦兹变换）；$v\\ll c$ 时退化为经典动量 $\\vec p=m_0\\vec v$。",
+    "symbols": "$\\vec p$ 为质点相对论动量；$m_0$ 为静止质量；$\\vec v$ 为质点速度；$m$ 为相对论质量；$v$ 为速率（图中写作 $V$）；$\\beta=\\dfrac{v}{c}$；$\\gamma=\\dfrac{1}{\\sqrt{1-\\beta^2}}$；$c$ 为真空光速。例题动量单位：$\\text{kg}\\cdot\\text{m}\\cdot\\text{s}^{-1}$。",
+    "conditions": "有静质量粒子的狭义相对论动量，$v<c$。低速时 $\\gamma\\approx1$，有 $\\vec p\\approx m_0\\vec v$。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -3744,7 +3750,7 @@ export const SEED_FORMULAS = [
     "order": 111,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「相对论动量」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "有静质量粒子的动量为 $\\gamma m_0\\vec v$。低速时洛伦兹因子近似为一。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -3765,8 +3771,8 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "m = \\dfrac{m_0}{\\sqrt{1-\\beta^2}} = \\gamma m_0"
     ],
-    "symbols": "$m$ 为物体以速度 $v$ 运动时的相对论质量；$m_0$ 为静止质量（物体相对于惯性系静止时的质量）；$\\beta=v/c$；$c$ 为真空光速。当 $v\\ll c$ 时 $m\\to m_0$，可认为质点质量是常量，牛顿力学仍然适用。",
-    "conditions": "狭义相对论中质量与速度有关（质量具有相对意义）；$v\\ll c$ 时回到 $m\\to m_0$。",
+    "symbols": "$m$ 为旧式相对论质量；$m_0$ 为不变质量；$\\gamma=\\dfrac{1}{\\sqrt{1-\\beta^2}}$，$\\beta=\\dfrac{v}{c}$。",
+    "conditions": "采用相对论质量记法时，定义 $m=\\gamma m_0$；$m_0$ 为不变质量，$v<c$。低速时 $m\\approx m_0$。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -3777,7 +3783,7 @@ export const SEED_FORMULAS = [
     "order": 112,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「相对论质量」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "采用相对论质量记法时，$m=\\gamma m_0$；现代常以不变质量和随参考系变化的能量描述。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -3798,8 +3804,8 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "E_{\\mathrm{k}} = mc^2 - m_0c^2 = m_0c^2\\left(\\dfrac{1}{\\sqrt{1-\\beta^2}} - 1\\right)"
     ],
-    "symbols": "$E_{\\mathrm{k}}$ 为相对论动能；$m$ 为相对论质量（$m=\\gamma m_0$）；$m_0$ 为静止质量；$c$ 为真空光速；$\\beta=v/c$。",
-    "conditions": "狭义相对论；$v\\ll c$ 时退化为经典动能 $\\frac12 m_0v^2$。",
+    "symbols": "$E_{\\mathrm{k}}$ 为相对论动能；$m$ 为相对论质量（$m=\\gamma m_0$）；$m_0$ 为静止质量；$c$ 为真空光速；$\\beta=\\dfrac{v}{c}$。",
+    "conditions": "有静质量粒子，$v<c$。采用 $m=\\gamma m_0$ 的旧式记法；当 $v\\ll c$ 时 $E_{\\mathrm k}\\approx\\dfrac{1}{2}m_0v^2$。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -3810,7 +3816,7 @@ export const SEED_FORMULAS = [
     "order": 113,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「相对论动能」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "总能量减静能得到动能。低速展开的首个非零项为经典动能。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -3831,7 +3837,7 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "E_0 = m_0c^2"
     ],
-    "symbols": "$E_0$ 为静能量（物体静止时所具有的能量）；$m_0$ 为静止质量；$c$ 为真空光速。（例1 中质子 $E_0=938\\ \\text{MeV}$）。",
+    "symbols": "$E_0$ 为静能（$\\mathrm{J}$ 或 $\\mathrm{MeV}$）；$m_0$ 为不变质量；$c$ 为真空光速。质子静能约为 $938\\,\\mathrm{MeV}$。",
     "conditions": "物体静止时所具有的能量（狭义相对论质能关系）。",
     "derivation": "",
     "commonMistakes": "",
@@ -3843,7 +3849,7 @@ export const SEED_FORMULAS = [
     "order": 114,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「静能量」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "物体在自身静止系中的能量为其不变质量乘以真空光速平方。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -3865,7 +3871,7 @@ export const SEED_FORMULAS = [
       "E = E_{\\mathrm{k}} + m_0c^2 = mc^2"
     ],
     "symbols": "$E$ 为总能量；$E_{\\mathrm{k}}$ 为相对论动能；$m_0$ 为静止质量；$m$ 为相对论质量；$c$ 为真空光速。",
-    "conditions": "狭义相对论中物质的质量和能量密切联系；相对论能量和质量守恒是统一的物理规律。",
+    "conditions": "狭义相对论中 $m=\\gamma m_0$ 为相对论质量，$E=\\gamma m_0c^2$。孤立系统总能量和总动量守恒，组分静质量之和不必守恒。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -3876,14 +3882,14 @@ export const SEED_FORMULAS = [
     "order": 115,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「总能量与相对论质能关系」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "总能量可分为静能与动能。用相对论质量记法时，也可写成 $E=mc^2$。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
   },
   {
     "id": "F14-33",
-    "title": "能量改变与质量改变的对应关系",
+    "title": "系统静能变化与不变质量变化的关系",
     "aliases": [],
     "subject": "物理",
     "course": "大学物理（下册）",
@@ -3893,23 +3899,23 @@ export const SEED_FORMULAS = [
       "狭义相对论",
       "近代物理"
     ],
-    "latex": "\\Delta E = (\\Delta m)c^2",
+    "latex": "\\Delta E_0=\\Delta m_0\\,c^2",
     "acceptedLatex": [
-      "\\Delta E = (\\Delta m)c^2"
+      "\\Delta E_0=\\Delta m_0\\,c^2"
     ],
-    "symbols": "$\\Delta E$ 为能量的改变（增加）；$\\Delta m$ 为相应惯性质量（相对论质量）的改变；$c$ 为真空光速。物理意义：惯性质量的增加和能量的增加相关联，能量的改变必然导致质量的相应变化。",
-    "conditions": "狭义相对论质能关系（能量与质量对应）；",
+    "symbols": "$\\Delta E_0$ 为系统在其质心系的能量变化；$\\Delta m_0$ 为不变质量变化；$c$ 为真空光速。两者取一致的初末态差值。",
+    "conditions": "比较系统初末态的静能与不变质量。若使用相对论质量 $m=\\dfrac{E}{c^2}$，须在同一参考系内比较 $\\Delta E$ 和 $\\Delta m$。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
-    "source": "14-6 p.8、p.10、p.15（后两处写作 $Q=\\Delta E=\\Delta m\\cdot c^2$）",
+    "source": "14-6 p.8、p.10、p.15（后两处写作 $Q=\\Delta E=\\Delta m\\cdot c^2$）；标题/写法已按课程资料与通行定义在 2026-12-25 纠正（原题名：能量改变与质量改变的对应关系）",
     "auditStatus": "checked",
     "highRisk": false,
     "version": 1,
     "order": 116,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "本式用于「能量改变与质量改变的对应关系」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "系统静能的变化等于其不变质量变化乘以 $c^2$，初末态须按同一系统定义。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -3931,7 +3937,7 @@ export const SEED_FORMULAS = [
       "{}^{235}_{\\ 92}\\mathrm{U}+{}^{1}_{0}\\mathrm{n}\\rightarrow{}^{139}_{\\ 54}\\mathrm{Xe}+{}^{95}_{38}\\mathrm{Sr}+2\\,{}^{1}_{0}\\mathrm{n}"
     ],
     "symbols": "左上角为质量数 $A$，左下角为核电荷数 $Z$；$n$ 为中子；$U$ 为铀，$Xe$ 为氙，$Sr$ 为锶；反应前后总核子数和总电荷守恒。",
-    "conditions": "示例：一个慢中子轰击铀-235 核发生一次特定裂变道，生成氙-139、锶-95 并放出 2 个中子；实际裂变产物可以有多种组合，质量亏损释放能量 $\\Delta E=\\Delta m c^2$（本式只写核反应方程，能量计算见质能关系）。",
+    "conditions": "所列为铀-235 俘获中子后的一种裂变道，实际产物有多种组合。释放能量由初末静质量之差乘 $c^2$ 计算。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -3963,11 +3969,11 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "E^{2}=E_{0}^{2}+p^{2}c^{2}"
     ],
-    "symbols": "$E$ 为总能量；$E_0=m_0c^2$ 为静能量；$p$ 为相对论动量；$m$ 为相对论质量；$m_0$ 为静止质量；$v$ 为速率；$c$ 为真空光速。",
+    "symbols": "$E$ 为总能量；$E_0=m_0c^2$ 为静能；$p=|\\vec p|$ 为动量大小；$m_0$ 为不变质量；$c$ 为真空光速。",
     "conditions": "狭义相对论中动量与能量的关系；极端相对论近似条件为 $E\\gg E_0$。",
-    "derivation": "由定义 $E=\\gamma m_0c^2$、$p=\\gamma m_0v$，计算 $E^2-p^2c^2=\\gamma^2m_0^2c^4(1-v^2/c^2)=m_0^2c^4$（因为 $\\gamma^2(1-v^2/c^2)=1$），所以 $E^2=m_0^2c^4+p^2c^2=E_0^2+p^2c^2$。对光子 $m_0=0$，得 $E=pc$；对 $E\\gg E_0$ 的有质量粒子，$E_0^2$ 相对 $E^2$ 可忽略，也近似有 $E\\approx pc$。",
-    "commonMistakes": "把 $E=pc$ 用在低速有质量物体上；混淆总能量 $E$ 与静能 $E_0$；把光子代入 $p=m_0v$ 得 0 而困惑（光子 $m_0=0$，动量由 $p=h/\\lambda$、$E=pc$ 给出）；把 $E=mc^2$ 中的 $m$ 误当静质量而不区分 $m=\\gamma m_0$。",
-    "example": "光子：$m_0=0$，$p=h/\\lambda$，$E=h\\nu=hc/\\lambda=pc$。电子静能 $m_0c^2\\approx0.511\\,\\mathrm{MeV}$：当总能量 $E=5.11\\,\\mathrm{MeV}$（静能的 10 倍）时，$E\\approx pc$ 的误差约 $0.5\\%$。",
+    "derivation": "由定义 $E=\\gamma m_0c^2$、$p=\\gamma m_0v$，计算 $E^2-p^2c^2=\\gamma^2m_0^2c^4(1-\\dfrac{v^2}{c^2})=m_0^2c^4$（因为 $\\gamma^2(1-\\dfrac{v^2}{c^2})=1$），所以 $E^2=m_0^2c^4+p^2c^2=E_0^2+p^2c^2$。对光子 $m_0=0$，得 $E=pc$；对 $E\\gg E_0$ 的有质量粒子，$E_0^2$ 相对 $E^2$ 可忽略，也近似有 $E\\approx pc$。",
+    "commonMistakes": "把 $E=pc$ 用在低速有质量物体上；混淆总能量 $E$ 与静能 $E_0$；把光子代入 $p=m_0v$ 得 0 而困惑（光子 $m_0=0$，动量由 $p=\\dfrac{h}{\\lambda}$、$E=pc$ 给出）；把 $E=mc^2$ 中的 $m$ 误当静质量而不区分 $m=\\gamma m_0$。",
+    "example": "光子：$m_0=0$，$p=\\dfrac{h}{\\lambda}$，$E=h\\nu=\\dfrac{hc}{\\lambda}=pc$。电子静能 $m_0c^2\\approx0.511\\,\\mathrm{MeV}$：当总能量 $E=5.11\\,\\mathrm{MeV}$（静能的 10 倍）时，$E\\approx pc$ 的误差约 $0.5\\%$。",
     "source": "14-6 p.17；标题/写法已按课程资料与通行定义在 2026-12-25 纠正（原题名：动量与能量的关系（相对论能量-动量关系））",
     "auditStatus": "checked",
     "highRisk": false,
@@ -3976,7 +3982,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "intuition": "相对论中能量与动量满足“勾股关系” $E^2=E_0^2+p^2c^2$，其中 $E_0=m_0c^2$ 是静能，$E$ 是总能量，$p$ 是相对论动量。对静质量为零的粒子（如光子），$E_0=0$，严格有 $E=pc$；对静质量不为零、加速到 $E\\gg E_0$ 的粒子，$E\\approx pc$ 是很好的近似。",
-    "equivNotes": "原资料把定义式 $E=mc^2=\\gamma m_0c^2$、$p=mv=\\gamma m_0v$、中间推导 $(mc^2)^2=(m_0c^2)^2+m^2v^2c^2$、结果 $E^2=E_0^2+p^2c^2$、记号 $E_0=m_0c^2$ 和极限 $E\\approx pc$ 混列。它们不是同条件的等价写法：主结论是 $E^2=E_0^2+p^2c^2$；$E=pc$ 对光子精确、对有静质量粒子仅在 $E\\gg E_0$ 时近似；$p=Ev/c^2$ 可用于有质量粒子，但 $p=mc$ 仅静止质量为零时成立。",
+    "equivNotes": "原资料把定义式 $E=mc^2=\\gamma m_0c^2$、$p=mv=\\gamma m_0v$、中间推导 $(mc^2)^2=(m_0c^2)^2+m^2v^2c^2$、结果 $E^2=E_0^2+p^2c^2$、记号 $E_0=m_0c^2$ 和极限 $E\\approx pc$ 混列。它们不是同条件的等价写法：主结论是 $E^2=E_0^2+p^2c^2$；$E=pc$ 对光子精确、对有静质量粒子仅在 $E\\gg E_0$ 时近似；$p=\\dfrac{Ev}{c^2}$ 可用于有质量粒子，但 $p=mc$ 仅静止质量为零时成立。",
     "memoryTip": "记勾股式 $E^2=(m_0c^2)^2+(pc)^2$：静能与动量项是两条直角边，总能量是斜边。光子 $m_0=0$ 时斜边等于动量项；有质量粒子静止时 $p=0$，$E=E_0=m_0c^2$。",
     "enrichmentLevel": "deep"
   },
@@ -3997,7 +4003,7 @@ export const SEED_FORMULAS = [
       "\\begin{cases}E=h\\nu\\\\[3pt] p=\\dfrac{h}{\\lambda}\\end{cases}"
     ],
     "symbols": "$E$ 为光子能量；$p$ 为光子动量；$\\nu$ 为光的频率；$\\lambda$ 为光在真空中的波长；$h$ 为普朗克常量；$c=\\lambda\\nu$ 为真空光速。",
-    "conditions": "光子（静止质量 $m_0=0$、在真空中以光速 $c$ 运动）；光的波动性（频率 $\\nu$、波长 $\\lambda$）与粒子性（能量 $E$、动量 $p$）通过 $E=h\\nu$、$p=h/\\lambda$ 联系；$E=pc$ 对光子精确。",
+    "conditions": "真空中光子，$c=\\lambda\\nu$，$E=pc$；$p$ 为动量大小。",
     "derivation": "",
     "commonMistakes": "",
     "example": "",
@@ -4008,9 +4014,9 @@ export const SEED_FORMULAS = [
     "order": 119,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
-    "intuition": "光子没有静止质量，但具有动量。能量由普朗克关系 $E=h\\nu$ 给出，动量由德布罗意关系 $p=h/\\lambda$ 给出；由 $c=\\lambda\\nu$ 可得 $p=E/c$，代入质能关系 $E^2=E_0^2+p^2c^2$ 与 $E_0=0$ 一致。这体现光既有波动性又有粒子性。",
+    "intuition": "光子没有静止质量，但具有动量。能量由普朗克关系 $E=h\\nu$ 给出，动量由德布罗意关系 $p=\\dfrac{h}{\\lambda}$ 给出；由 $c=\\lambda\\nu$ 可得 $p=\\dfrac{E}{c}$，代入质能关系 $E^2=E_0^2+p^2c^2$ 与 $E_0=0$ 一致。这体现光既有波动性又有粒子性。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
-    "memoryTip": "“能量配频率、动量配波长”：$E=h\\nu$、$p=h/\\lambda$；光子零静质量，能量与动量满足 $E=pc$。",
+    "memoryTip": "光子有 $E=h\\nu$、$p=\\dfrac{h}{\\lambda}$，故 $E=pc$。",
     "enrichmentLevel": "basic"
   },
   {
@@ -4035,7 +4041,7 @@ export const SEED_FORMULAS = [
       "N=\\sum_i a_ir^i"
     ],
     "symbols": "$N$ 为数；$r$ 为基数（如 2、8、10、16）；$a_i$ 为第 $i$ 位数字，满足 $0\\le a_i<r$；$i$ 为整数位权指数，小数点后取负整数。",
-    "conditions": "任意 $r$ 进制进位计数制；位权为 $r^i$，小数点后第一位对应 $i=-1$。",
+    "conditions": "基数 $r\\ge2$ 为整数，数码 $a_i$ 为 $0$ 至 $r-1$ 的整数；有限位数对各位求和，整数与小数位由指数区分。",
     "derivation": "",
     "commonMistakes": "基数 $r$ 与位权 $r^i$ 要对应；小数位的 $i$ 为负，不要按正指数展开。",
     "example": "",
@@ -4046,7 +4052,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 120,
-    "intuition": "本式用于「进位计数制的按权展开式」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "每位数码乘以该位的基数幂，再把各位相加。小数点右侧第一位的指数为 $-1$。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -4204,7 +4210,7 @@ export const SEED_FORMULAS = [
   },
   {
     "id": "DE-06",
-    "title": "硅 BJT 放大区的基射电压近似",
+    "title": "硅 NPN 管正向有源区的基射电压近似",
     "aliases": [
       "V_BE≈0.7V",
       "U_BE≈0.7V",
@@ -4224,25 +4230,25 @@ export const SEED_FORMULAS = [
       "V_{BE}\\approx0.7\\,\\mathrm{V}"
     ],
     "symbols": "$V_{BE}$（或 $U_{BE}$）为基极—发射极电压（V）；0.7 V 是硅管放大区（发射结正偏）的工程近似；其他材料器件不能套用此数值。",
-    "conditions": "硅材料 BJT；放大区（发射结正偏、集电结反偏）；工程近似，不用于需要精确器件模型或大电流/特殊工艺的场合。",
+    "conditions": "硅 NPN 管在正向有源区、常见电流及室温附近，$V_{BE}=V_B-V_E$ 可近似取 $0.7\\,\\mathrm V$。数值随电流、温度和器件变化。",
     "derivation": "",
     "commonMistakes": "不能对任意材料或任意工作区都套用 0.7 V；集电结也正偏时可能已进入饱和区。",
     "example": "",
-    "source": "数电整理/复习重点.docx · 第3章「必背关系」",
+    "source": "数电整理/复习重点.docx · 第3章「必背关系」；标题/写法已按课程资料与通行定义在 2026-12-25 纠正（原题名：硅 BJT 放大区的基射电压近似）",
     "auditStatus": "pending",
     "highRisk": true,
     "version": 1,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 125,
-    "intuition": "本式用于「硅 BJT 放大区的基射电压近似」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "硅 NPN 管的基射结正偏时，常用约 $0.7\\,\\mathrm{V}$ 估算基射电压；实际值随电流和温度变化。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
   },
   {
     "id": "DE-07",
-    "title": "N 沟道增强型 MOSFET 的导通条件",
+    "title": "增强型 NMOS 的沟道开启近似条件",
     "aliases": [
       "N 沟道增强 MOS 导通条件",
       "NMOS 开启条件",
@@ -4257,23 +4263,23 @@ export const SEED_FORMULAS = [
       "MOS 管",
       "开启条件"
     ],
-    "latex": "V_{GS}\\ge V_T",
+    "latex": "V_{GS}>V_T",
     "acceptedLatex": [
-      "V_{GS}\\ge V_T"
+      "V_{GS}>V_T"
     ],
     "symbols": "$V_{GS}$ 为栅—源电压（V）；$V_T$ 为开启（阈）电压（V），N 沟道增强型器件 $V_T>0$；$V_{GS(\\mathrm{th})}$ 为同一阈电压的另一种记号。",
-    "conditions": "N 沟道增强型 MOSFET；栅源电压达到开启阈值时形成导电沟道；P 沟道器件需按极性与电压符号作对应判断，不能照搬不等号方向。",
+    "conditions": "增强型 NMOS 的简化强反型模型，通常 $V_T>0$；实际阈值定义依规定电流，阈下仍有电流。漏源电流还取决于 $V_{DS}$ 和偏置。",
     "derivation": "",
     "commonMistakes": "该条件只说明沟道开启；判断可变电阻区/恒流区还需结合 $V_{DS}$ 与 $V_{GS}-V_T$。",
     "example": "",
-    "source": "数电整理/复习重点.docx · 第3章「必背关系」",
+    "source": "数电整理/复习重点.docx · 第3章「必背关系」；标题/写法已按课程资料与通行定义在 2026-12-25 纠正（原题名：N 沟道增强型 MOSFET 的导通条件）",
     "auditStatus": "pending",
     "highRisk": true,
     "version": 1,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 126,
-    "intuition": "本式用于「N 沟道增强型 MOSFET 的导通条件」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "增强型 NMOS 的栅源电压超过阈值时进入简化模型的强反型区。是否有漏极电流还与漏源偏置有关。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -4376,7 +4382,7 @@ export const SEED_FORMULAS = [
       "N=2^n"
     ],
     "symbols": "$N$ 为数据输入通道数；$n$ 为地址选择变量（选择端）个数；每个地址组合选中一个数据通道。",
-    "conditions": "标准二进制地址译码的数据选择器（如 2 选 1、4 选 1、8 选 1、16 选 1）；不因使能端等控制端改变通道数。",
+    "conditions": "$n$ 位二进制地址的全部组合分别选择一个数据通道时，$N=2^n$。有未用地址或扩展结构时需按实际通道数判断。",
     "derivation": "",
     "commonMistakes": "8 选 1 需要 3 个地址端而不是 8 个；$n$ 是地址选择端数。",
     "example": "",
@@ -4387,7 +4393,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 129,
-    "intuition": "本式用于「数据选择器的数据通道数与地址选择端数关系」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "每个地址位有两种取值，$n$ 位共有 $2^n$ 种组合，可分别选择对应通道。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -4414,7 +4420,7 @@ export const SEED_FORMULAS = [
       "Q^{+}=S+\\overline{R}Q"
     ],
     "symbols": "$Q$ 为现态；$Q^{+}$ 为有效触发后的次态；$S$ 为置位输入，$R$ 为复位输入；$\\overline R$ 为复位输入的逻辑反。",
-    "conditions": "SR 触发器按高电平有效输入约定（本课程约定）；$S=R=1$ 为禁态，使用中必须避免；$S=R=0$ 时保持原态。若原理图的有效电平不同（带小圆圈），需先按有效/无效电平换算。",
+    "conditions": "高有效 SR 触发器在有效触发时更新；$S=R=1$ 为禁态，方程仅用于其余输入组合。异步控制有效时优先按器件规定处理。",
     "derivation": "",
     "commonMistakes": "公式是 $Q^{+}=S+\\overline R Q$，不是 $S+RQ$；$S=R=1$ 时不能当作正常置位/复位同时有效。",
     "example": "",
@@ -4425,7 +4431,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 130,
-    "intuition": "本式用于「SR 触发器的特性方程」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "置位输入有效时将状态置 1，复位输入有效时置 0，两者均无效时保持。两者同时有效属于禁态。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -4453,7 +4459,7 @@ export const SEED_FORMULAS = [
     "symbols": "$Q$ 现态，$Q^{+}$ 次态；$J$ 为置位/驱动输入，$K$ 为复位输入；$\\overline J,\\overline K$ 为对应反变量。",
     "conditions": "JK 触发器在有效时钟沿（或有效触发条件）到来时按此更新；输入按高电平有效约定。$J=K=1$ 时次态翻转；$J=K=0$ 保持；$J=1,K=0$ 置 1；$J=0,K=1$ 置 0。",
     "derivation": "",
-    "commonMistakes": "$J$ 项乘 $Q^{\\prime}$、$K$ 项乘 $Q$ 且 $K$ 带非号；不要把 JK 方程误写成 SR 型 $Q^{+}=J+\\overline K Q$。",
+    "commonMistakes": "$J$ 项乘 $\\overline Q$，$K$ 的反变量乘 $Q$。JK 在 $J=K=1$ 时翻转。",
     "example": "",
     "source": "数电整理/复习重点.docx · 第5章「必背特性方程」",
     "auditStatus": "pending",
@@ -4462,7 +4468,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 131,
-    "intuition": "本式用于「JK 触发器的特性方程」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "JK 输入均为 0 时保持，均为 1 时翻转；仅 J 有效时置位，仅 K 有效时复位。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -4525,7 +4531,7 @@ export const SEED_FORMULAS = [
       "Q^{+}=T\\oplus Q"
     ],
     "symbols": "$Q$ 现态，$Q^{+}$ 次态；$T$ 为翻转控制输入（0 或 1）。",
-    "conditions": "T 触发器在有效触发沿到来时更新；$T=1$ 时翻转（$Q^{+}=Q^{\\prime}$），$T=0$ 时保持（$Q^{+}=Q$）。",
+    "conditions": "T 触发器在有效时钟沿更新，且异步置位、清零未有效。$T=1$ 翻转，$T=0$ 保持。",
     "derivation": "",
     "commonMistakes": "$T=1$ 是翻转，不是置 1；不要与 T′ 触发器（每个有效触发沿必翻转）混淆。",
     "example": "",
@@ -4536,7 +4542,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 133,
-    "intuition": "本式用于「T 触发器的特性方程」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "T 输入控制是否翻转。$T=0$ 时次态等于现态，$T=1$ 时次态为现态的反。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -4563,7 +4569,7 @@ export const SEED_FORMULAS = [
       "Q^{+}=\\overline{Q}"
     ],
     "symbols": "$Q$ 为现态；$Q^{+}$ 为下一个有效触发沿后的次态；$\\overline Q$ 为现态之反。",
-    "conditions": "T′ 触发器（T 输入恒接 1，或每个有效触发沿均翻转）；异步置位/清零有效时优先于时钟，判断时先看异步控制端。",
+    "conditions": "本条将 T′ 定义为 T 恒为 1 的翻转触发器；异步控制未有效时，每个有效时钟沿翻转。",
     "derivation": "",
     "commonMistakes": "T′ 每个有效沿都翻转，不同于 $T=0$ 时保持的 T 触发器；存在异步控制时不能只看时钟。",
     "example": "",
@@ -4574,7 +4580,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 134,
-    "intuition": "本式用于「T′ 触发器（每拍翻转）的状态方程」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "T 恒为 1 时，每个有效时钟沿都使输出翻转；连续两个有效沿完成一个输出周期。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -4639,7 +4645,7 @@ export const SEED_FORMULAS = [
       "n_{\\min}=\\left\\lceil\\log_2M\\right\\rceil"
     ],
     "symbols": "$M$ 为计数器的模数（有效循环状态数）；$n_{\\min}$ 为至少需要的触发器位数；$\\lceil\\cdot\\rceil$ 为向上取整。",
-    "conditions": "用 $n$ 位二进制状态表示 $M$ 个不同有效状态，需要 $2^n\\ge M$；不要求所有编码都被使用。",
+    "conditions": "实现 $M\\ge2$ 个不同状态，采用二进制状态编码且不计额外控制存储位；需满足 $2^n\\ge M$。",
     "derivation": "",
     "commonMistakes": "不能向下取整：例如模 5 计数器需 $\\lceil\\log_25\\rceil=3$ 个触发器（$2^2=4<5$）。",
     "example": "",
@@ -4650,7 +4656,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 136,
-    "intuition": "本式用于「实现模 M 计数器所需的最少触发器数」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "要容纳 $M$ 个不同状态，须使 $2^n\\ge M$，取满足该不等式的最小整数 $n$。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -4672,14 +4678,14 @@ export const SEED_FORMULAS = [
       "计数器",
       "分频"
     ],
-    "latex": "f_n\\approx\\dfrac{f_0}{2^n}",
+    "latex": "f_n=\\dfrac{f_0}{2^n}",
     "acceptedLatex": [
-      "f_n\\approx\\dfrac{f_0}{2^n}"
+      "f_n=\\dfrac{f_0}{2^n}"
     ],
     "symbols": "$f_0$ 为输入时钟频率（Hz）；$f_n$ 为第 $n$ 级输出频率（Hz）；$n$ 为二进制分频级数；$f_i$ 为第 $i$ 级输出频率。",
-    "conditions": "二进制计数器（逐级二分频结构，如异步行波二进制计数器或 T′ 触发器级联）；理想方波与逐级触发；不适用于任意模值计数器。",
+    "conditions": "每级可靠地对输入有效沿二分频的二进制计数器，稳态且无漏计数；$n$ 为从输入起计的级数。",
     "derivation": "",
-    "commonMistakes": "每级二分频，$n$ 级总频率为输入的 $1/2^n$，不是 $1/(2n)$；注意输出是哪一级。",
+    "commonMistakes": "每级二分频，$n$ 级总频率为输入的 $\\dfrac{1}{2^n}$，不是 $\\dfrac{1}{2n}$；注意输出是哪一级。",
     "example": "",
     "source": "数电整理/复习重点.docx · 第6章「必背公式」",
     "auditStatus": "pending",
@@ -4688,7 +4694,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 137,
-    "intuition": "本式用于「二进制计数器各级输出频率的二分频关系」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "每一级翻转触发器将输入频率减半，连续 $n$ 级后的频率为输入频率的 $\\dfrac{1}{2^n}$。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -4715,7 +4721,7 @@ export const SEED_FORMULAS = [
       "N=2^{n}"
     ],
     "symbols": "$N$ 为可寻址字（存储单元）数；$n$ 为地址线根数；每根地址线对应 1 位地址。",
-    "conditions": "按字寻址的半导体存储器（ROM/RAM）；地址译码为完整 $n$ 位二进制；不考虑片选及多片扩展后的系统叠加（扩展时另乘片数）。",
+    "conditions": "按字寻址、完整使用 $n$ 位地址的存储器，共 $2^n$ 个字；字节寻址或有未译码地址时需按结构判断。",
     "derivation": "",
     "commonMistakes": "$n$ 根地址线对应 $2^n$ 个字，不是 $2n$；多片字扩展要再乘片数。",
     "example": "",
@@ -4726,7 +4732,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 138,
-    "intuition": "本式用于「存储器可寻址字数与地址线数的关系」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "完整的 $n$ 位地址可形成 $2^n$ 个组合，每个组合选择一个字。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -4752,7 +4758,7 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "C=2^{n}\\times m\\ \\mathrm{bit}"
     ],
-    "symbols": "$C$ 为总容量（bit）；$n$ 为地址线根数；$m$ 为数据线根数，也是字长（bit）；$N=2^n$ 为字数（存储单元数）。",
+    "symbols": "$C$ 为存储容量（$\\mathrm{bit}$）；$n$ 为完整地址位数；$m$ 为每字位数。字节为 $\\mathrm B$，$1\\,\\mathrm B=8\\,\\mathrm{bit}$。",
     "conditions": "按字寻址的半导体存储器；容量以 bit 计；若换算为 Byte，$1\\,\\mathrm{B}=8\\,\\mathrm{bit}$。字扩展增加字数（需更多地址空间），位扩展增加每字位数（数据线根数）。",
     "derivation": "",
     "commonMistakes": "字数 $2^n$ 与字长 $m$ 不要混淆；$n$ 是地址线、$m$ 是数据线；问字节数要除以 8。",
@@ -4764,7 +4770,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 139,
-    "intuition": "本式用于「半导体存储器的容量（字数 × 字长）」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "总位数等于字数乘每字位数。字扩展增加字数，位扩展增加每字位数。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -4791,9 +4797,9 @@ export const SEED_FORMULAS = [
       "t_w\\approx1.1RC"
     ],
     "symbols": "$t_w$ 为输出暂稳态脉冲宽度（s）；$R$ 为定时电阻（$\\Omega$）；$C$ 为定时电容（F）；系数 1.1 为工程近似。",
-    "conditions": "标准 555 单稳态接法（按课件标准电路）；控制电压端按标准偏置；忽略触发源内阻、漏电流等非理想因素。若题图改变接法或控制端电压，应按实际电路修正。",
+    "conditions": "标准 555 单稳态，电容初始近似放至零，控制端为默认阈值；触发脉冲足够短并及时回到高电平，忽略非理想因素。",
     "derivation": "",
-    "commonMistakes": "$t_w$ 只由 $R,C$ 决定，与触发脉冲宽度无关（触发脉冲应足够窄）；代入时 $R$ 用 Ω、$C$ 用 F、结果用 s，注意 kΩ/μF 换算。",
+    "commonMistakes": "理想定时为 $t_w=RC\\ln3\\approx1.1RC$。触发持续过长可能延长输出，需满足器件触发要求。",
     "example": "",
     "source": "数电整理/复习重点.docx · 第9章「必背公式（按课件标准555接法）」",
     "auditStatus": "pending",
@@ -4802,7 +4808,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 140,
-    "intuition": "本式用于「555 单稳态触发器的输出脉宽」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "电容从近零电压经电阻充电至约 $\\dfrac{2}{3}V_{\\mathrm{CC}}$，所需时间为 $RC\\ln3$。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -4829,8 +4835,8 @@ export const SEED_FORMULAS = [
       "T\\approx0.693(R_A+2R_B)C"
     ],
     "symbols": "$T$ 为振荡周期（s）；$R_A,R_B$ 为外接定时电阻（$\\Omega$）；$C$ 为定时电容（F）；系数 0.693 为 $\\ln2$ 的近似。",
-    "conditions": "标准 555 无稳态（多谐振荡器）接法：$R_A$ 在 $V_{CC}$ 与放电端之间，$R_B$ 在放电端与阈值/触发端之间，$C$ 在阈值/触发端与地之间；按课件标准电路。接法改变时公式改变。",
-    "derivation": "",
+    "conditions": "标准无稳态接法，充电经 $R_A+R_B$，放电经 $R_B$；阈值为电源的三分之一与三分之二，忽略放电压降及传播延迟。",
+    "derivation": "充电时间约为 $(R_A+R_B)C\\ln2$，放电时间约为 $R_BC\\ln2$，相加得周期。",
     "commonMistakes": "周期中是 $R_A+2R_B$，不是 $R_A+R_B$；注意系数 0.693 与单位换算。",
     "example": "",
     "source": "数电整理/复习重点.docx · 第9章「必背公式（按课件标准555接法）」",
@@ -4840,7 +4846,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 141,
-    "intuition": "本式用于「555 多谐振荡器的振荡周期」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "电容在约三分之一与三分之二电源电压之间充放电。充电时间约为 $(R_A+R_B)C\\ln2$，放电时间约为 $R_BC\\ln2$。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -4867,7 +4873,7 @@ export const SEED_FORMULAS = [
       "f\\approx\\dfrac{1}{0.693(R_A+2R_B)C}"
     ],
     "symbols": "$f$ 为振荡频率（Hz）；$T$ 为周期（s）；$R_A,R_B$ 为定时电阻（$\\Omega$）；$C$ 为定时电容（F）。",
-    "conditions": "标准 555 多谐振荡器接法（同周期公式）；先按周期公式求 $T$，再由 $f=1/T$ 得频率。",
+    "conditions": "标准 555 无稳态接法，电容经 $R_A+R_B$ 充电、经 $R_B$ 放电；忽略非理想因素。",
     "derivation": "",
     "commonMistakes": "频率与周期互为倒数，不要漏掉倒数；用近似周期求频率时结果也是近似值。",
     "example": "",
@@ -4878,7 +4884,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 142,
-    "intuition": "本式用于「555 多谐振荡器的振荡频率」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "标准接法的周期为充电与放电时间之和，频率为周期的倒数。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -4905,9 +4911,9 @@ export const SEED_FORMULAS = [
       "D\\approx\\dfrac{R_A+R_B}{R_A+2R_B}"
     ],
     "symbols": "$D$ 为高电平占空比（无量纲，写成百分数时乘 100%）；$R_A,R_B$ 为定时电阻（$\\Omega$）。",
-    "conditions": "标准 555 多谐振荡器接法（充电经 $R_A+R_B$，放电经 $R_B$）；输出高电平对应电容充电阶段；忽略非理想因素。",
+    "conditions": "标准 555 无稳态接法，输出高电平对应经 $R_A+R_B$ 充电，低电平对应经 $R_B$ 放电；忽略非理想因素，$R_A,R_B>0$。",
     "derivation": "",
-    "commonMistakes": "该标准接法因 $R_A>0$，占空比大于 50% 且小于 100%；不要误写成 $R_B/(R_A+2R_B)$。用百分数表示时记得乘 100%。",
+    "commonMistakes": "该标准接法因 $R_A>0$，占空比大于 50% 且小于 100%；不要误写成 $\\dfrac{R_B}{R_A+2R_B}$。用百分数表示时记得乘 100%。",
     "example": "",
     "source": "数电整理/复习重点.docx · 第9章「必背公式（按课件标准555接法）」",
     "auditStatus": "pending",
@@ -4916,7 +4922,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 143,
-    "intuition": "本式用于「555 多谐振荡器的占空比」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "高电平持续时间约为 $(R_A+R_B)C\\ln2$，除以总周期即得高电平占空比。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -4943,9 +4949,9 @@ export const SEED_FORMULAS = [
       "\\begin{aligned}V_{\\mathrm{T+}}&\\approx\\dfrac{2}{3}V_{\\mathrm{CC}}\\\\ V_{\\mathrm{T-}}&\\approx\\dfrac{1}{3}V_{\\mathrm{CC}}\\\\ \\Delta V_{\\mathrm{T}}&=V_{\\mathrm{T+}}-V_{\\mathrm{T-}}\\approx\\dfrac{1}{3}V_{\\mathrm{CC}}\\end{aligned}"
     ],
     "symbols": "$V_{\\mathrm{T+}}$ 为上阈值（正向阈值，V）；$V_{\\mathrm{T-}}$ 为下阈值（负向阈值，V）；$\\Delta V_{\\mathrm{T}}$ 为回差电压（V）；$V_{\\mathrm{CC}}$ 为电源电压（V）。",
-    "conditions": "标准 555 接成施密特触发器；控制电压端（5 脚）未外接时内部分压约为 $2V_{CC}/3$ 与 $V_{CC}/3$；若题图改变接法或控制端电压，阈值按实际电路修正。",
+    "conditions": "555 按施密特触发器接法，将阈值与触发输入接至同一信号，控制端保持默认偏置。上下阈值约为 $\\dfrac{2}{3}V_{\\mathrm{CC}}$ 与 $\\dfrac{1}{3}V_{\\mathrm{CC}}$；外控时需重算。",
     "derivation": "",
-    "commonMistakes": "上阈值是 $2V_{CC}/3$、下阈值是 $V_{CC}/3$，不要写反；回差为两者之差 $V_{CC}/3$。",
+    "commonMistakes": "上阈值是 $\\dfrac{2V_{CC}}{3}$、下阈值是 $\\dfrac{V_{CC}}{3}$，不要写反；回差为两者之差 $\\dfrac{V_{CC}}{3}$。",
     "example": "",
     "source": "数电整理/复习重点.docx · 第9章「必背公式（按课件标准555接法）」",
     "auditStatus": "pending",
@@ -4954,7 +4960,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 144,
-    "intuition": "本式用于「555 施密特触发器的阈值电压与回差」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "默认内部分压给出约三分之一与三分之二电源电压的比较阈值。两阈值之差为回差电压。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -4981,9 +4987,9 @@ export const SEED_FORMULAS = [
       "Z_R=R,\\qquad Z_L=j\\omega L,\\qquad Z_C=\\dfrac{1}{j\\omega C}"
     ],
     "symbols": "$Z_R,Z_L,Z_C$ 分别为电阻、电感、电容的复阻抗（Ω）；$R$ 为电阻（Ω）；$L$ 为电感（H）；$C$ 为电容（F）；$\\omega$ 为角频率（rad/s）；$j$ 为虚数单位。",
-    "conditions": "正弦稳态相量法；$R,L,C$ 为线性时不变元件；采用关联参考方向；$Z_C=1/(j\\omega C)=-j/(\\omega C)$。",
+    "conditions": "线性时不变理想 R、L、C 元件的正弦稳态；取 $e^{j\\omega t}$ 约定、$\\omega>0$，端口电压电流取关联参考方向。",
     "derivation": "",
-    "commonMistakes": "电容阻抗是 $1/(j\\omega C)$，不是 $1/(\\omega C)$，也不是 $j\\omega C$；注意 $j$ 的符号。",
+    "commonMistakes": "电容阻抗是 $\\dfrac{1}{j\\omega C}$，不是 $\\dfrac{1}{\\omega C}$，也不是 $j\\omega C$；注意 $j$ 的符号。",
     "example": "",
     "source": "电路整理/电路习题模板.md · 第11章「常用与必背公式」",
     "auditStatus": "pending",
@@ -4992,7 +4998,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 145,
-    "intuition": "本式用于「R、L、C 元件的相量形式阻抗」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "电阻电压与电流同相；理想电感电压超前电流 $90^{\\circ}$，理想电容电压滞后电流 $90^{\\circ}$。在 $e^{j\\omega t}$ 约定下分别得到正、负虚部。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -5021,7 +5027,7 @@ export const SEED_FORMULAS = [
     "symbols": "$\\omega_0$ 为串联谐振角频率（rad/s）；$L$ 为电感（H）；$C$ 为电容（F）；$R$ 为串联电阻（Ω）。",
     "conditions": "理想 RLC 串联电路；$R,L,C$ 为常数；谐振时感抗与容抗相互抵消，输入阻抗呈纯阻性。",
     "derivation": "",
-    "commonMistakes": "是 $\\omega_0=1/\\sqrt{LC}$，不是 $\\sqrt{LC}$ 或 $1/(2\\pi\\sqrt{LC})$；$1/(2\\pi\\sqrt{LC})$ 是谐振频率 $f_0$。",
+    "commonMistakes": "$\\omega_0=\\dfrac{1}{\\sqrt{LC}}$，而 $f_0=\\dfrac{1}{2\\pi\\sqrt{LC}}$；两者单位分别为 $\\mathrm{rad/s}$ 与 $\\mathrm{Hz}$。",
     "example": "",
     "source": "电路整理/电路习题模板.md · 第11章「必背公式」",
     "auditStatus": "pending",
@@ -5030,7 +5036,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 146,
-    "intuition": "本式用于「RLC 串联谐振的谐振角频率」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "串联谐振时感抗与容抗大小相等，令 $\\omega_0L=\\dfrac{1}{\\omega_0C}$ 即可求角频率。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -5057,9 +5063,9 @@ export const SEED_FORMULAS = [
       "Q=\\dfrac{\\omega_0L}{R}=\\dfrac{1}{\\omega_0RC}"
     ],
     "symbols": "$Q$ 为品质因数（无量纲）；$\\omega_0$ 为谐振角频率（rad/s）；$L$ 为电感（H）；$R$ 为串联电阻（Ω）；$C$ 为电容（F）。",
-    "conditions": "理想 RLC 串联电路；$R$ 为回路总串联电阻（含电感线圈等效损耗电阻等）；由 $\\omega_0L$ 与 $1/(\\omega_0C)$ 在谐振时相等可推出两种写法等价。",
+    "conditions": "理想串联 RLC 的正弦稳态谐振，$R>0$ 为总串联损耗电阻。由 $\\omega_0L=\\dfrac{1}{\\omega_0C}$ 得两式等价。",
     "derivation": "",
-    "commonMistakes": "两式的分母分别是 $R$ 与 $\\omega_0 R C$；$Q$ 无量纲。不要与并联负载品质因数 $R\\sqrt{C/L}$ 混淆，那是不同电路。",
+    "commonMistakes": "两式的分母分别是 $R$ 与 $\\omega_0 R C$；$Q$ 无量纲。不要与并联负载品质因数 $R\\sqrt{\\dfrac{C}{L}}$ 混淆，那是不同电路。",
     "example": "",
     "source": "电路整理/电路习题模板.md · 第11章「必背公式」",
     "auditStatus": "pending",
@@ -5068,7 +5074,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 147,
-    "intuition": "本式用于「串联谐振的品质因数 Q」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "串联谐振时，品质因数等于感抗与总串联电阻之比，也等于容抗大小与总串联电阻之比。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -5095,9 +5101,9 @@ export const SEED_FORMULAS = [
       "\\Delta\\omega=\\dfrac{\\omega_0}{Q}=\\dfrac{R}{L}"
     ],
     "symbols": "$\\Delta\\omega$ 为半功率带宽（rad/s）；$\\omega_0$ 为谐振角频率（rad/s）；$Q$ 为品质因数（无量纲）；$R$ 为串联电阻（Ω）；$L$ 为电感（H）。",
-    "conditions": "理想串联 RLC 电路；品质因数 $Q$ 较高时以半功率点定义的通频带宽度成立（课件约定）；精确半功率角频率差由 $\\omega_{2,1}=\\omega_0\\left(\\sqrt{1+1/(4Q^2)}\\pm1/(2Q)\\right)$ 给出，当 $Q\\gg1/2$ 时 $\\Delta\\omega\\approx R/L$。",
-    "derivation": "",
-    "commonMistakes": "带宽是半功率点之间的宽度，不是 $\\omega_0$ 本身；记住 $\\Delta\\omega$ 单位 rad/s，$\\Delta f=\\Delta\\omega/(2\\pi)$ 单位 Hz。",
+    "conditions": "恒幅正弦电压驱动、参数不随频率变化的串联 RLC，$R>0$；以电阻平均功率降至谐振最大值的一半定义带宽。对任意正 $Q$，$\\Delta\\omega=\\omega_2-\\omega_1=\\dfrac{R}{L}$。",
+    "derivation": "半功率点满足 $\\left|\\omega L-\\dfrac{1}{\\omega C}\\right|=R$。取两个正根之差得 $\\omega_2-\\omega_1=\\dfrac{R}{L}$。",
+    "commonMistakes": "带宽是半功率点之间的宽度，不是 $\\omega_0$ 本身；记住 $\\Delta\\omega$ 单位 rad/s，$\\Delta f=\\dfrac{\\Delta\\omega}{2\\pi}$ 单位 Hz。",
     "example": "",
     "source": "电路整理/电路习题模板.md · 第11章「必背公式」",
     "auditStatus": "pending",
@@ -5106,7 +5112,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 148,
-    "intuition": "本式用于「串联谐振的带宽」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "半功率点位于谐振频率两侧，电抗分别为 $-R$ 与 $+R$。两正角频率之差为 $\\dfrac{R}{L}$。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -5133,9 +5139,9 @@ export const SEED_FORMULAS = [
       "Z=R+j\\left(\\omega L-\\dfrac{1}{\\omega C}\\right)"
     ],
     "symbols": "$Z$ 或 $Z_{\\mathrm{in}}$ 为串联总输入阻抗（Ω）；$R$ 为电阻（Ω）；$L$ 为电感（H）；$C$ 为电容（F）；$\\omega$ 为角频率（rad/s）；$j$ 为虚数单位。",
-    "conditions": "R、L、C 串联的线性电路；正弦稳态相量；$X=\\omega L-1/(\\omega C)$ 为总电抗；$\\omega=1/\\sqrt{LC}$ 时虚部为零。",
+    "conditions": "线性理想串联 RLC 的正弦稳态，采用 $e^{j\\omega t}$ 相量约定且 $\\omega>0$。",
     "derivation": "",
-    "commonMistakes": "括号内是感抗减容抗 $\\omega L-1/(\\omega C)$，不要写成相加；容抗为负虚部。",
+    "commonMistakes": "括号内是感抗减容抗 $\\omega L-\\dfrac{1}{\\omega C}$，不要写成相加；容抗为负虚部。",
     "example": "",
     "source": "电路整理/电路习题模板.md · 第11章「常用与必背公式」",
     "auditStatus": "pending",
@@ -5144,7 +5150,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 149,
-    "intuition": "本式用于「RLC 串联电路的复阻抗」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "串联阻抗相加，电感贡献正虚部，电容贡献负虚部；谐振时虚部抵消。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -5171,7 +5177,7 @@ export const SEED_FORMULAS = [
       "\\left|\\omega L-\\dfrac{1}{\\omega C}\\right|=R"
     ],
     "symbols": "$R$ 为串联电阻（Ω）；$L$ 为电感（H）；$C$ 为电容（F）；$\\omega$ 为角频率（rad/s）；$|\\cdot|$ 为取模（绝对值）。",
-    "conditions": "理想 RLC 串联电路；半功率点指平均功率为谐振时最大功率一半的频率点，此时电抗模等于电阻 $R$；两个解分别对应上、下截止角频率。",
+    "conditions": "恒幅正弦电压驱动理想串联 RLC，$R>0$；半功率指电阻平均功率为谐振值的一半。",
     "derivation": "",
     "commonMistakes": "是电抗模等于 $R$，不是等于 $\\sqrt2R$；求解时注意 $\\omega>0$，舍去负根。",
     "example": "",
@@ -5182,7 +5188,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 150,
-    "intuition": "本式用于「串联谐振的半功率（截止）条件」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "在恒幅电压下，功率降至谐振值的一半时，阻抗模增至 $ \\sqrt{2}R$，所以电抗大小等于 $R$。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -5211,7 +5217,7 @@ export const SEED_FORMULAS = [
     "symbols": "$f_0$ 为谐振频率（Hz）；$\\omega_0$ 为谐振角频率（rad/s）；$\\Delta f$ 为带宽（Hz）；$\\Delta\\omega$ 为角频率带宽（rad/s）；$\\pi$ 为圆周率。",
     "conditions": "角频率 $\\omega$ 与频率 $f$ 满足 $\\omega=2\\pi f$；频率单位 Hz，角频率单位 rad/s。适用于周期量。",
     "derivation": "",
-    "commonMistakes": "忘记除以 $2\\pi$ 是最常见错误；$\\omega_0=1000\\,\\mathrm{rad/s}$ 时 $f_0\\approx159.2\\,\\mathrm{Hz}$ 而不是 1000 Hz。",
+    "commonMistakes": "$\\omega=2\\pi f$。若 $\\omega_0=1000\\,\\mathrm{rad/s}$，则 $f_0=\\dfrac{1000}{2\\pi}\\,\\mathrm{Hz}\\approx159.2\\,\\mathrm{Hz}$。",
     "example": "",
     "source": "电路整理/电路习题模板.md · 第11章「常用与必背公式」",
     "auditStatus": "pending",
@@ -5220,7 +5226,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 151,
-    "intuition": "本式用于「角频率与频率的换算（谐振频率与带宽）」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "一个周期对应 $2\\pi$ 弧度。角频率和带宽换成每秒周数时均除以 $2\\pi$。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -5247,7 +5253,7 @@ export const SEED_FORMULAS = [
       "|U_L|=|U_C|=Q|U_s|"
     ],
     "symbols": "$|U_L|,|U_C|$ 分别为电感、电容电压的有效值模（V）；$Q$ 为品质因数；$|U_s|$ 为输入电压源有效值模（V）。",
-    "conditions": "理想 RLC 串联电路处于谐振状态（$Z=R$ 纯阻）；各电压取有效值或幅值均可，但三者要采用同一口径（同为有效值或同为幅值）；无载品质因数；$Q>1$ 时出现过电压。",
+    "conditions": "串联 RLC 正弦稳态谐振，$R$ 为总串联电阻，$Q=\\dfrac{\\omega_0L}{R}$。各电压取同一幅值口径；$Q>1$ 时电感、电容电压可大于输入电压。",
     "derivation": "",
     "commonMistakes": "谐振时电感与电容电压有效值相等且为电源电压的 $Q$ 倍（模值），不是 $Q$ 倍的同相；两者相位相反、总电压等于电阻电压。若问绝对值或幅值，不要混用有效值与峰值。",
     "example": "",
@@ -5258,14 +5264,14 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 152,
-    "intuition": "本式用于「串联谐振时电感、电容电压的有效值」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "谐振电流的有效值为 $\\dfrac{|U_s|}{R}$，乘以感抗或容抗大小即得相应元件电压。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
   },
   {
     "id": "EC11-09",
-    "title": "网络函数（频率响应）的定义与形式",
+    "title": "电压传递函数的频率响应",
     "aliases": [
       "网络函数",
       "频率响应 H(jω)",
@@ -5284,19 +5290,19 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "H(j\\omega)=\\dfrac{\\dot U_2}{\\dot U_1}=\\dfrac{N(j\\omega)}{D(j\\omega)}"
     ],
-    "symbols": "$H(j\\omega)$ 为网络函数（按定义可为电压增益等，无量纲；若定义为零点与输入之比需按其量纲）；$\\dot U_1$ 为输入相量，一般取激励相量；$\\dot U_2$ 为响应相量（或记为 $\\dot U_{\\mathrm{out}}$）；$N,D$ 为关于 $j\\omega$ 的多项式。",
+    "symbols": "$H(j\\omega)$ 为电压传递函数；$\\dot U_1,\\dot U_2$ 为输入、输出电压相量；$N,D$ 为适用时的分子、分母多项式。",
     "conditions": "线性时不变电路正弦稳态；输出响应与激励相量须注明参考方向；输出量可为电压或电流，$H$ 的物理意义（转移电压比、转移阻抗等）取决于所选输出/输入。$|H|$ 为幅频特性，$\\arg H$ 为相频特性。",
     "derivation": "",
-    "commonMistakes": "$H=U_2/U_1$ 只在输出为空载或按指定负载的影响已计入时成立；不要忽略负载条件。求幅频特性用模 $|H|$，相位为 $\\arg H$。",
+    "commonMistakes": "$H=\\dfrac{U_2}{U_1}$ 只在输出为空载或按指定负载的影响已计入时成立；不要忽略负载条件。求幅频特性用模 $|H|$，相位为 $\\arg H$。",
     "example": "",
-    "source": "电路整理/电路习题模板.md · 第11章「常用与必背公式」",
+    "source": "电路整理/电路习题模板.md · 第11章「常用与必背公式」；标题/写法已按课程资料与通行定义在 2026-12-25 纠正（原题名：网络函数（频率响应）的定义与形式）",
     "auditStatus": "pending",
     "highRisk": true,
     "version": 1,
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 153,
-    "intuition": "本式用于「网络函数（频率响应）的定义与形式」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "对给定输入、输出和负载，用输出相量除以输入相量得到电压传递函数。其模与辐角分别描述幅值比和相位差。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -5323,9 +5329,9 @@ export const SEED_FORMULAS = [
       "\\operatorname{Im}\\,Y(j\\omega_0)=0"
     ],
     "symbols": "$Y(j\\omega_0)$ 为端口总输入导纳（S）；$\\omega_0$ 为并联谐振角频率（rad/s）；$\\operatorname{Im}$ 表示取虚部。",
-    "conditions": "正弦稳态；含损耗并联网络（各实际支路含电阻或已折合到总导纳中）；谐振时总导纳虚部为零，端口呈纯阻性；有损并联电路的 $\\omega_0$ 与理想无损 LC 的 $\\omega_0=1/\\sqrt{LC}$ 可能不同，应直接由总导纳求。",
+    "conditions": "正弦稳态下，按输入导纳虚部为零定义并联谐振，$Y=G+jB$ 且 $B(\\omega_0)=0$。有损支路的谐振频率需由实际导纳求得；并非所有网络都有正频率解。",
     "derivation": "",
-    "commonMistakes": "谐振条件是总导纳虚部为零，不是总导纳为零；不能把无损并联谐振频率 $1/\\sqrt{LC}$ 直接套到含损耗电路。",
+    "commonMistakes": "谐振条件是总导纳虚部为零，不是总导纳为零；不能把无损并联谐振频率 $\\dfrac{1}{\\sqrt{LC}}$ 直接套到含损耗电路。",
     "example": "",
     "source": "电路整理/电路习题模板.md · 第11章「常用与必背公式（频率响应计算补充）」",
     "auditStatus": "pending",
@@ -5334,7 +5340,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 154,
-    "intuition": "本式用于「含损耗并联电路的谐振条件」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "并联支路电流相加，对应总导纳相加。按导纳虚部为零定义谐振时，应使容性与感性电纳相抵。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -5361,7 +5367,7 @@ export const SEED_FORMULAS = [
       "\\text{星形：}\\quad U_L=\\sqrt{3}\\,U_{\\mathrm{ph}},\\qquad I_L=I_{\\mathrm{ph}}"
     ],
     "symbols": "$U_L$ 为线电压有效值（V）；$U_{\\mathrm{ph}}$ 为相电压有效值（V）；$I_L$ 为线电流有效值（A）；$I_{\\mathrm{ph}}$ 为相电流有效值（A）。",
-    "conditions": "对称三相电路；负载接成星形（Y）；三相正相序；$\\sqrt3$ 关系来自线电压是两相关相电压之差，线电压超前相应相电压 $30^\\circ$。不对称时不能用单一 $\\sqrt3$ 倍关系。",
+    "conditions": "对称三相正弦稳态星形负载；电压、电流取有效值。正相序时 $U_{AB}$ 超前 $U_{AN}$ 约 $30^{\\circ}$；线电流等于对应相电流。",
     "derivation": "",
     "commonMistakes": "星形连接：线电流等于相电流，线电压是相电压的 $\\sqrt3$ 倍；不要和三角形连接混淆。注意 $U_L$ 与 $U_{\\mathrm{ph}}$ 均为有效值。",
     "example": "",
@@ -5372,7 +5378,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 155,
-    "intuition": "本式用于「对称三相负载星形连接的线相关系」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "星形连接中每根线与对应相支路串联，故线电流等于相电流；线电压为两相电压相量之差。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -5399,7 +5405,7 @@ export const SEED_FORMULAS = [
       "\\text{三角形：}\\quad U_L=U_{\\mathrm{ph}},\\qquad I_L=\\sqrt{3}\\,I_{\\mathrm{ph}}"
     ],
     "symbols": "$U_L$ 为线电压有效值（V）；$U_{\\mathrm{ph}}$ 为相电压有效值（V）；$I_L$ 为线电流有效值（A）；$I_{\\mathrm{ph}}$ 为相电流有效值（A）。",
-    "conditions": "对称三相电路；负载接成三角形（Δ）；三相正相序；线电流由两相电流之差决定，线电流滞后相应相电流 $30^\\circ$。不对称时不能用单一 $\\sqrt3$ 倍关系。",
+    "conditions": "对称三相正弦稳态三角形负载；各量取有效值。正相序且按一致支路方向时，线电流相对对应相电流滞后 $30^{\\circ}$。",
     "derivation": "",
     "commonMistakes": "三角形连接：线电压等于相电压，线电流是相电流的 $\\sqrt3$ 倍；不要与星形连接对调。",
     "example": "",
@@ -5410,7 +5416,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 156,
-    "intuition": "本式用于「对称三相负载三角形连接的线相关系」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "三角形每相支路直接跨接两根线，故线电压等于相电压；线电流为相邻两支路电流的相量差。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -5437,9 +5443,9 @@ export const SEED_FORMULAS = [
       "Z_Y=\\dfrac{Z_\\Delta}{3}"
     ],
     "symbols": "$Z_Y$ 为对称星形等效负载每相阻抗（Ω）；$Z_\\Delta$ 为对称三角形负载每相阻抗（Ω）。",
-    "conditions": "对称三相三线制负载外部等效变换（三端等效）；三相负载对称；若求具体每相内部等效还受中线等条件影响，不对称时需用 $\\Delta\\to Y$ 一般公式。",
+    "conditions": "对称三相三端负载的外部等效，$Z_Y$、$Z_\\Delta$ 分别为每相阻抗。不对称负载须用一般星三角变换。",
     "derivation": "",
-    "commonMistakes": "这一简化式依赖“三相对称”，不要把 $Z_Y=Z_\\Delta/3$ 用于不对称每相计算；方向不要记反：星形阻抗是三角形的三分之一。",
+    "commonMistakes": "这一简化式依赖“三相对称”，不要把 $Z_Y=\\dfrac{Z_\\Delta}{3}$ 用于不对称每相计算；方向不要记反：星形阻抗是三角形的三分之一。",
     "example": "",
     "source": "电路整理/电路习题模板.md · 第12章「常用与必背公式」",
     "auditStatus": "pending",
@@ -5448,7 +5454,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 157,
-    "intuition": "本式用于「对称三相负载星形—三角形等效阻抗变换」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "对称三角形每边阻抗为 $Z_{\\Delta}$ 时，端口等效星形每臂为 $\\dfrac{Z_{\\Delta}}{3}$。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -5475,7 +5481,7 @@ export const SEED_FORMULAS = [
       "P=\\sqrt{3}\\,U_LI_L\\cos\\varphi"
     ],
     "symbols": "$P$ 为三相总有功功率（W）；$U_L,I_L$ 为线电压、线电流有效值；$\\varphi$ 为每相负载阻抗角（相电压与相电流相位差）；$\\cos\\varphi$ 为功率因数。",
-    "conditions": "对称三相负载；$U_L,I_L$ 为有效值；$\\varphi$ 是每相阻抗角而非线电压与线电流任意相位差；星形/三角形对称负载均可写成此式（因为 $U_L,I_L$ 折算后结果相同）。",
+    "conditions": "对称三相正弦稳态，$U_L,I_L$ 为线电压和线电流有效值，$\\varphi$ 为每相电压与电流相位差。",
     "derivation": "",
     "commonMistakes": "不要遗漏 $\\sqrt3$ 或把 $\\cos\\varphi$ 用成线电压与线电流相位差；$P$ 单位 W，不是 VA。",
     "example": "",
@@ -5486,7 +5492,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 158,
-    "intuition": "本式用于「对称三相电路的有功功率」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "对称三相有功为每相有功的三倍。用星形或三角形的线相关系换算，均得主式。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -5512,7 +5518,7 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "Q=\\sqrt{3}\\,U_LI_L\\sin\\varphi"
     ],
-    "symbols": "$Q$ 为三相总无功功率（var）；$U_L,I_L$ 为线电压、线电流有效值；$\\varphi$ 为每相负载阻抗角；$\\sin\\varphi$ 前符号随负载性质（感性为正、容性为负，按约定）。",
+    "symbols": "$Q$ 为三相总无功功率（$\\mathrm{var}$）；$U_L,I_L$ 为线电压、线电流有效值；$\\varphi$ 为每相电压相位减电流相位，感性为正、容性为负。",
     "conditions": "对称三相负载；$U_L,I_L$ 有效值；$\\varphi$ 为每相阻抗角。正弦稳态无功功率 $Q=S\\sin\\varphi$。",
     "derivation": "",
     "commonMistakes": "无功功率单位是 var；不要与视在功率 $S=\\sqrt3U_LI_L$ 混淆；$\\sin\\varphi$ 不是功率因数。",
@@ -5524,7 +5530,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 159,
-    "intuition": "本式用于「对称三相电路的无功功率」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "每相无功为相电压有效值乘相电流有效值再乘 $\\sin\\varphi$；对称时三相相加。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -5546,12 +5552,12 @@ export const SEED_FORMULAS = [
       "复功率",
       "视在功率"
     ],
-    "latex": "\\begin{aligned}S&=3\\,U_{\\mathrm{ph}}I_{\\mathrm{ph}}^{*}\\quad(\\text{对称})\\\\ S&=\\sum_k U_kI_k^{*}\\quad(\\text{一般})\\end{aligned}",
+    "latex": "\\begin{aligned}\\mathcal S&=3\\,\\underline U_{\\mathrm{ph}}\\underline I_{\\mathrm{ph}}^{*}\\quad(\\text{对称})\\\\ \\mathcal S&=\\sum_k\\underline U_k\\underline I_k^{*}\\quad(\\text{一般})\\end{aligned}",
     "acceptedLatex": [
-      "\\begin{aligned}S&=3\\,U_{\\mathrm{ph}}I_{\\mathrm{ph}}^{*}\\quad(\\text{对称})\\\\ S&=\\sum_k U_kI_k^{*}\\quad(\\text{一般})\\end{aligned}"
+      "\\begin{aligned}\\mathcal S&=3\\,\\underline U_{\\mathrm{ph}}\\underline I_{\\mathrm{ph}}^{*}\\quad(\\text{对称})\\\\ \\mathcal S&=\\sum_k\\underline U_k\\underline I_k^{*}\\quad(\\text{一般})\\end{aligned}"
     ],
-    "symbols": "$S$ 为三相复功率（V·A），其模为视在功率；$U_{\\mathrm{ph}},I_{\\mathrm{ph}}$ 为每相电压、电流相量（有效值相量）；$^*$ 表示复共轭；$U_k,I_k$ 为第 $k$ 相（或支路）电压、电流相量。",
-    "conditions": "正弦稳态相量；复功率定义 $S=UI^*$（电压乘电流的共轭）；对称时三相相等，总复功率为每相的三倍 $S=3U_{\\mathrm{ph}}I_{\\mathrm{ph}}^*$；一般不对称时按相或支路求和 $\\sum U_kI_k^*$，各电压与电流参考方向须一致（关联参考方向）。",
+    "symbols": "$\\mathcal S=P+jQ$ 为复功率（$\\mathrm{VA}$）；$|\\mathcal S|$ 为视在功率大小；$\\underline U_k,\\underline I_k$ 为同相支路的有效值相量，$*$ 表示共轭。",
+    "conditions": "同频正弦稳态，电压电流取关联参考方向。对称时可取任一相的复功率乘 3；一般情况逐支路求和。",
     "derivation": "",
     "commonMistakes": "共轭号只能加在电流 $I$ 上，不能写到电压上；一般情形不是简单三倍单相，需要逐相求复功率再相加；这里的 $U_k$ 为相量，不是有效值标量。",
     "example": "",
@@ -5562,7 +5568,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 160,
-    "intuition": "本式用于「三相复功率（对称与一般情况）」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "复功率用电压有效值相量乘电流共轭，实部为有功、虚部为无功。各相复功率按复数相加。",
     "equivNotes": "原资料在此栏包含多个片段（如中间推导、条件标记或不同情形）。本工具已把主式保留为唯一默写标准，其余内容不再作为“等价写法”展示；若需补充严格等价写法，请核对教材后手动编辑。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -5589,7 +5595,7 @@ export const SEED_FORMULAS = [
       "U_{N'N}=\\dfrac{Y_AU_{AN}+Y_BU_{BN}+Y_CU_{CN}}{Y_A+Y_B+Y_C+Y_N}"
     ],
     "symbols": "$U_{N^{\\prime}N}$ 为负载中性点 $N^{\\prime}$ 对电源中性点 $N$ 的位移电压相量（V）；$Y_A,Y_B,Y_C$ 为各相负载（含线路）导纳（S）；$Y_N$ 为中线导纳（S）；$U_{AN},U_{BN},U_{CN}$ 为各相电源相电压相量（V），各相导纳包含线路阻抗。",
-    "conditions": "节点分析法（以电源中性点 $N$ 为参考）得到的三相不对称负载电路；有中线时 $Y_N\\ne0$，无中线时 $Y_N=0$（四线制中线阻抗已计入 $Y_N$）；各相导纳与相电压均按同一相序与参考方向。若中线理想（$Y_N\\to\\infty$），位移电压趋于 0。",
+    "conditions": "三相星形负载，电源中性点为参考，$Y_A,Y_B,Y_C$ 为各相总支路导纳，$Y_N$ 为中线导纳。分母非零；理想中线时 $U_{N^{\\prime}N}=0$。",
     "derivation": "",
     "commonMistakes": "分母是各相导纳与中线导纳之和，不是电阻之和；分子是各相导纳乘对应电源相电压相量和。无中线（$Y_N=0$）时不能用“中线强制 $U_{N^{\\prime}N}=0$”的结论。上式是未含负载中性点互导的星形接法形式，其他拓扑需重新列节点方程。",
     "example": "",
@@ -5600,7 +5606,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 161,
-    "intuition": "本式用于「三相电路负载中性点的位移电压」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "负载中性点电压可由节点电流代数和为零求得。理想中线使两中性点等电位，无中线时令 $Y_N=0$。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -5622,12 +5628,12 @@ export const SEED_FORMULAS = [
       "无功补偿",
       "功率因数"
     ],
-    "latex": "Q_c=P(\\tan\\varphi_2-\\tan\\varphi_1)",
+    "latex": "Q_c=P\\left(\\tan\\varphi_1-\\tan\\varphi_2\\right)",
     "acceptedLatex": [
-      "Q_c=P(\\tan\\varphi_2-\\tan\\varphi_1)"
+      "Q_c=P\\left(\\tan\\varphi_1-\\tan\\varphi_2\\right)"
     ],
-    "symbols": "$Q_c$ 为所需补偿电容器的无功容量（var）；$P$ 为负载有功功率（W）；$\\varphi_1$ 为补偿前的阻抗角（功率因数角）；$\\varphi_2$ 为补偿后期望的阻抗角。两者均由 $\\cos\\varphi$ 反求。",
-    "conditions": "三相对称负载、恒功率负载；通常并联电容器（以容性无功补偿感性负载），$\\varphi_1>\\varphi_2$（感性且欠补偿）；$P$ 保持不变；按每题功率因数是否落后于电压确定 $\\varphi_1,\\varphi_2$ 的符号；如需求三相对称电容器的每相电容，再由 $Q_c=3\\omega CU^2$ 或按接线折算。",
+    "symbols": "$Q_c$ 为电容补偿无功容量的正值大小（$\\mathrm{var}$），电容本身的带符号无功为 $-Q_c$；$P$ 为负载有功功率；$\\varphi_1,\\varphi_2$ 为补偿前、后的带符号功率因数角。",
+    "conditions": "正弦稳态，负载有功功率近似不变，感性无功由并联电容补偿；所需容量为正时使用本式。对称三相每相电容为 $C$ 时，$Q_c=3\\omega C U_{\\mathrm{ph}}^2$，其中 $U_{\\mathrm{ph}}$ 为电容两端有效值。",
     "derivation": "",
     "commonMistakes": "用 $\\tan\\varphi$ 而不是 $\\cos\\varphi$ 直接相减；$P$ 单位 W 时 $Q_c$ 单位 var（kvar 需与 P 的 kW 对应）；若 $\\varphi$ 取实际带符号阻抗角，$\\tan\\varphi$ 符号要一致。",
     "example": "",
@@ -5638,7 +5644,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 162,
-    "intuition": "本式用于「并联电容器补偿无功功率的容量」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "补偿保持有功近似不变，所需电容无功容量等于补偿前后感性无功之差。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -5660,14 +5666,14 @@ export const SEED_FORMULAS = [
       "功率测量",
       "二瓦计法"
     ],
-    "latex": "P=W_1+W_2,\\qquad Q=\\pm\\sqrt{3}\\,(W_1-W_2)",
+    "latex": "P=W_1+W_2,\\qquad Q=\\sqrt{3}(W_1-W_2)",
     "acceptedLatex": [
-      "P=W_1+W_2,\\qquad Q=\\pm\\sqrt{3}\\,(W_1-W_2)"
+      "P=W_1+W_2,\\qquad Q=\\sqrt{3}(W_1-W_2)"
     ],
-    "symbols": "$W_1,W_2$ 为两只功率表的读数（W）；$P$ 为三相总有功功率（W）；$Q$ 为三相总无功功率（var）；$\\pm$ 号由负载性质（电压线圈与电流线圈极性接线、相序与阻抗角）确定。",
-    "conditions": "三线制（无中性线）电路的二瓦计法，按课件约定接线（如电流线圈串 A、B 线，电压线圈分别接 A-C、B-C，且两表极性正确）；适用于对称或不对称三相三线制电路的有功测量；本页 $Q=\\pm\\sqrt3(W_1-W_2)$ 一式的适用还需对称负载（或按具体相量关系推导），且读数需作为代数量保留正负号。",
+    "symbols": "$W_1,W_2$ 分别为 A、B 线所接功率表的带符号读数；$P$ 为总有功，$Q$ 为总无功。",
+    "conditions": "三相三线制，电流线圈分别串 A、B 线，电压线圈分别取 A 对 C、B 对 C，电流正向流入负载。按 A、B、C 正相序时，对称正弦负载的无功为主式；有功和式也适用于不对称负载。",
     "derivation": "",
-    "commonMistakes": "$Q=\\pm\\sqrt3(W_1-W_2)$ 中的符号不是固定取正，必须根据负载性质、相序和接线判断；表读数可能为负，不能取绝对值；$P$ 是两表读数之和。",
+    "commonMistakes": "保留两表读数的正负号。若交换表号或改变相序，差式符号需相应调整；不对称负载不能直接用此差式求无功。",
     "example": "",
     "source": "电路整理/电路习题模板.md · 第12章「常用与必背公式」",
     "auditStatus": "pending",
@@ -5676,7 +5682,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 163,
-    "intuition": "本式用于「二瓦计法测得有功与无功功率」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "三线制中三根线的电流代数和为零，因此两表读数之和给出总有功。对称正弦负载时可由两表之差求无功。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -5703,9 +5709,9 @@ export const SEED_FORMULAS = [
       "\\begin{aligned}U_{AN}&=U_{\\mathrm{ph}}\\angle0^\\circ\\\\ U_{BN}&=U_{\\mathrm{ph}}\\angle(-120^\\circ)\\\\ U_{CN}&=U_{\\mathrm{ph}}\\angle120^\\circ\\end{aligned}"
     ],
     "symbols": "$U_{AN},U_{BN},U_{CN}$ 为三相电源（或负载）相电压有效值相量（V）；$U_{\\mathrm{ph}}$ 为相电压有效值（V）；角度为相位。",
-    "conditions": "三相正相序（A→B→C 依次滞后 $120^\\circ$）；取 A 相电压为相位参考（$0^\\circ$）。若参考相或相序不同，旋转/互换对应角度。线电压由相电压相减得到（如 $U_{AB}=U_{AN}-U_{BN}$）。",
+    "conditions": "对称正弦三相电源，正相序 A、B、C，取 A 相电压为零相位；若相序或参考改变，角度随之调整。",
     "derivation": "",
-    "commonMistakes": "正相序是 A 相超前 B 相 $120^\\circ$、B 相超前 C 相 $120^\\circ$，不要把 B、C 相的 $\\pm120^\\circ$ 写反；若题目改以线电压为参考需加 $30^\\circ$ 关系。",
+    "commonMistakes": "正相序是 A 相超前 B 相 $120^{\\circ}$、B 相超前 C 相 $120^{\\circ}$，不要把 B、C 相的 $\\pm120^{\\circ}$ 写反；若题目改以线电压为参考需加 $30^{\\circ}$ 关系。",
     "example": "",
     "source": "电路整理/电路习题模板.md · 第12章「常用与必背公式」",
     "auditStatus": "pending",
@@ -5714,7 +5720,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 164,
-    "intuition": "本式用于「正相序对称三相相电压的相量（相电压为参考）」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "以 A 相为零相位，正相序下 B 相滞后 $120^{\\circ}$，C 相超前 $120^{\\circ}$。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -5740,8 +5746,8 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "\\begin{aligned}u(t)&=U_0+\\sum_{k\\ge1}\\sqrt{2}\\,U_k\\cos(k\\omega_1t+\\phi_k)\\\\ U_{\\mathrm{rms}}&=\\sqrt{U_0^2+\\sum_{k\\ge1}U_k^2}\\end{aligned}"
     ],
-    "symbols": "$u(t)$ 为非正弦周期电压（V）；$U_0$ 为直流分量（平均值，V）；$U_k$ 为第 $k$ 次谐波电压有效值（V）；$\\omega_1=2\\pi/T$ 为基波角频率（rad/s）；$\\phi_k$ 为初相（rad）；$U_{\\mathrm{rms}}$ 为总有效值（V）。",
-    "conditions": "非正弦周期电压（电流同理）；满足狄利克雷条件可展开为傅里叶级数；各次谐波频率为基频整数倍；有效值按正交性平方和开方（不同频率电流电压乘积平均为零）。",
+    "symbols": "$u(t)$ 为非正弦周期电压（V）；$U_0$ 为直流分量（平均值，V）；$U_k$ 为第 $k$ 次谐波电压有效值（V）；$\\omega_1=\\dfrac{2\\pi}{T}$ 为基波角频率（rad/s）；$\\phi_k$ 为初相（rad）；$U_{\\mathrm{rms}}$ 为总有效值（V）。",
+    "conditions": "周期电压平方可积，采用有效值谐波幅值；直流与各次谐波在整周期上正交。",
     "derivation": "",
     "commonMistakes": "式中 $U_k$ 是有效值，前面才带 $\\sqrt2$ 表示峰值；总有效值不是各次有效值直接相加，而是平方和开方；不要漏掉直流分量 $U_0^2$。",
     "example": "",
@@ -5752,7 +5758,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 165,
-    "intuition": "本式用于「非正弦周期电压的傅里叶级数与有效值」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "周期电压分解为直流和各次谐波。不同频率项在整周期平均时正交，因此总有效值为各分量有效值平方和的平方根。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -5778,10 +5784,10 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "P=U_0I_0+\\sum_{k\\ge1}U_kI_k\\cos(\\phi_{u,k}-\\phi_{i,k})"
     ],
-    "symbols": "$P$ 为平均功率（W）；$U_0,I_0$ 为电压、电流的直流分量；$U_k,I_k$ 为同次（$k$ 次）谐波电压、电流有效值；$\\phi_{u,k},\\phi_{i,k}$ 为对应谐波初相；$\\varphi_k=\\phi_{u,k}-\\phi_{i,k}$ 为该次谐波阻抗角。",
-    "conditions": "非正弦周期电压、电流作用于同一线性时不变一端口；只计算同频率电压、电流的乘积平均：直流项加各次同频谐波项，不同频率的交叉项平均功率为零；各量取有效值。",
+    "symbols": "$P$ 为平均功率；$U_0,I_0$ 为带符号直流分量；$U_k,I_k$ 为第 $k$ 次谐波有效值；$\\phi_{u,k},\\phi_{i,k}$ 为相应初相位。",
+    "conditions": "电压、电流具有共同周期，采用有效值谐波幅值，按整周期平均。关联参考方向下为吸收的平均功率。",
     "derivation": "",
-    "commonMistakes": "不同频率的电压与电流不能相乘求平均功率；务必用有效值（若用幅值则每项需要乘 $1/2$）；别忘了 $U_0I_0$ 项；相位差次序不能混。",
+    "commonMistakes": "不同频率的电压与电流不能相乘求平均功率；务必用有效值（若用幅值则每项需要乘 $\\dfrac{1}{2}$）；别忘了 $U_0I_0$ 项；相位差次序不能混。",
     "example": "",
     "source": "电路整理/电路习题模板.md · 第13章「常用与必背公式」",
     "auditStatus": "pending",
@@ -5790,7 +5796,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 166,
-    "intuition": "本式用于「非正弦周期电路的平均功率」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "平均功率是 $u(t)i(t)$ 的周期平均。只有直流项与同频谐波项对平均值有贡献。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -5816,10 +5822,10 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "\\begin{aligned}a_k&=\\dfrac{2}{T}\\int_T u(t)\\cos(k\\omega_1t)\\,dt\\\\ b_k&=\\dfrac{2}{T}\\int_T u(t)\\sin(k\\omega_1t)\\,dt\\\\ U_0&=\\dfrac{1}{T}\\int_T u(t)\\,dt\\end{aligned}"
     ],
-    "symbols": "$T$ 为周期（s）；$\\omega_1=2\\pi/T$ 为基波角频率（rad/s）；$k$ 为正整数谐波次数；$a_k,b_k$ 为余弦、正弦项系数；$U_0$ 为直流分量（一个周期内的平均值）。",
-    "conditions": "周期为 $T$ 的非正弦周期信号；$k\\ge1$ 为整数；积分可在一个整周期上取，起点任意；对分段函数需分段积分。",
+    "symbols": "$T$ 为周期（s）；$\\omega_1=\\dfrac{2\\pi}{T}$ 为基波角频率（rad/s）；$k$ 为正整数谐波次数；$a_k,b_k$ 为余弦、正弦项系数；$U_0$ 为直流分量（一个周期内的平均值）。",
+    "conditions": "周期为 $T$ 的可积信号，$k\\ge1$ 为整数；$\\int_T$ 表示任意一个完整周期上的积分。",
     "derivation": "",
-    "commonMistakes": "$a_k,b_k$ 的系数是 $2/T$，而直流 $U_0$ 的系数是 $1/T$，没有最前面的 2；被积函数中不要漏掉 $u(t)$ 或 $dt$。若把周期积分写成从 $-T/2$ 到 $T/2$ 也等价，但要对整个周期。",
+    "commonMistakes": "$a_k,b_k$ 的系数是 $\\dfrac{2}{T}$，而直流 $U_0$ 的系数是 $\\dfrac{1}{T}$，没有最前面的 2；被积函数中不要漏掉 $u(t)$ 或 $dt$。若把周期积分写成从 $-\\dfrac{T}{2}$ 到 $\\dfrac{T}{2}$ 也等价，但要对整个周期。",
     "example": "",
     "source": "电路整理/电路习题模板.md · 第13章「常用与必背公式」",
     "auditStatus": "pending",
@@ -5828,7 +5834,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 167,
-    "intuition": "本式用于「傅里叶系数与直流分量的计算式」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "将周期信号分别乘以同频余弦、正弦并在整周期积分，可提取对应系数；直流分量为周期平均。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -5893,9 +5899,9 @@ export const SEED_FORMULAS = [
       "I_k=\\dfrac{U_k}{Z(jk\\omega_1)}"
     ],
     "symbols": "$I_k,U_k$ 为第 $k$ 次谐波电流、电压有效值相量（A、V）；$k$ 为谐波次数；$\\omega_1$ 为基波角频率（rad/s）；$Z(jk\\omega_1)$ 为第 $k$ 次谐波频率下的复阻抗（Ω），$R,L,C$ 为元件参数。",
-    "conditions": "线性时不变电路正弦稳态来源的多频激励；对各次谐波单独应用相量法，电压、电流应取同一频率的相量且参考方向关联；$k$ 出现在感抗 $jk\\omega_1L$ 和容抗 $1/(jk\\omega_1C)$ 中；若同频有多个源先按复相量叠加。",
+    "conditions": "线性时不变电路的周期稳态；对第 $k$ 次谐波，使用该频率下的等效一端口阻抗。若存在其他独立源，须先计入其作用。",
     "derivation": "",
-    "commonMistakes": "计算 $k$ 次谐波时必须用 $k\\omega_1$ 而不是基波 $\\omega_1$；容抗分母也要带 $k$；不同频率的相量不能相加，只能求瞬时值叠加或分别求有效值/功率。",
+    "commonMistakes": "电感项为 $jk\\omega_1L$，电容项为 $\\dfrac{1}{jk\\omega_1C}$。不同频率的相量不可直接相加。",
     "example": "",
     "source": "电路整理/电路习题模板.md · 第13章「常用与必背公式」",
     "auditStatus": "pending",
@@ -5904,7 +5910,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 169,
-    "intuition": "本式用于「第 k 次谐波的复相量关系（逐频求解）」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "线性时不变电路可逐次处理谐波。第 $k$ 次谐波应使用该频率下的阻抗。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -5933,7 +5939,7 @@ export const SEED_FORMULAS = [
     "symbols": "$P_R$ 为电阻平均功率（W）；$R$ 为电阻（Ω）；$I_0$ 为电流的直流分量（有效值即其绝对值）；$I_k$ 为第 $k$ 次谐波电流有效值相量（A）；$|I_k|$ 为其模（有效值幅值）；$I_{\\mathrm{rms}}$ 为总有效值。",
     "conditions": "线性时不变电阻；电流为非正弦周期量；$I_k$ 采用有效值相量（不是峰值相量）；电阻对各次谐波阻抗相同，均为 $R$，所以可直接叠加各次电流平方；等效于 $RI_{\\mathrm{rms}}^2$。",
     "derivation": "",
-    "commonMistakes": "不能用各次谐波复功率的实部相加时混淆峰值与有效值；$I_k$ 是有效值相量时 $P_R=R|I_k|^2$；直流项 $I_0^2$ 不可遗漏；若给峰值电流需先除以 $\\sqrt2$。",
+    "commonMistakes": "各次谐波电流均取有效值；第 $k$ 次谐波在电阻上产生的功率为 $R|I_k|^2$，总功率还包括 $RI_0^2$。",
     "example": "",
     "source": "电路整理/电路习题模板.md · 第13章「常用与必背公式（逐频求解的列式补充）」",
     "auditStatus": "pending",
@@ -5942,7 +5948,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 170,
-    "intuition": "本式用于「电阻消耗的平均功率（非正弦电流）」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "电阻瞬时功率为 $Ri^2$。整周期平均后交叉项消失，直流与各次谐波的功率相加。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -5968,8 +5974,8 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "U_{M,k}=\\pm jk\\omega_1M\\,I_{\\mathrm{other},k}"
     ],
-    "symbols": "$U_{M,k}$ 为一次绕组中由互感产生的第 $k$ 次谐波电压相量（V）；$k$ 为谐波次数；$\\omega_1$ 为基波角频率（rad/s）；$M$ 为互感系数（H）；$I_{\\mathrm{other},k}$ 为另一绕组第 $k$ 次谐波电流有效值相量（A）；正负号由同名端和参考方向确定。",
-    "conditions": "线性时不变耦合电感，$M$ 为常数；正弦稳态逐次谐波分析；每个谐波的互感项都对应频率 $k\\omega_1$，对第 $k$ 次谐波使用 $I_{\\mathrm{other},k}$；$\\,\\pm\\,$ 由两绕组同名端、电压与电流参考方向决定（自感磁链与互感磁链同向取正）。",
+    "symbols": "$U_{M,k}$ 为互感电压有效值相量；$I_{\\mathrm{other},k}$ 为另一绕组同次电流相量；$M$ 为互感量（$\\mathrm H$）；$k\\omega_1$ 为该次角频率。",
+    "conditions": "线性恒定互感、正弦稳态逐次谐波分析，取 $e^{j\\omega t}$ 约定。两绕组方向约定使互感磁链同向时取正。",
     "derivation": "",
     "commonMistakes": "必须带谐波次数 $k$（感抗随频率变化）；符号不能固定写正；应与自感电压 $jk\\omega_1L\\,I_1$ 的参考方向一致；$M$ 单位 H，不要与耦合系数 $k$ 混淆（这里 $k$ 是谐波次数）。",
     "example": "",
@@ -5980,7 +5986,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 171,
-    "intuition": "本式用于「互感电压的 k 次谐波分量」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "互感电压与另一绕组电流的时间导数成正比；对第 $k$ 次谐波求导引入 $jk\\omega_1$，符号由方向约定确定。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -6005,8 +6011,8 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "\\mathcal{L}\\{f'(t)\\}=sF(s)-f(0^-)"
     ],
-    "symbols": "$f(t)$ 为时间函数；$f'(t)=df/dt$；$F(s)=\\mathcal L\\{f(t)\\}$ 为其象函数；$f(0^-)$ 为 $t=0$ 前的初值；$s$ 为复频率变量。",
-    "conditions": "单边拉普拉斯变换（$t\\ge0$）；$f(t)$ 在 $t>0$ 可导且拉氏变换存在，初始值取 $0^-$；高阶导数重复使用：$\\mathcal L\\{f''\\}=s^2F(s)-sf(0^-)-f'(0^-)$。",
+    "symbols": "$f(t)$ 为时间函数；$f'(t)=\\dfrac{\\mathrm{d}f}{\\mathrm{d}t}$；$F(s)=\\mathcal L\\{f(t)\\}$ 为其象函数；$f(0^-)$ 为 $t=0$ 前的初值；$s$ 为复频率变量。",
+    "conditions": "采用含 $t=0$ 冲激的单边拉普拉斯变换，初值取 $0^-$；函数与导数的变换须存在。普通右连续函数且无跳变时两侧初值相同。",
     "derivation": "",
     "commonMistakes": "减项初始值取 $0^-$（不是 $0^+$）；不能只写成 $sF(s)$，那仅对零初始条件成立；微分性质中 $f(0^-)$ 是一阶导数公式里的原函数初值，高阶时系数和阶次不能记错。",
     "example": "",
@@ -6017,7 +6023,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 172,
-    "intuition": "本式用于「拉普拉斯变换的微分性质」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "时间微分在单边拉普拉斯域中变为乘 $s$，并减去初值项。初值约定须与原点冲激的处理一致。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -6044,9 +6050,9 @@ export const SEED_FORMULAS = [
       "\\mathcal{L}\\{1(t)\\}=\\dfrac{1}{s},\\qquad \\mathcal{L}\\{\\delta(t)\\}=1"
     ],
     "symbols": "$1(t)$（或 $\\varepsilon(t)$）为单位阶跃函数；$\\delta(t)$ 为单位冲激函数（狄拉克函数）；$s$ 为复频率；结果 1 为无量纲象函数。",
-    "conditions": "单边拉普拉斯变换，时间范围 $t\\ge0$；$\\delta(t)$ 的冲激面积（强度）为 1、出现在 $t=0$；在普通函数意义下冲激不是常规函数，采用广义函数/分布意义；与 $t_0>0$ 延迟冲激 $\\delta(t-t_0)\\leftrightarrow e^{-st_0}$ 区分。",
+    "conditions": "单边拉普拉斯变换按包含原点冲激的约定；阶跃的收敛域为 $\\operatorname{Re}(s)>0$。冲激按分布定义。",
     "derivation": "",
-    "commonMistakes": "不要混淆：$\\delta(t)\\leftrightarrow1$，而 $1(t)\\leftrightarrow1/s$；冲激是 $\\delta$ 函数，不是阶跃；若冲激有强度 $K$ 或延迟 $t_0$，象函数需乘系数或 $e^{-st_0}$。",
+    "commonMistakes": "不要混淆：$\\delta(t)\\leftrightarrow1$，而 $1(t)\\leftrightarrow\\dfrac{1}{s}$；冲激是 $\\delta$ 函数，不是阶跃；若冲激有强度 $K$ 或延迟 $t_0$，象函数需乘系数或 $e^{-st_0}$。",
     "example": "",
     "source": "电路整理/电路习题模板.md · 第14章「常用与必背公式」",
     "auditStatus": "pending",
@@ -6055,7 +6061,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 173,
-    "intuition": "本式用于「单位阶跃与单位冲激的拉普拉斯变换」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "单位阶跃从零变为一，其变换为 $\\dfrac{1}{s}$；单位冲激面积为一，其变换为一。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -6082,7 +6088,7 @@ export const SEED_FORMULAS = [
       "U_L(s)=sLI_L(s)-Li_L(0^-)"
     ],
     "symbols": "$U_L(s),I_L(s)$ 为电感电压、电流在关联参考方向下的象函数（V·s、A·s）；$L$ 为电感（H）；$i_L(0^-)$ 为电感初始电流（A）；$s$ 为复频率（s⁻¹）。",
-    "conditions": "线性时不变电感；电压与电流取关联参考方向（电流从电压正端流入）；单边拉普拉斯变换；初值取 $0^-$。初始电流表现为与 $sL$ 串联的电压源 $L i_L(0^-)$（方向上的负号对应初始源极性）；若 $i_L(0^-)=0$，退化为 $U_L(s)=sLI_L(s)$，即阻抗 $sL$。",
+    "conditions": "线性恒定电感，电流流入电压正端；单边变换初值取 $0^-$。零初值时端口阻抗为 $sL$。",
     "derivation": "",
     "commonMistakes": "减项为 $L i_L(0^-)$，符号不能写成加；初值取 $0^-$；$sL$ 只是零初值时的运算阻抗，不能在有初始电流时把附加项省略；若电压、电流取非关联方向需相应变号。",
     "example": "",
@@ -6093,7 +6099,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 174,
-    "intuition": "本式用于「电感的 s 域（运算）形式伏安关系」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "由 $u_L=L\\dfrac{\\mathrm{d}i_L}{\\mathrm{d}t}$ 变换得到 $sL$ 项和初始电流项，符号取决于关联参考方向。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -6120,9 +6126,9 @@ export const SEED_FORMULAS = [
       "I_C(s)=sCU_C(s)-Cu_C(0^-)"
     ],
     "symbols": "$U_C(s),I_C(s)$ 为电容电压、电流在关联参考方向下的象函数（V·s、A·s）；$C$ 为电容（F）；$u_C(0^-)$ 为电容初始电压（V）；$s$ 为复频率（s⁻¹）。",
-    "conditions": "线性时不变电容；电流与电压取关联参考方向（电流流入电压正端）；单边拉普拉斯变换；初值取 $0^-$。零初值时 $I_C(s)=sCU_C(s)$，即 $Z_C(s)=1/(sC)$；非零初值时附加项对应初始电压源。",
+    "conditions": "线性恒定电容，采用关联参考方向；单边变换初值取 $0^-$。零初值时导纳为 $sC$，阻抗为 $\\dfrac{1}{sC}$。",
     "derivation": "",
-    "commonMistakes": "符号是减 $C u_C(0^-)$，不要写成加；初值取 $0^-$；不要与容抗 $1/(sC)$ 混淆：$sC$ 是导纳，$U_C(s)$ 与 $I_C(s)$ 关系也可写为 $U_C(s)=\\frac{1}{sC}I_C(s)+\\frac{u_C(0^-)}{s}$。",
+    "commonMistakes": "符号是减 $C u_C(0^-)$，不要写成加；初值取 $0^-$；不要与容抗 $\\dfrac{1}{sC}$ 混淆：$sC$ 是导纳，$U_C(s)$ 与 $I_C(s)$ 关系也可写为 $U_C(s)=\\dfrac{1}{sC}I_C(s)+\\dfrac{u_C(0^-)}{s}$。",
     "example": "",
     "source": "电路整理/电路习题模板.md · 第14章「常用与必背公式」",
     "auditStatus": "pending",
@@ -6131,7 +6137,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 175,
-    "intuition": "本式用于「电容的 s 域（运算）形式伏安关系」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "由 $i_C=C\\dfrac{\\mathrm{d}u_C}{\\mathrm{d}t}$ 变换得到 $sC$ 导纳项及初始电压项。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -6158,7 +6164,7 @@ export const SEED_FORMULAS = [
       "\\mathcal{L}^{-1}\\left\\{\\dfrac{1}{(s+a)^n}\\right\\}=\\dfrac{t^{n-1}e^{-at}}{(n-1)!},\\qquad t\\ge0"
     ],
     "symbols": "$s$ 为复频率；$a$ 为复常数（通常实数）；$n$ 为正整数（$n=1,2,\\dots$）；$t$ 为时间（s）；分母 $(n-1)!$ 为阶乘。",
-    "conditions": "单边拉普拉斯变换，因果反变换在 $t<0$ 取 0；$n$ 为正整数；当 $n=1$ 时退化为 $\\mathcal L^{-1}\\{1/(s+a)\\}=e^{-at}$；更一般 $\\mathcal L^{-1}\\{1/(s-p)^n\\}=t^{n-1}e^{pt}/(n-1)!$。",
+    "conditions": "因果单边拉普拉斯反变换，$n$ 为正整数；对应收敛域为 $\\operatorname{Re}(s)>\\operatorname{Re}(-a)$。",
     "derivation": "",
     "commonMistakes": "分母是 $(n-1)!$ 而不是 $n!$，分子幂为 $t^{n-1}$ 而不是 $t^n$；移位参数为 $-a$ 对应 $e^{-at}$，不要写反号。",
     "example": "",
@@ -6169,7 +6175,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 176,
-    "intuition": "本式用于「重极点的拉普拉斯反变换（一阶移位幂）」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "重复极点对应时域中的指数乘多项式；极点为 $-a$、阶数为 $n$ 时出现 $t^{n-1}$。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -6196,7 +6202,7 @@ export const SEED_FORMULAS = [
       "f(\\infty)=\\lim_{s\\to0}sF(s)"
     ],
     "symbols": "$f(t)$ 的终值（稳态值）；$F(s)=\\mathcal L\\{f(t)\\}$；$s$ 为复频率；$f(\\infty)$ 可为有限稳态值。",
-    "conditions": "终值定理适用条件：$sF(s)$ 的所有极点必须位于开左半平面（实部严格小于 0），即 $F(s)$ 在虚轴上至多允许 $s=0$ 处一个单极点（且不包括发散极点），极限存在；例如 $f(\\infty)=1$ 对应的 $F(s)=1/s$ 时 $sF(s)=1$ 成立；$F(s)=1/(s^2+1)$（正弦）$sF(s)$ 有虚轴极点 $\\pm j$，不适用；$F(s)=1/s^2$ 时 $sF(s)=1/s$ 原点极点不满足严格左半平面，终值发散。应用前必须先检查极点条件，尤其是含正弦、余弦、无阻尼或右半平面极点的情况。",
+    "conditions": "对有理拉普拉斯变换，约去公因子后，$sF(s)$ 的全部极点须位于开左半平面；等价地，$F(s)$ 不得有右半平面或非零虚轴极点，原点至多为简单极点。",
     "derivation": "",
     "commonMistakes": "不能对任何 $sF(s)$ 直接取 $s\\to0$：若 $sF(s)$ 在虚轴上有非原点极点或右半平面极点，终值不存在/定理失效，必须检查极点条件；不要把 $F(s)$ 的极点直接忽略 $s\\to0$ 发散或其他条件。",
     "example": "",
@@ -6207,7 +6213,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 177,
-    "intuition": "本式用于「终值定理（拉普拉斯变换）」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "当极点条件满足时，终值可由 $sF(s)$ 在原点的极限求得。持续振荡或增长通常使终值定理不能直接使用。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -6234,7 +6240,7 @@ export const SEED_FORMULAS = [
       "f(0^+)=\\lim_{s\\to\\infty}sF(s)"
     ],
     "symbols": "$f(0^+)$ 为 $t$ 从正值趋于 0 时的初值；$F(s)=\\mathcal L\\{f(t)\\}$；$s$ 为复频率。",
-    "conditions": "单边拉普拉斯变换；定理要求在 $t=0$ 处不含冲激项（$f(t)$ 在 $0$ 附近无冲激/奇异项），且相应的 $sF(s)$ 当 $s\\to\\infty$ 极限存在（对满足条件的常规函数/真有理象函数）；若 $F(s)$ 为有理函数，先做多项式除法或确认严格真分式后检验极限；含初始冲激时需特别处理，常规函数初值定理不能直接套用。",
+    "conditions": "单边拉普拉斯变换；$f(t)$ 在 $0^+$ 有有限右极限，且无原点冲激或其导数。在适当变换存在条件下取 $s\\to+\\infty$。",
     "derivation": "",
     "commonMistakes": "若 $f(t)$ 含 $\\delta(t)$ 项，$f(0^+)$ 不包含冲激贡献，$\\,\\lim sF(s)$ 可能趋于有限值或与常规初值不对应，不能直接当 $f(0^+)$；极限 $s\\to\\infty$ 与 $s\\to0$ 不要与终值定理混淆；初值取 $0^+$ 不是 $0^-$。",
     "example": "",
@@ -6245,7 +6251,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 178,
-    "intuition": "本式用于「初值定理（拉普拉斯变换）」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "常规函数的有限右初值可由 $sF(s)$ 在正实轴趋于无穷时的极限求得；原点冲激需单独处理。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -6271,9 +6277,9 @@ export const SEED_FORMULAS = [
       "\\mathcal{L}\\{e^{-at}\\}=\\dfrac{1}{s+a},\\qquad t\\ge0"
     ],
     "symbols": "$a$ 为实常数或复常数（1/s 量纲）；$t$ 为时间（s）；$s$ 为复频率；变换对在 $t\\ge0$ 成立，$t<0$ 函数视为 0（单边）。",
-    "conditions": "单边拉普拉斯变换；收敛域 $\\operatorname{Re}(s)>\\operatorname{Re}(-a)$ 对存在性有要求；当 $a=0$ 时为单位阶跃 $1/s$；符号：$e^{-at}$ 对应分母 $s+a$。",
+    "conditions": "单边拉普拉斯变换；收敛域 $\\operatorname{Re}(s)>\\operatorname{Re}(-a)$ 对存在性有要求；当 $a=0$ 时为单位阶跃 $\\dfrac{1}{s}$；符号：$e^{-at}$ 对应分母 $s+a$。",
     "derivation": "",
-    "commonMistakes": "分母是 $s+a$ 不是 $s-a$；指数衰减常数 $a$ 的符号不要与时间常数 $\\tau=1/a$ 混淆（若写成 $e^{-t/\\tau}$ 则分母为 $s+1/\\tau$）。",
+    "commonMistakes": "分母为 $s+a$；若 $a>0$ 且 $\\tau=\\dfrac{1}{a}$，则 $e^{-\\dfrac{t}{\\tau}}$ 的变换为 $\\dfrac{1}{s+\\dfrac{1}{\\tau}}$。",
     "example": "",
     "source": "电路整理/电路习题模板.md · 第14章「常用与必背公式」",
     "auditStatus": "pending",
@@ -6282,7 +6288,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 179,
-    "intuition": "本式用于「指数函数的拉普拉斯变换对」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "时间函数乘指数衰减因子会使拉普拉斯变量移位，$e^{-at}$ 对应分母 $s+a$。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -6382,10 +6388,10 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "\\operatorname{Res}[F(s),p]=\\lim_{s\\to p}(s-p)F(s)"
     ],
-    "symbols": "$F(s)$ 为象函数（有理分式）；$p$ 为其简单极点（单极点）；$\\operatorname{Res}$ 为留数；$A_p$ 为部分分式展开中 $A_p/(s-p)$ 的系数。",
-    "conditions": "$F(s)$ 在 $s=p$ 为简单极点（重数为 1，且 $p$ 不是可去奇点）；有理分式须先化为真分式（多项式除法），再作部分分式；简单极点可以是实数或复数，公式同样成立；若求 $A_p$ 也可用 $N(p)/D'(p)$（$p$ 单零点时）。",
+    "symbols": "$F(s)$ 为象函数（有理分式）；$p$ 为其简单极点（单极点）；$\\operatorname{Res}$ 为留数；$A_p$ 为部分分式展开中 $\\dfrac{A_p}{s-p}$ 的系数。",
+    "conditions": "$F(s)$ 在 $s=p$ 为简单极点（重数为 1，且 $p$ 不是可去奇点）；有理分式须先化为真分式（多项式除法），再作部分分式；简单极点可以是实数或复数，公式同样成立；若求 $A_p$ 也可用 $\\dfrac{N(p)}{D^{\\prime}(p)}$（$p$ 单零点时）。",
     "derivation": "",
-    "commonMistakes": "先除多项式：若 $F(s)$ 是假分式（分子次数 $\\ge$ 分母），直接取 $(s-p)F(s)$ 的极限可能发散，必须先分成多项式与真分式再对真分式求留数；不要漏乘 $(s-p)$ 或只算分子；留数系数对应的反变换项为 $A_pe^{pt}$（因果）。",
+    "commonMistakes": "简单极点处直接计算 $\\lim_{s\\to p}(s-p)F(s)$ 即可；即使有多项式部分，有限点留数也不受其影响。求完整反变换时先作多项式除法。",
     "example": "",
     "source": "电路整理/电路习题模板.md · 第14章「常用与必背公式」",
     "auditStatus": "pending",
@@ -6394,7 +6400,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 182,
-    "intuition": "本式用于「简单极点的留数公式」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "简单极点处乘以 $s-p$ 后取极限，可得到该极点在部分分式展开中的系数。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -6420,10 +6426,10 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "f(t)=e^{-\\alpha t}\\left(A\\cos\\omega_d t+B\\sin\\omega_d t\\right)"
     ],
-    "symbols": "$\\alpha$ 为衰减系数（rad/s 或 s⁻¹）；$\\omega_d>0$ 为有阻尼振荡角频率（rad/s）；$A,B$ 为由留数/初值确定的实常数（若复系数则组合成实信号时共轭）；$t$ 为时间（s）。",
+    "symbols": "$\\alpha$ 为衰减率（$\\mathrm{s^{-1}}$）；$\\omega_d>0$ 为阻尼振荡角频率（$\\mathrm{rad/s}$）；$A,B$ 为实常数；$t$ 为时间。",
     "conditions": "象函数含一对共轭简单极点 $-\\alpha\\pm j\\omega_d$ 时，对应时域实信号可取此形式；实系数网络且 $\\alpha>0$ 时衰减振荡（极点位于开左半平面）；$\\alpha=0$ 时为等幅振荡；重共轭极点时还需乘 $t$ 或更高幂；$\\omega_d$ 是实际阻尼振荡频率，不等于无阻尼固有频率。",
     "derivation": "",
-    "commonMistakes": "不能漏掉 $e^{-\\alpha t}$ 或余弦/正弦组合；$\\omega_d$ 不能直接当作谐振角频率 $1/\\sqrt{LC}$；系数 $A,B$ 由初始条件/留数确定，不是自动等于原变量初值；若系数为复数要写成实数形式则需共轭配对。",
+    "commonMistakes": "不能漏掉 $e^{-\\alpha t}$ 或余弦/正弦组合；$\\omega_d$ 不能直接当作谐振角频率 $\\dfrac{1}{\\sqrt{LC}}$；系数 $A,B$ 由初始条件/留数确定，不是自动等于原变量初值；若系数为复数要写成实数形式则需共轭配对。",
     "example": "",
     "source": "电路整理/电路习题模板.md · 第14章「常用与必背公式」",
     "auditStatus": "pending",
@@ -6432,7 +6438,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 183,
-    "intuition": "本式用于「共轭复极点的时域振荡项」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "共轭极点 $-\\alpha\\pm j\\omega_d$ 对应实数形式的指数乘正弦、余弦组合。$\\alpha>0$ 时振幅衰减。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -6458,10 +6464,10 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "h(t)=\\mathcal{L}^{-1}\\{H(s)\\},\\qquad Y(s)=\\dfrac{H(s)}{s}\\ \\ (\\text{单位阶跃})"
     ],
-    "symbols": "$H(s)$ 为线性时不变因果系统的网络函数（零初值）；$h(t)$ 为单位冲激响应；$Y(s)$ 为零初值下单位阶跃输入的输出象函数，$Y(s)=H(s)/s$；$1/s$ 来自单位阶跃输入 $\\mathcal L\\{1(t)\\}$。",
-    "conditions": "线性时不变因果系统，零初始条件；$H(s)$ 按零初值定义；单位冲激输入时 $R(s)=1$ 得 $h(t)=\\mathcal L^{-1}\\{H(s)\\}$；单位阶跃输入时 $R(s)=1/s$，零状态输出 $Y(s)=H(s)/s$；非零初值需另加零输入响应。",
+    "symbols": "$H(s)$ 为线性时不变因果系统的网络函数（零初值）；$h(t)$ 为单位冲激响应；$Y(s)$ 为零初值下单位阶跃输入的输出象函数，$Y(s)=\\dfrac{H(s)}{s}$；$\\dfrac{1}{s}$ 来自单位阶跃输入 $\\mathcal L\\{1(t)\\}$。",
+    "conditions": "线性时不变因果系统，零初始条件；$H(s)$ 按零初值定义；单位冲激输入时 $R(s)=1$ 得 $h(t)=\\mathcal L^{-1}\\{H(s)\\}$；单位阶跃输入时 $R(s)=\\dfrac{1}{s}$，零状态输出 $Y(s)=\\dfrac{H(s)}{s}$；非零初值需另加零输入响应。",
     "derivation": "",
-    "commonMistakes": "阶跃响应不能直接写成 $\\mathcal L^{-1}\\{H(s)\\}$，要乘 $1/s$ 或对 $h(t)$ 积分；这里都默认零初值，非零初始条件不能套用；不要把阶跃响应的象函数与冲激响应的象函数混淆。",
+    "commonMistakes": "单位冲激响应是 $\\mathcal L^{-1}\\{H(s)\\}$；单位阶跃响应的象函数为 $\\dfrac{H(s)}{s}$，其时域值为冲激响应的因果积分。",
     "example": "",
     "source": "电路整理/电路习题模板.md · 第14章「常用与必背公式（反变换与曲线检查补充）」",
     "auditStatus": "pending",
@@ -6470,7 +6476,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 184,
-    "intuition": "本式用于「零初值下的冲激响应与单位阶跃响应」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "零初值下输出象函数为 $H(s)$ 乘输入象函数。冲激输入的变换为一，单位阶跃输入的变换为 $\\dfrac{1}{s}$。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -6498,7 +6504,7 @@ export const SEED_FORMULAS = [
       "\\begin{gathered}A\\,i_b=0,\\qquad B\\,u_b=0\\\\ u_b=A^{T}u_n,\\qquad i_b=B^{T}i_{\\ell}\\end{gathered}"
     ],
     "symbols": "$A$ 为（降阶）节点—支路关联矩阵（删去参考节点对应行）；$B$ 为基本回路—支路矩阵；$i_b,u_b$ 为全部支路的电流、电压列向量；$u_n$ 为各独立节点电压列向量（相对参考节点）；$i_\\ell$ 为连支电流（基本回路电流）列向量。",
-    "conditions": "给定有向连通网络图（指定支路方向与参考节点）；$A$ 按支路离开节点记 +1、进入记 -1，删去参考节点行；$B$ 由基本回路按同一支路方向列写；KCL：$A i_b=0$；KVL：$B u_b=0$；支路电压可由节点电压表示 $u_b=A^T u_n$，支路电流可由连支电流表示 $i_b=B^T i_\\ell$。各方程中支路参考方向必须统一。",
+    "conditions": "连通有向图，$A$ 为降阶节点关联矩阵，$B$ 为同一生成树对应的基本回路矩阵。支路电压按支路正向取压降，回路方向与连支方向一致。",
     "derivation": "",
     "commonMistakes": "关联矩阵 $A$ 要删去一行（参考节点），不能直接用完整矩阵还让 $A i_b=0$ 独立；$u_b=A^Tu_n$、$i_b=B^Ti_\\ell$ 中的转置不能漏；$A$ 与 $B$ 的行/列符号要依赖同一支路方向约定，列顺序必须与 $i_b,u_b$ 排列一致；$B$ 是基本回路矩阵而不是割集矩阵。",
     "example": "",
@@ -6509,7 +6515,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 185,
-    "intuition": "本式用于「有向图的拓扑约束与支路量关系（关联矩阵、回路矩阵）」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "节点关联矩阵编码支路流入、流出关系，回路矩阵编码支路沿回路的方向。KCL 与 KVL 分别给出两组零和约束。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -6536,7 +6542,7 @@ export const SEED_FORMULAS = [
       "Y_n=A\\,Y_b\\,A^T,\\qquad Z_\\ell=B\\,Z_b\\,B^T"
     ],
     "symbols": "$Y_n$ 为节点导纳矩阵（S）；$Z_\\ell$ 为基本回路阻抗矩阵（Ω）；$A$ 为降阶节点—支路关联矩阵；$B$ 为基本回路—支路矩阵；$Y_b$ 为支路导纳矩阵（S）；$Z_b$ 为支路阻抗矩阵（Ω）。",
-    "conditions": "线性电路在相应支路模型和支路参考方向约定下；$Y_b,Z_b$ 通常为对角阵（无耦合），含互感/受控源等耦合时含非对角元；独立源先移到方程右端作激励项，故 $Y_n,Z_\\ell$ 只含网络参数；对互易无受控源网络 $Y_b,Z_b$ 对称；理想电压源无有限导纳时一般不能直接消去，需增设其支路电流为未知量（改进节点法/混合方程）。",
+    "conditions": "线性网络，支路导纳或阻抗矩阵在对应建模中有定义；独立源项移至右端，受控源关系保留。理想源导致无法直接消元时使用增广方程。",
     "derivation": "",
     "commonMistakes": "矩阵相乘顺序是 $A Y_b A^T$ 和 $B Z_b B^T$，转置位置不能错；$Y_b$ 是支路导纳，不要误写成支路阻抗 $Z_b$ 再取逆后放错；含独立源时右端项的有无与正负取决于参考方向，需按支路方程移项；受控源不能像独立源一样简单移到右端（其系数保留在系数矩阵的相应项中）。",
     "example": "",
@@ -6547,7 +6553,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 186,
-    "intuition": "本式用于「节点导纳矩阵与回路阻抗矩阵」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "先用拓扑矩阵把支路量与节点或回路量联系起来，再代入支路伏安关系，即得节点导纳与回路阻抗矩阵。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -6569,14 +6575,14 @@ export const SEED_FORMULAS = [
       "动态元件",
       "状态方程"
     ],
-    "latex": "u_C'=\\dfrac{i_C}{C},\\qquad i_L'=\\dfrac{u_L}{L}",
+    "latex": "\\dfrac{\\mathrm{d}u_C}{\\mathrm{d}t}=\\dfrac{i_C}{C},\\qquad \\dfrac{\\mathrm{d}i_L}{\\mathrm{d}t}=\\dfrac{u_L}{L}",
     "acceptedLatex": [
-      "u_C'=\\dfrac{i_C}{C},\\qquad i_L'=\\dfrac{u_L}{L}"
+      "\\dfrac{\\mathrm{d}u_C}{\\mathrm{d}t}=\\dfrac{i_C}{C},\\qquad \\dfrac{\\mathrm{d}i_L}{\\mathrm{d}t}=\\dfrac{u_L}{L}"
     ],
-    "symbols": "$u_C$ 为电容电压（V）；$i_C$ 为电容电流（A）；$C$ 为电容（F）；$i_L$ 为电感电流（A）；$u_L$ 为电感电压（V）；$L$ 为电感（H）；撇号表示对时间 $t$ 求导（$u_C'=du_C/dt$，$i_L'=di_L/dt$）。",
+    "symbols": "$u_C,u_L$ 为电容、电感电压（$\\mathrm V$）；$i_C,i_L$ 为相应电流（$\\mathrm A$）；$C$ 为电容（$\\mathrm F$）；$L$ 为电感（$\\mathrm H$）；$t$ 为时间。",
     "conditions": "线性时不变 $C,L$（常值）；电压、电流取关联参考方向（对电容电流从电压正端流入；对电感电压正端在电流流入端）；时域微分关系。若参考方向非关联则公式右边需加负号；对动态电路建立状态方程时用。",
     "derivation": "",
-    "commonMistakes": "电流、电压参考方向必须关联，否则符号相反；$u_C'$ 是电压对时间导数，不要误认为相量或仅表示变化量；稳态直流时 $i_C=C du_C/dt=0$（电容相当于开路）、$u_L=L di_L/dt=0$（电感相当于短路）是由此关系的推论，不是对任意瞬态恒为零。",
+    "commonMistakes": "电流、电压参考方向必须关联，否则符号相反；$u_C'$ 是电压对时间导数，不要误认为相量或仅表示变化量；稳态直流时 $i_C=C \\dfrac{\\mathrm{d}u_C}{\\mathrm{d}t}=0$（电容相当于开路）、$u_L=L \\dfrac{\\mathrm{d}i_L}{\\mathrm{d}t}=0$（电感相当于短路）是由此关系的推论，不是对任意瞬态恒为零。",
     "example": "",
     "source": "电路整理/电路习题模板.md · 第15章「必背公式」",
     "auditStatus": "pending",
@@ -6585,7 +6591,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 187,
-    "intuition": "本式用于「电容、电感元件的动态关系（时域）」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "电容电流与电压变化率成正比，电感电压与电流变化率成正比。取关联参考方向时得到主式。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -6608,11 +6614,11 @@ export const SEED_FORMULAS = [
       "状态方程",
       "动态电路"
     ],
-    "latex": "\\dot x=Ax+Bu,\\qquad y=Cx+Du",
+    "latex": "\\dfrac{\\mathrm{d}x}{\\mathrm{d}t}=Ax+Bu,\\qquad y=Cx+Du",
     "acceptedLatex": [
-      "\\dot x=Ax+Bu,\\qquad y=Cx+Du"
+      "\\dfrac{\\mathrm{d}x}{\\mathrm{d}t}=Ax+Bu,\\qquad y=Cx+Du"
     ],
-    "symbols": "$x$ 为状态向量（独立电容电压与独立电感电流等）；$\\dot x=dx/dt$ 为状态导数向量；$u$ 为独立电源输入向量；$y$ 为待求输出向量（电压/电流等）；$A$ 状态矩阵、$B$ 输入矩阵、$C$ 输出矩阵、$D$ 前馈（直接传输）矩阵，维数由 $x,u,y$ 的维数决定。",
+    "symbols": "$x$ 为状态向量（独立电容电压与独立电感电流等）；$\\dot x=\\dfrac{\\mathrm{d}x}{\\mathrm{d}t}$ 为状态导数向量；$u$ 为独立电源输入向量；$y$ 为待求输出向量（电压/电流等）；$A$ 状态矩阵、$B$ 输入矩阵、$C$ 输出矩阵、$D$ 前馈（直接传输）矩阵，维数由 $x,u,y$ 的维数决定。",
     "conditions": "线性时不变动态电路；选取独立储能变量为状态（存在电容—电压源/电容回路或电感—电流源/电感割集等约束时需选独立状态，必要时用广义状态/取消元）；$A,B,C,D$ 为常数矩阵（由 $R,L,C$ 和受控源参数组成）；输入 $u$ 只含独立源（受控源计入矩阵）；初值由 $x(t_0)$ 给出。",
     "derivation": "",
     "commonMistakes": "$x$ 不是所有储能元件电压电流的无条件堆叠：要选取相互独立的状态变量（如电容回路、电感割集会造成约束）；$D$ 项对输出 $y$ 的直接馈通不能漏；注意矩阵维数匹配和每行量纲；状态方程与输出方程中的 $A,B,C,D$ 要与所选 $x,u,y$ 完全对应。",
@@ -6624,7 +6630,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 188,
-    "intuition": "本式用于「线性动态电路的状态方程与输出方程」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "独立储能变量组成状态向量。状态方程描述其变化，输出方程将状态和输入映射到所求端口量。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -6650,7 +6656,7 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "Q=\\begin{bmatrix}I & Q_c\\end{bmatrix}\\quad\\Longrightarrow\\quad B=\\begin{bmatrix}-Q_c^{T} & I\\end{bmatrix}"
     ],
-    "symbols": "$Q$ 为基本割集矩阵（行对应树支的基本割集，列按树支、连支排列）；$I$ 为单位矩阵；$Q_c$ 为树支割集矩阵中对应连支的子块；$B$ 为基本回路矩阵（行对应连支形成的基本回路，列按树支、连支排列）；第二个 $I$ 为连支数阶单位矩阵；转置符号 $T$。",
+    "symbols": "$Q$ 为基本割集矩阵，$Q_c$ 为连支列子块；$B$ 为基本回路矩阵。两个 $I$ 分别为树支数阶、连支数阶单位矩阵；$T$ 表示转置。",
     "conditions": "连通有向图；选定一棵树，支路按“树支在前、连支在后”的顺序排列；$Q=[I\\ Q_c]$ 中单位阵对应树支、$Q_c$ 对应连支；$B$ 的行对应各连支（基本回路），与同一树和支路方向约定一致；$B=[-Q_c^T\\ I]$ 是取该特定参考方向约定（基本回路方向与所对应连支一致等）下的关系。",
     "derivation": "",
     "commonMistakes": "此关系要求列按树支、连支分组且 $Q$ 已化为 $[I\\ Q_c]$，不是任意割集矩阵与任意回路矩阵；转置是 $Q_c^T$ 不是 $Q_c$，负号和单位阵位置（树支块为 $-Q_c^T$，连支块为 $I$）不要写反；换树或换支路方向后须重新按约定构造。",
@@ -6662,7 +6668,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 189,
-    "intuition": "本式用于「基本割集矩阵与基本回路矩阵的关系」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "基本割集矩阵与基本回路矩阵满足正交关系 $QB^T=0$。在树支列为单位阵的约定下可得主式。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -6689,7 +6695,7 @@ export const SEED_FORMULAS = [
       "\\begin{pmatrix}U_1\\\\U_2\\end{pmatrix}=\\begin{pmatrix}Z_{11}&Z_{12}\\\\Z_{21}&Z_{22}\\end{pmatrix}\\begin{pmatrix}I_1\\\\I_2\\end{pmatrix}"
     ],
     "symbols": "$U_1,U_2$ 为端口 1、2 的电压（上正下负/上端对下端）；$I_1,I_2$ 为两端口电流（均为流入二端口网络的参考方向）；$Z_{ij}$ 为开路阻抗参数（Ω，正弦稳态阻抗参数；若为 s 域运算形式则为阻抗函数）。$U_1,I_1$ 为输入端口量，$U_2,I_2$ 为输出端口量。",
-    "conditions": "线性时不变二端口网络，内部不含独立源（求参数时独立源置零；初始储能不计入端口参数）；两个端口满足端口条件；$I_1,I_2$ 均规定流入网络，这是本课程约定；$Z_{11}=U_1/I_1|_{I_2=0}$ 为端口 2 开路时输入阻抗，$Z_{12}=U_1/I_2|_{I_1=0}$，$Z_{21}=U_2/I_1|_{I_2=0}$，$Z_{22}=U_2/I_2|_{I_1=0}$。对互易无受控源线性网络 $Z_{12}=Z_{21}$。",
+    "conditions": "线性无独立源二端口的正弦稳态或零初值运算域模型，Z 参数存在。两端口电流均流入网络；互易网络有 $Z_{12}=Z_{21}$。",
     "derivation": "",
     "commonMistakes": "最容易错的是 $I_2$ 参考方向：本课程规定 $I_2$ 流入网络，故接负载时 $U_2=-Z_LI_2$，不能写成 $U_2=Z_LI_2$；不要把 $Z_{12},Z_{21}$ 的行列下标含义写反；不是所有二端口都有 Z 参数（如理想变压器 $Z$ 不存在/某些端口约束导致），只在存在时适用。",
     "example": "",
@@ -6700,7 +6706,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 190,
-    "intuition": "本式用于「二端口网络的 Z（阻抗）参数方程」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "Z 参数用端口电流表示端口电压。求每个系数时将另一端口开路，使其电流为零。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -6726,8 +6732,8 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "\\begin{pmatrix}I_1\\\\I_2\\end{pmatrix}=\\begin{pmatrix}Y_{11}&Y_{12}\\\\Y_{21}&Y_{22}\\end{pmatrix}\\begin{pmatrix}U_1\\\\U_2\\end{pmatrix}"
     ],
-    "symbols": "$I_1,I_2$ 为流入二端口网络的端口电流；$U_1,U_2$ 为端口电压；$Y_{ij}$ 为短路导纳参数（S，西门子）。$Y_{11}=I_1/U_1|_{U_2=0}$ 为端口 2 短路时输入导纳，$Y_{12}=I_1/U_2|_{U_1=0}$，$Y_{21}=I_2/U_1|_{U_2=0}$，$Y_{22}=I_2/U_2|_{U_1=0}$。",
-    "conditions": "线性时不变二端口网络，内部无独立源；$I_1,I_2$ 均流入网络；参数在相应另一端口短路条件下定义；对互易网络 $Y_{12}=Y_{21}$；若 $Y$ 与 $Z$ 参数都存在且 $Z$ 可逆，则 $Y=Z^{-1}$。",
+    "symbols": "$I_1,I_2$ 为流入二端口网络的端口电流；$U_1,U_2$ 为端口电压；$Y_{ij}$ 为短路导纳参数（S，西门子）。$Y_{11}=\\dfrac{I_1}{U_1}|_{U_2=0}$ 为端口 2 短路时输入导纳，$Y_{12}=\\dfrac{I_1}{U_2}|_{U_1=0}$，$Y_{21}=\\dfrac{I_2}{U_1}|_{U_2=0}$，$Y_{22}=\\dfrac{I_2}{U_2}|_{U_1=0}$。",
+    "conditions": "线性无独立源二端口，Y 参数存在，电流均流入网络；互易时 $Y_{12}=Y_{21}$。若 Z 参数也存在且可逆，则 $Y=Z^{-1}$。",
     "derivation": "",
     "commonMistakes": "$I_2$ 的方向是流入网络；不要把 $Y_{ij}$ 直接写成单个元件导纳；不要用逐元素取倒数计算 $Y$ 与 $Z$ 的转换；$Y$ 参数不存在的网络（如理想电压源约束/端口短路约束不允许）不能套用。",
     "example": "",
@@ -6738,7 +6744,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 191,
-    "intuition": "本式用于「二端口网络的 Y（导纳）参数方程」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "Y 参数用端口电压表示端口电流。求每个系数时将另一端口短路，使其电压为零。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -6765,7 +6771,7 @@ export const SEED_FORMULAS = [
       "\\begin{pmatrix}U_1\\\\I_2\\end{pmatrix}=\\begin{pmatrix}H_{11}&H_{12}\\\\H_{21}&H_{22}\\end{pmatrix}\\begin{pmatrix}I_1\\\\U_2\\end{pmatrix}"
     ],
     "symbols": "$U_1,U_2$ 为端口电压；$I_1,I_2$ 为流入网络的端口电流；$H_{ij}$ 为混合参数：$H_{11}$ 为短路输入阻抗（Ω），$H_{12}$ 为反向电压传输比（无量纲），$H_{21}$ 为正向电流传输比（无量纲，注意 $I_2$ 以流入网络为正），$H_{22}$ 为开路输出导纳（S）。",
-    "conditions": "线性时不变二端口网络，内部无独立源；$I_1,I_2$ 均流入网络（$I_2$ 以流入为参考）；混合参数各元素量纲不同，不能把整个 H 矩阵当作同一量纲的阻抗或导纳矩阵；定义条件：$H_{11}=U_1/I_1|_{U_2=0}$，$H_{12}=U_1/U_2|_{I_1=0}$，$H_{21}=I_2/I_1|_{U_2=0}$，$H_{22}=I_2/U_2|_{I_1=0}$。",
+    "conditions": "线性无独立源二端口，H 参数存在，电流均流入网络。$H_{11},H_{21}$ 在 $U_2=0$ 时定义，$H_{12},H_{22}$ 在 $I_1=0$ 时定义。",
     "derivation": "",
     "commonMistakes": "$H_{21}$ 定义在 $U_2=0$ 下，其分子 $I_2$ 是流入网络的电流（若按负载侧流出电流定义，$H_{21}$ 会差一个负号，不能混用）；不要把 H 矩阵参数与 Z 参数逐元素混淆；$H_{12}$ 为无量纲，$H_{22}$ 单位 S，$H_{11}$ 单位 Ω。",
     "example": "",
@@ -6776,7 +6782,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 192,
-    "intuition": "本式用于「二端口网络的 H（混合）参数方程」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "H 参数选取输入侧电流与输出侧电压为自变量，分别求输入电压和输出侧流入电流。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -6843,7 +6849,7 @@ export const SEED_FORMULAS = [
     "symbols": "$Y$ 为 2×2 短路导纳矩阵；$Z$ 为 2×2 开路阻抗矩阵；$-1$ 表示矩阵求逆，不是逐元素取倒数；两者元素单位分别为 S、Ω。",
     "conditions": "线性时不变二端口网络，内部无独立源；端口电流均流入网络、电压方向一致（同一端口约定）；$Z$ 与 $Y$ 参数均存在，且 $Z$ 可逆（$YZ=ZY=I$）时成立；若不存在或不满足互逆条件不能套用。",
     "derivation": "",
-    "commonMistakes": "不是 $Y_{ij}=1/Z_{ij}$ 逐元素取倒数，而是对整个矩阵求逆（$Y_{11}=Z_{22}/\\det Z$，$Y_{12}=-Z_{12}/\\det Z$ 等）；若有理想变压器等使某些参数不存在，不可用；不要漏掉矩阵逆的条件。",
+    "commonMistakes": "对整个矩阵求逆。例如 $Y_{11}=\\dfrac{Z_{22}}{\\det Z}$、$Y_{12}=-\\dfrac{Z_{12}}{\\det Z}$。",
     "example": "",
     "source": "电路整理/电路习题模板.md · 第16章「常用与必背公式」",
     "auditStatus": "pending",
@@ -6852,7 +6858,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 194,
-    "intuition": "本式用于「二端口 Y 参数矩阵与 Z 参数矩阵的互逆关系」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "若电压、电流两种参数表示都存在，由 $U=ZI$ 和 $I=YU$ 得 $YZ=I$，因此应对矩阵整体求逆。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -6880,8 +6886,8 @@ export const SEED_FORMULAS = [
     ],
     "symbols": "$Z_{\\mathrm{in}}$ 为端口 1 看入的输入阻抗（Ω）；$Z_{ij}$ 为二端口 Z 参数（Ω）；$Z_L$ 为端口 2 所接负载阻抗（Ω）；$\\det Z=Z_{11}Z_{22}-Z_{12}Z_{21}$ 为 Z 矩阵行列式（Ω²）。",
     "conditions": "线性时不变二端口网络（内部无独立源），具有 Z 参数，端口电流 $I_1,I_2$ 均流入网络；负载 $Z_L$ 接在端口 2，则 $U_2=-Z_LI_2$；公式要求 $Z_{22}+Z_L\\ne0$（否则输入阻抗无穷大或不存在，另作讨论）。由 $U_2=Z_{21}I_1+Z_{22}I_2$ 与 $U_2=-Z_LI_2$ 消去 $I_2,U_2$ 得。",
-    "derivation": "",
-    "commonMistakes": "负载关系要用 $U_2=-Z_LI_2$（因 $I_2$ 流入网络），符号错会导致结果错误；分子是 $Z_{11}Z_L+\\det Z$，不要写成 $Z_{11}ZL-Z_{12}Z_{21}$ 或漏掉 $ZL$ 乘 $Z_{11}$；$\\det Z$ 可为负/复，不要取绝对值；若 $Z_{22}+Z_L=0$ 分式无定义。",
+    "derivation": "由 $I_2=-\\dfrac{Z_{21}}{Z_{22}+Z_L}I_1$ 代入 $U_1=Z_{11}I_1+Z_{12}I_2$，得主式。",
+    "commonMistakes": "负载关系为 $U_2=-Z_LI_2$。输入阻抗也可写为 $Z_{11}-\\dfrac{Z_{12}Z_{21}}{Z_{22}+Z_L}$，要求分母非零。",
     "example": "",
     "source": "电路整理/电路习题模板.md · 第16章「常用与必背公式」",
     "auditStatus": "pending",
@@ -6890,7 +6896,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 195,
-    "intuition": "本式用于「Z 参数已知时二端口接负载的输入阻抗」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "将负载关系 $U_2=-Z_LI_2$ 代入 Z 参数方程，消去输出端电流即可得到输入阻抗。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -6917,9 +6923,9 @@ export const SEED_FORMULAS = [
       "Z_{\\mathrm{in}}=\\dfrac{1}{g^2Z_L}"
     ],
     "symbols": "$Z_{\\mathrm{in}}$ 为从回转器输入端口看入的输入阻抗（Ω）；$g$ 为回转电导（回转系数，单位 S，西门子）；$Z_L$ 为输出端口所接负载阻抗（Ω）；$g\\ne0$。",
-    "conditions": "理想回转器满足 $I_1=gU_2$、$I_2=-gU_1$（$I_1,I_2$ 均流入网络）；端口 2 接负载 $Z_L$ 时 $U_2=-Z_LI_2$；由联立方程得 $Z_{\\mathrm{in}}=U_1/I_1=1/(g^2Z_L)$；回转器是线性无源非互易二端口，能把负载电容转换为输入电感特性（阻抗按 $1/Z_L$ 变换）。",
+    "conditions": "理想回转器满足 $I_1=gU_2$、$I_2=-gU_1$，电流均流入网络，$g\\ne0$。接有限非零负载时主式成立；开短路取相应极限。",
     "derivation": "",
-    "commonMistakes": "公式是 $1/(g^2Z_L)$，不是 $g^2/Z_L$ 或 $1/(gZ_L)$；回转电阻 $r=1/g$ 时写成 $r^2/Z_L$，不要混淆回转电阻与回转电导；注意 $g$ 的单位 S；端口参考方向按定义 $I_1=gU_2$、$I_2=-gU_1$，若符号定义相反应重新推导而不是死套。",
+    "commonMistakes": "回转电阻 $r=\\dfrac{1}{g}$ 时，$Z_{\\mathrm{in}}=\\dfrac{r^2}{Z_L}$。电导 $g$ 的单位为西门子。",
     "example": "",
     "source": "电路整理/电路习题模板.md · 第16章「常用与必背公式」",
     "auditStatus": "pending",
@@ -6928,7 +6934,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 196,
-    "intuition": "本式用于「回转器接负载时的输入阻抗」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "理想回转器把端口电压与另一端口电流联系起来。接负载后，输入阻抗与负载阻抗成反比。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -6957,7 +6963,7 @@ export const SEED_FORMULAS = [
     "symbols": "$Z_{ij}$ 为开路阻抗参数；$H_{ij}$ 为混合参数（$I_1,I_2$ 均流入网络，$H$ 方程 $(U_1,I_2)^T=H(I_1,U_2)^T$）；条件 $Z_{22}\\ne0$；$H_{11}$ 单位 Ω，$H_{12},H_{21}$ 无量纲，$H_{22}$ 单位 S。",
     "conditions": "线性时不变二端口网络，内部无独立源；端口电流均流入网络；$Z_{22}\\ne0$（否则需另行处理，不能除零）；由 $U_2=Z_{21}I_1+Z_{22}I_2$ 解出 $I_2$ 再代入 $U_1$ 方程即得。",
     "derivation": "",
-    "commonMistakes": "条件是 $Z_{22}\\ne0$，不是 $Z_{11}\\ne0$；$H_{21}$ 带负号，$H_{12}$ 和 $H_{22}$ 不带负号；$H_{11}$ 的减项是 $Z_{12}Z_{21}/Z_{22}$，不是 $Z_{12}Z_{21}/Z_{11}$；不要漏掉 $H_{22}=1/Z_{22}$ 的单位 S；$I_2$ 方向须是流入网络。",
+    "commonMistakes": "条件是 $Z_{22}\\ne0$，不是 $Z_{11}\\ne0$；$H_{21}$ 带负号，$H_{12}$ 和 $H_{22}$ 不带负号；$H_{11}$ 的减项是 $\\dfrac{Z_{12}Z_{21}}{Z_{22}}$，不是 $\\dfrac{Z_{12}Z_{21}}{Z_{11}}$；不要漏掉 $H_{22}=\\dfrac{1}{Z_{22}}$ 的单位 S；$I_2$ 方向须是流入网络。",
     "example": "",
     "source": "电路整理/电路习题模板.md · 第16章「常用与必背公式」",
     "auditStatus": "pending",
@@ -6966,7 +6972,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 197,
-    "intuition": "本式用于「二端口 Z 参数与 H 参数的转换」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "由第二个 Z 参数方程解出 $I_2$，再代入第一个方程，即得 H 参数；要求 $Z_{22}\\ne0$。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -6995,7 +7001,7 @@ export const SEED_FORMULAS = [
     "symbols": "$Z_{ij}$ 为二端口的 Z 参数；T 形等效中端口 1 到中间节点的串联臂阻抗 $Z_{11}-Z_{12}$，中间节点到端口 2 的串联臂阻抗 $Z_{22}-Z_{12}$，中间节点对公共端的并联臂阻抗 $Z_{12}$（负载/公共端参考）。",
     "conditions": "线性、无独立源的互易二端口网络，$Z_{12}=Z_{21}$ 且 Z 参数存在；三个等效臂可为复数（含感性/容性），不要求都是正电阻；该 T 形网络在端口伏安关系上与原二端口等效（内部不等效）；若 $Z$ 参数不存在则不能构造；非互易网络 $Z_{12}\\ne Z_{21}$ 时一般 T 形单可控阻抗形式不适用（需要受控源扩展）。",
     "derivation": "",
-    "commonMistakes": "三个臂不要写成 $Z_{11}-Z_{22}$、$Z_{22}-Z_{11}$；中间并联臂是 $Z_{12}$ 不是 $Z_{12}/2$；必须基于互易条件 $Z_{12}=Z_{21}$；等效臂可为负值/复数，不要因算出负电阻就误判错误；$Z$ 参数要对应同一端口方向约定（$I_1,I_2$ 流入网络）。",
+    "commonMistakes": "三个臂不要写成 $Z_{11}-Z_{22}$、$Z_{22}-Z_{11}$；中间并联臂是 $Z_{12}$ 不是 $\\dfrac{Z_{12}}{2}$；必须基于互易条件 $Z_{12}=Z_{21}$；等效臂可为负值/复数，不要因算出负电阻就误判错误；$Z$ 参数要对应同一端口方向约定（$I_1,I_2$ 流入网络）。",
     "example": "",
     "source": "电路整理/电路习题模板.md · 第16章「常用与必背公式」",
     "auditStatus": "pending",
@@ -7004,7 +7010,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 198,
-    "intuition": "本式用于「互易二端口的 T 形等效电路」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "互易网络可用两串联臂与一公共并联臂构成 T 形等效。公共臂阻抗等于转移阻抗 $Z_{12}$。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -7030,7 +7036,7 @@ export const SEED_FORMULAS = [
     "acceptedLatex": [
       "\\begin{aligned}\\text{端口1对地并联臂: }&Y_{11}+Y_{12}\\\\ \\text{端口2对地并联臂: }&Y_{22}+Y_{12}\\\\ \\text{两端口间串联臂: }&-Y_{12}\\end{aligned}"
     ],
-    "symbols": "$Y_{ij}$ 为二端口的短路导纳参数（S）；π形等效中端口 1 对公共端（地）并联导纳 $Y_{11}+Y_{12}$，端口 2 对地并联导纳 $Y_{22}+Y_{12}$，两端节点之间的串联支路导纳 $-Y_{12}$（注意可为负）。",
+    "symbols": "$Y_{ij}$ 为短路导纳参数；端口 1、2 对公共端的并联导纳分别为 $Y_{11}+Y_{12}$、$Y_{22}+Y_{12}$；两端口间支路导纳为 $-Y_{12}$。",
     "conditions": "线性、无独立源的互易二端口网络，$Y_{12}=Y_{21}$ 且 Y 参数存在；三个导纳可为复数（可正可负），不要求物理可实现的单独正电阻/正电容；π 形网络在端口伏安关系上等效；非互易 $Y_{12}\\ne Y_{21}$ 时一般需受控源扩展；若 Y 参数不存在则不能构造。",
     "derivation": "",
     "commonMistakes": "对地并联臂是原 Y 参数加上中间耦合 $Y_{12}$ 而不是减；两端口间串联支路是 $-Y_{12}$（带负号），不要漏负号；必须使用互易条件 $Y_{12}=Y_{21}$；与 T 形等效别混用参数（T 用 Z，π 用 Y）。",
@@ -7042,7 +7048,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 199,
-    "intuition": "本式用于「互易二端口的 π 形等效电路」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "互易网络可用两对地并联臂和一跨端口支路构成 π 形等效。跨端口支路导纳为 $-Y_{12}$。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"
@@ -7069,9 +7075,9 @@ export const SEED_FORMULAS = [
       "Z_{\\mathrm{in}}=\\dfrac{AZ_L+B}{CZ_L+D}"
     ],
     "symbols": "$Z_{\\mathrm{in}}$ 为输入端看入的输入阻抗（Ω）；$A,B,C,D$ 为传输矩阵 $T=\\begin{pmatrix}A&B\\\\C&D\\end{pmatrix}$ 的参数（$B$ 量纲 Ω，$C$ 量纲 S，$A,D$ 无量纲）；$Z_L$ 为输出端口负载阻抗（Ω）。",
-    "conditions": "线性时不变二端口网络，内部无独立源；采用本课程传输方程 $(U_1,I_1)^T=T(U_2,-I_2)^T$（$I_1,I_2$ 均流入网络）；端口 2 接负载 $Z_L$ 时 $U_2=-Z_LI_2$，于是 $-I_2=U_2/Z_L$；公式要求 $CZ_L+D\\ne0$；由 $U_1=AU_2+B(-I_2)$、$I_1=CU_2+D(-I_2)$ 消元得。",
-    "derivation": "",
-    "commonMistakes": "必须使用与 T 方程相同的方向约定（输出侧用 $-I_2$），否则符号可能相反；分子是 $AZ_L+B$，分母是 $CZ_L+D$，$A,B,C,D$ 位置不能互换；不能把 $Z_L$ 与本端口输入阻抗串并联直接相加；若 $CZ_L+D=0$ 分式无意义；注意与 Z 参数公式 $Z_{\\mathrm{in}}=(Z_{11}Z_L+\\det Z)/(Z_{22}+Z_L)$ 区分适用参数类型。",
+    "conditions": "线性时不变二端口网络，内部无独立源；采用本课程传输方程 $(U_1,I_1)^T=T(U_2,-I_2)^T$（$I_1,I_2$ 均流入网络）；端口 2 接负载 $Z_L$ 时 $U_2=-Z_LI_2$，于是 $-I_2=\\dfrac{U_2}{Z_L}$；公式要求 $CZ_L+D\\ne0$；由 $U_1=AU_2+B(-I_2)$、$I_1=CU_2+D(-I_2)$ 消元得。",
+    "derivation": "代入 $U_2=-Z_LI_2$ 得 $U_1=(AZ_L+B)(-I_2)$、$I_1=(CZ_L+D)(-I_2)$，两式相除得主式，要求分母非零。",
+    "commonMistakes": "必须使用与 T 方程相同的方向约定（输出侧用 $-I_2$），否则符号可能相反；分子是 $AZ_L+B$，分母是 $CZ_L+D$，$A,B,C,D$ 位置不能互换；不能把 $Z_L$ 与本端口输入阻抗串并联直接相加；若 $CZ_L+D=0$ 分式无意义；注意与 Z 参数公式 $Z_{\\mathrm{in}}=\\dfrac{Z_{11}Z_L+\\det Z}{Z_{22}+Z_L}$ 区分适用参数类型。",
     "example": "",
     "source": "电路整理/电路习题模板.md · 第16章「常用与必背公式」",
     "auditStatus": "pending",
@@ -7080,7 +7086,7 @@ export const SEED_FORMULAS = [
     "isSeed": true,
     "updatedAt": "2026-12-25T13:40:00.000Z",
     "order": 200,
-    "intuition": "本式用于「T 参数已知时二端口接负载的输入阻抗」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。",
+    "intuition": "把 $U_2=-Z_LI_2$ 代入传输方程，再取输入电压与电流之比，得到主式。",
     "equivNotes": "本条目暂无额外等价写法说明；请以主式与适用条件为准。",
     "memoryTip": "先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。",
     "enrichmentLevel": "basic"

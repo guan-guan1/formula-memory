@@ -254,6 +254,34 @@ if (existsSync(OPT_FILE)) {
     if (patch.title && patch.title !== oldTitle && !patch.aliases) out[id].aliases = Array.from(new Set([...(out[id].aliases || []), oldTitle]));
   }
 }
+// ---- 五之补充、应用 2026-12-26 逐条复核结果（由用户提供的 GPT/Gemini 复核 JSON 整理） ----
+const REVIEW_FILE = new URL('../content/review_results_2026-12-26.json', import.meta.url);
+if (existsSync(REVIEW_FILE)) {
+  const reviews = JSON.parse(readFileSync(REVIEW_FILE, 'utf8'));
+  for (const r of reviews) {
+    const item = out[r.id];
+    if (!item) throw new Error('review id not found: ' + r.id);
+    if (r.title && r.title.trim()) {
+      const old = item.title; item.title = r.title.trim();
+      if (old && old !== item.title) item.aliases = Array.from(new Set([...(item.aliases || []), old]));
+    }
+    if (r.latex && r.latex.trim()) { item.latex = r.latex.trim(); item.acceptedLatex = [item.latex]; }
+    for (const [k, v] of Object.entries(r.correctedFields || {})) {
+      if (['symbols', 'conditions', 'intuition', 'equivNotes', 'derivation', 'commonMistakes', 'example', 'memoryTip'].includes(k) && typeof v === 'string') item[k] = v;
+    }
+  }
+}
+// 复核后仅剩的少量讲解斜线分式，由维护者人工统一为上下分式（不改公式与含义）
+const slashFix = (id, key, pairs) => { const base = SEED_FORMULAS.find(f => f.id === id) || {}; let v = String(out[id][key] || base[key] || ''); if (!v) throw new Error('slashFix 源字段为空: ' + id + '.' + key); for (const [a, b] of pairs) v = v.split(a).join(b); out[id][key] = v; };
+slashFix('F9-24', 'derivation', [['-(mgl/J)\\theta', '-\\dfrac{mgl}{J}\\theta']]);
+slashFix('F10-24', 'equivNotes', [['A_1/A_2=r_2/r_1', '\\dfrac{A_1}{A_2}=\\dfrac{r_2}{r_1}']]);
+slashFix('F13-30', 'symbols', [['\\gamma=C_{p,\\mathrm{m}}/C_{V,\\mathrm{m}}', '\\gamma=\\dfrac{C_{p,\\mathrm{m}}}{C_{V,\\mathrm{m}}}']]);
+slashFix('F14-22', 'intuition', [['2d/c', '\\dfrac{2d}{c}']]);
+slashFix('F14-22', 'memoryTip', [['2d/c', '\\dfrac{2d}{c}']]);
+slashFix('DE-25', 'commonMistakes', [['2V_{CC}/3', '\\dfrac{2V_{CC}}{3}'], ['V_{CC}/3', '\\dfrac{V_{CC}}{3}']]);
+slashFix('EC11-09', 'commonMistakes', [['H=U_2/U_1', 'H=\\dfrac{U_2}{U_1}']]);
+slashFix('EC15-04', 'symbols', [['\\dot x=dx/dt', '\\dot x=\\dfrac{\\mathrm{d}x}{\\mathrm{d}t}']]);
+
 // ---- 六、排版规范化：^{circ} 度数、ddot 改为教科书式二阶导；只作用于讲解文本字段 ----
 const TEXT_FIELDS = ['symbols', 'conditions', 'intuition', 'equivNotes', 'derivation', 'commonMistakes', 'example', 'memoryTip'];
 function normalizeMathText(text) {
@@ -267,6 +295,6 @@ for (const item of Object.values(out)) {
   for (const key of TEXT_FIELDS) if (typeof item[key] === 'string') item[key] = normalizeMathText(item[key]);
 }
 
-const payload = { version: '2026-12-25.5', generatedAt: NOW, note: '标题与混装公式纠错、全库名式核对优化、基础提示与重点精讲草稿。精讲据课程资料、通行教材定义整理，不是教材原文引用，未经第二人独立复核；其余基础条目仍需后续逐条补充推导/例题。', entries: out };
+const payload = { version: '2026-12-26.1', generatedAt: NOW, note: '标题与混装公式纠错、全库名式核对优化、基础提示与重点精讲草稿。精讲据课程资料、通行教材定义整理，不是教材原文引用，未经第二人独立复核；其余基础条目仍需后续逐条补充推导/例题。', entries: out };
 writeFileSync(new URL('../content/curation.json', import.meta.url), JSON.stringify(payload, null, 2) + '\n');
 console.log('curation entries', Object.keys(out).length, 'user-overridden', Object.keys(entries).length);
