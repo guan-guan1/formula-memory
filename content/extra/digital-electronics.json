@@ -1,0 +1,844 @@
+[
+  {
+    "id": "DE-01",
+    "title": "进位计数制的按权展开式",
+    "aliases": [
+      "按权展开式",
+      "r 进制数多项式表示",
+      "位权展开"
+    ],
+    "subject": "数字电子技术",
+    "course": "数字电子技术",
+    "chapter": "第1章 数制、编码与逻辑基础",
+    "section": "必背公式与规则",
+    "tags": [
+      "数制",
+      "进位计数制",
+      "位权"
+    ],
+    "latex": "N=\\sum_i a_ir^i",
+    "acceptedLatex": [],
+    "symbols": "$N$ 为数；$r$ 为基数（如 2、8、10、16）；$a_i$ 为第 $i$ 位数字，满足 $0\\le a_i<r$；$i$ 为整数位权指数，小数点后取负整数。",
+    "conditions": "任意 $r$ 进制进位计数制；位权为 $r^i$，小数点后第一位对应 $i=-1$。",
+    "derivation": "",
+    "commonMistakes": "基数 $r$ 与位权 $r^i$ 要对应；小数位的 $i$ 为负，不要按正指数展开。",
+    "example": "",
+    "source": "数电整理/复习重点.docx · 第1章「必背公式与规则」",
+    "auditStatus": "pending",
+    "highRisk": false,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2026-12-25T13:10:00.000Z",
+    "order": 120
+  },
+  {
+    "id": "DE-02",
+    "title": "德摩根定律（反演律）",
+    "aliases": [
+      "德摩根律",
+      "反演定理",
+      "De Morgan 定理"
+    ],
+    "subject": "数字电子技术",
+    "course": "数字电子技术",
+    "chapter": "第2章 逻辑代数与卡诺图",
+    "section": "必背公式",
+    "tags": [
+      "逻辑代数",
+      "反演律",
+      "基本公式"
+    ],
+    "latex": "\\begin{aligned}\\overline{AB}&=\\overline{A}+\\overline{B}\\\\ \\overline{A+B}&=\\overline{A}\\,\\overline{B}\\end{aligned}",
+    "acceptedLatex": [
+      "\\overline{AB}=\\overline{A}+\\overline{B},\\qquad \\overline{A+B}=\\overline{A}\\,\\overline{B}"
+    ],
+    "symbols": "$A,B$ 为逻辑变量（取 0 或 1）；上划线表示逻辑反（非）；并列/乘法表示与（AND），$+$ 表示或（OR）。",
+    "conditions": "布尔代数；可用于多变量推广：断开长非号时，与/或互换，同时每个变量取反。",
+    "derivation": "",
+    "commonMistakes": "不要把 $\\overline{AB}$ 写成 $\\overline A\\,\\overline B$；断开非号时要同时“与或互换、原量取反”。",
+    "example": "",
+    "source": "数电整理/复习重点.docx · 第2章「必背公式」",
+    "auditStatus": "pending",
+    "highRisk": true,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2026-12-25T13:10:00.000Z",
+    "order": 121
+  },
+  {
+    "id": "DE-03",
+    "title": "互补律（逻辑变量与其反）",
+    "aliases": [
+      "互补律",
+      "逻辑互补",
+      "互补恒等式"
+    ],
+    "subject": "数字电子技术",
+    "course": "数字电子技术",
+    "chapter": "第2章 逻辑代数与卡诺图",
+    "section": "必背公式",
+    "tags": [
+      "逻辑代数",
+      "互补律",
+      "基本公式"
+    ],
+    "latex": "\\begin{aligned}A+\\overline{A}&=1\\\\ A\\overline{A}&=0\\end{aligned}",
+    "acceptedLatex": [
+      "A+\\overline{A}=1,\\qquad A\\overline{A}=0"
+    ],
+    "symbols": "$A$ 为逻辑变量；$\\overline A$ 为其逻辑反；1 表示逻辑真，0 表示逻辑假；$+$ 为或，并列表示与。",
+    "conditions": "二值逻辑代数；$A$ 与 $\\overline A$ 互为反变量。",
+    "derivation": "",
+    "commonMistakes": "不要写反：$A+\\overline A=1$，$A\\overline A=0$。",
+    "example": "",
+    "source": "数电整理/复习重点.docx · 第2章「必背公式」",
+    "auditStatus": "pending",
+    "highRisk": false,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2026-12-25T13:10:00.000Z",
+    "order": 122
+  },
+  {
+    "id": "DE-04",
+    "title": "吸收律",
+    "aliases": [
+      "吸收律",
+      "逻辑吸收公式"
+    ],
+    "subject": "数字电子技术",
+    "course": "数字电子技术",
+    "chapter": "第2章 逻辑代数与卡诺图",
+    "section": "必背公式",
+    "tags": [
+      "逻辑代数",
+      "吸收律",
+      "化简"
+    ],
+    "latex": "\\begin{aligned}A+AB&=A\\\\ A(A+B)&=A\\end{aligned}",
+    "acceptedLatex": [
+      "A+AB=A,\\qquad A(A+B)=A"
+    ],
+    "symbols": "$A,B$ 为逻辑变量；$+$ 为或，并列/乘法为与。",
+    "conditions": "布尔逻辑代数；括号内整体先算，乘法（与）优先于加法（或）。",
+    "derivation": "",
+    "commonMistakes": "第二式 $A(A+B)=A$ 也是吸收律，不要误写成 $A+B$。",
+    "example": "",
+    "source": "数电整理/复习重点.docx · 第2章「必背公式」",
+    "auditStatus": "pending",
+    "highRisk": false,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2026-12-25T13:10:00.000Z",
+    "order": 123
+  },
+  {
+    "id": "DE-05",
+    "title": "异或（XOR）的定义式",
+    "aliases": [
+      "异或",
+      "XOR",
+      "逻辑异或"
+    ],
+    "subject": "数字电子技术",
+    "course": "数字电子技术",
+    "chapter": "第2章 逻辑代数与卡诺图",
+    "section": "必背公式",
+    "tags": [
+      "逻辑代数",
+      "异或",
+      "基本公式"
+    ],
+    "latex": "A\\oplus B=\\overline{A}B+A\\overline{B}",
+    "acceptedLatex": [
+      "A\\oplus B=A'B+AB'"
+    ],
+    "symbols": "$A,B$ 为逻辑变量；$\\oplus$ 为异或；$\\overline A$ 为非；乘积为与、加法为或。",
+    "conditions": "二值逻辑；异或输出为 1 当且仅当两输入不同。",
+    "derivation": "",
+    "commonMistakes": "异或不是普通“有 1 出 1”的或；$A=B=1$ 时 $A\\oplus B=0$。",
+    "example": "",
+    "source": "数电整理/复习重点.docx · 第2章「必背公式」",
+    "auditStatus": "pending",
+    "highRisk": false,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2026-12-25T13:10:00.000Z",
+    "order": 124
+  },
+  {
+    "id": "DE-06",
+    "title": "硅 BJT 放大区的基射电压近似",
+    "aliases": [
+      "V_BE≈0.7V",
+      "U_BE≈0.7V",
+      "硅三极管发射结压降"
+    ],
+    "subject": "数字电子技术",
+    "course": "数字电子技术",
+    "chapter": "第3章 门电路与器件基础",
+    "section": "必背关系",
+    "tags": [
+      "门电路",
+      "半导体器件",
+      "BJT"
+    ],
+    "latex": "V_{BE}\\approx0.7\\,\\mathrm{V}",
+    "acceptedLatex": [
+      "U_{BE}\\approx0.7\\,\\mathrm{V}"
+    ],
+    "symbols": "$V_{BE}$（或 $U_{BE}$）为基极—发射极电压（V）；0.7 V 是硅管放大区（发射结正偏）的工程近似；其他材料器件不能套用此数值。",
+    "conditions": "硅材料 BJT；放大区（发射结正偏、集电结反偏）；工程近似，不用于需要精确器件模型或大电流/特殊工艺的场合。",
+    "derivation": "",
+    "commonMistakes": "不能对任意材料或任意工作区都套用 0.7 V；集电结也正偏时可能已进入饱和区。",
+    "example": "",
+    "source": "数电整理/复习重点.docx · 第3章「必背关系」",
+    "auditStatus": "pending",
+    "highRisk": true,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2026-12-25T13:10:00.000Z",
+    "order": 125
+  },
+  {
+    "id": "DE-07",
+    "title": "N 沟道增强型 MOSFET 的导通条件",
+    "aliases": [
+      "N 沟道增强 MOS 导通条件",
+      "NMOS 开启条件",
+      "V_GS≥V_T"
+    ],
+    "subject": "数字电子技术",
+    "course": "数字电子技术",
+    "chapter": "第3章 门电路与器件基础",
+    "section": "必背关系",
+    "tags": [
+      "门电路",
+      "MOS 管",
+      "开启条件"
+    ],
+    "latex": "V_{GS}\\ge V_T",
+    "acceptedLatex": [
+      "V_{GS}\\ge V_{GS(\\mathrm{th})}"
+    ],
+    "symbols": "$V_{GS}$ 为栅—源电压（V）；$V_T$ 为开启（阈）电压（V），N 沟道增强型器件 $V_T>0$；$V_{GS(\\mathrm{th})}$ 为同一阈电压的另一种记号。",
+    "conditions": "N 沟道增强型 MOSFET；栅源电压达到开启阈值时形成导电沟道；P 沟道器件需按极性与电压符号作对应判断，不能照搬不等号方向。",
+    "derivation": "",
+    "commonMistakes": "该条件只说明沟道开启；判断可变电阻区/恒流区还需结合 $V_{DS}$ 与 $V_{GS}-V_T$。",
+    "example": "",
+    "source": "数电整理/复习重点.docx · 第3章「必背关系」",
+    "auditStatus": "pending",
+    "highRisk": true,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2026-12-25T13:10:00.000Z",
+    "order": 126
+  },
+  {
+    "id": "DE-08",
+    "title": "半加器的和与进位输出",
+    "aliases": [
+      "半加器",
+      "Half Adder",
+      "HA 输出方程"
+    ],
+    "subject": "数字电子技术",
+    "course": "数字电子技术",
+    "chapter": "第4章 组合逻辑电路",
+    "section": "必背公式",
+    "tags": [
+      "组合逻辑",
+      "加法器",
+      "半加器"
+    ],
+    "latex": "\\begin{aligned}S&=A\\oplus B\\\\ C_O&=AB\\end{aligned}",
+    "acceptedLatex": [
+      "S=A\\oplus B,\\qquad C_O=AB"
+    ],
+    "symbols": "$A,B$ 为两个一位二进制加数；$S$ 为本位和（Sum）；$C_O$ 为向高位的进位输出（Carry Out）；$\\oplus$ 为异或，$AB$ 为与。",
+    "conditions": "一位二进制半加器；只考虑两个加数，不含低位进位输入 $C_I$。",
+    "derivation": "",
+    "commonMistakes": "半加器没有进位输入；$C_O=AB$ 而不是 $A+B$。含低位进位的才是全加器。",
+    "example": "",
+    "source": "数电整理/复习重点.docx · 第4章「必背公式」",
+    "auditStatus": "pending",
+    "highRisk": false,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2026-12-25T13:10:00.000Z",
+    "order": 127
+  },
+  {
+    "id": "DE-09",
+    "title": "全加器的和与进位输出",
+    "aliases": [
+      "全加器",
+      "Full Adder",
+      "FA 输出方程"
+    ],
+    "subject": "数字电子技术",
+    "course": "数字电子技术",
+    "chapter": "第4章 组合逻辑电路",
+    "section": "必背公式",
+    "tags": [
+      "组合逻辑",
+      "加法器",
+      "全加器"
+    ],
+    "latex": "\\begin{aligned}S&=A\\oplus B\\oplus C_I\\\\ C_O&=AB+AC_I+BC_I=AB+C_I(A\\oplus B)\\end{aligned}",
+    "acceptedLatex": [
+      "S=A\\oplus B\\oplus C_I,\\qquad C_O=AB+AC_I+BC_I=AB+C_I(A\\oplus B)"
+    ],
+    "symbols": "$A,B$ 为本位两个加数；$C_I$ 为低位进位输入；$S$ 为本位和；$C_O$ 为向高位进位输出；$\\oplus$ 为异或。",
+    "conditions": "一位二进制全加器；输入均为 0/1 逻辑量；$C_O$ 的两种写法等价（利用 $A\\oplus B=AB^{\\prime}+A^{\\prime}B$ 展开整理）。",
+    "derivation": "",
+    "commonMistakes": "$C_O=AB+AC_I+BC_I$ 是“至少两个输入为 1”；不要漏项；$S$ 是三输入异或。",
+    "example": "",
+    "source": "数电整理/复习重点.docx · 第4章「必背公式」",
+    "auditStatus": "pending",
+    "highRisk": false,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2026-12-25T13:10:00.000Z",
+    "order": 128
+  },
+  {
+    "id": "DE-10",
+    "title": "数据选择器的数据通道数与地址选择端数关系",
+    "aliases": [
+      "MUX 通道数",
+      "2^n 选 1 数据选择器",
+      "多路选择器地址线"
+    ],
+    "subject": "数字电子技术",
+    "course": "数字电子技术",
+    "chapter": "第4章 组合逻辑电路",
+    "section": "必背公式",
+    "tags": [
+      "组合逻辑",
+      "数据选择器",
+      "MUX"
+    ],
+    "latex": "N=2^n",
+    "acceptedLatex": [
+      "n=\\log_2N"
+    ],
+    "symbols": "$N$ 为数据输入通道数；$n$ 为地址选择变量（选择端）个数；每个地址组合选中一个数据通道。",
+    "conditions": "标准二进制地址译码的数据选择器（如 2 选 1、4 选 1、8 选 1、16 选 1）；不因使能端等控制端改变通道数。",
+    "derivation": "",
+    "commonMistakes": "8 选 1 需要 3 个地址端而不是 8 个；$n$ 是地址选择端数。",
+    "example": "",
+    "source": "数电整理/复习重点.docx · 第4章「必背公式」",
+    "auditStatus": "pending",
+    "highRisk": false,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2026-12-25T13:10:00.000Z",
+    "order": 129
+  },
+  {
+    "id": "DE-11",
+    "title": "SR 触发器的特性方程",
+    "aliases": [
+      "SR 触发器",
+      "SR 锁存器特性方程",
+      "RS 触发器"
+    ],
+    "subject": "数字电子技术",
+    "course": "数字电子技术",
+    "chapter": "第5章 锁存器与触发器",
+    "section": "必背特性方程",
+    "tags": [
+      "时序逻辑",
+      "触发器",
+      "SR 触发器"
+    ],
+    "latex": "Q^{+}=S+\\overline{R}Q",
+    "acceptedLatex": [
+      "Q^{+}=S+R'Q"
+    ],
+    "symbols": "$Q$ 为现态；$Q^{+}$ 为有效触发后的次态；$S$ 为置位输入，$R$ 为复位输入；$\\overline R$ 为复位输入的逻辑反。",
+    "conditions": "SR 触发器按高电平有效输入约定（本课程约定）；$S=R=1$ 为禁态，使用中必须避免；$S=R=0$ 时保持原态。若原理图的有效电平不同（带小圆圈），需先按有效/无效电平换算。",
+    "derivation": "",
+    "commonMistakes": "公式是 $Q^{+}=S+\\overline R Q$，不是 $S+RQ$；$S=R=1$ 时不能当作正常置位/复位同时有效。",
+    "example": "",
+    "source": "数电整理/复习重点.docx · 第5章「必背特性方程」",
+    "auditStatus": "pending",
+    "highRisk": true,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2026-12-25T13:10:00.000Z",
+    "order": 130
+  },
+  {
+    "id": "DE-12",
+    "title": "JK 触发器的特性方程",
+    "aliases": [
+      "JK 触发器",
+      "JK 触发器状态方程"
+    ],
+    "subject": "数字电子技术",
+    "course": "数字电子技术",
+    "chapter": "第5章 锁存器与触发器",
+    "section": "必背特性方程",
+    "tags": [
+      "时序逻辑",
+      "触发器",
+      "JK 触发器"
+    ],
+    "latex": "Q^{+}=J\\overline{Q}+\\overline{K}Q",
+    "acceptedLatex": [
+      "Q^{+}=JQ'+\\overline{K}Q",
+      "Q^{+}=J\\overline{Q}+K'Q"
+    ],
+    "symbols": "$Q$ 现态，$Q^{+}$ 次态；$J$ 为置位/驱动输入，$K$ 为复位输入；$\\overline J,\\overline K$ 为对应反变量。",
+    "conditions": "JK 触发器在有效时钟沿（或有效触发条件）到来时按此更新；输入按高电平有效约定。$J=K=1$ 时次态翻转；$J=K=0$ 保持；$J=1,K=0$ 置 1；$J=0,K=1$ 置 0。",
+    "derivation": "",
+    "commonMistakes": "$J$ 项乘 $Q^{\\prime}$、$K$ 项乘 $Q$ 且 $K$ 带非号；不要把 JK 方程误写成 SR 型 $Q^{+}=J+\\overline K Q$。",
+    "example": "",
+    "source": "数电整理/复习重点.docx · 第5章「必背特性方程」",
+    "auditStatus": "pending",
+    "highRisk": true,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2026-12-25T13:10:00.000Z",
+    "order": 131
+  },
+  {
+    "id": "DE-13",
+    "title": "D 触发器的特性方程",
+    "aliases": [
+      "D 触发器",
+      "D 触发器状态方程"
+    ],
+    "subject": "数字电子技术",
+    "course": "数字电子技术",
+    "chapter": "第5章 锁存器与触发器",
+    "section": "必背特性方程",
+    "tags": [
+      "时序逻辑",
+      "触发器",
+      "D 触发器"
+    ],
+    "latex": "Q^{+}=D",
+    "acceptedLatex": [],
+    "symbols": "$Q^{+}$ 为有效触发后的次态；$D$ 为数据输入（0 或 1）。",
+    "conditions": "D 触发器在有效时钟沿（或有效触发条件）到来时更新；次态只取决于触发时刻的 $D$ 值，与现态无关；无有效触发沿时保持。",
+    "derivation": "",
+    "commonMistakes": "次态等于 $D$，不是 $Q$；$Q^{+}=D$ 只适用于有效触发时刻，不能当作任意时刻都成立。",
+    "example": "",
+    "source": "数电整理/复习重点.docx · 第5章「必背特性方程」",
+    "auditStatus": "pending",
+    "highRisk": false,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2026-12-25T13:10:00.000Z",
+    "order": 132
+  },
+  {
+    "id": "DE-14",
+    "title": "T 触发器的特性方程",
+    "aliases": [
+      "T 触发器",
+      "T 触发器状态方程"
+    ],
+    "subject": "数字电子技术",
+    "course": "数字电子技术",
+    "chapter": "第5章 锁存器与触发器",
+    "section": "必背特性方程",
+    "tags": [
+      "时序逻辑",
+      "触发器",
+      "T 触发器"
+    ],
+    "latex": "Q^{+}=T\\oplus Q",
+    "acceptedLatex": [
+      "Q^{+}=TQ'+T'Q"
+    ],
+    "symbols": "$Q$ 现态，$Q^{+}$ 次态；$T$ 为翻转控制输入（0 或 1）。",
+    "conditions": "T 触发器在有效触发沿到来时更新；$T=1$ 时翻转（$Q^{+}=Q^{\\prime}$），$T=0$ 时保持（$Q^{+}=Q$）。",
+    "derivation": "",
+    "commonMistakes": "$T=1$ 是翻转，不是置 1；不要与 T′ 触发器（每个有效触发沿必翻转）混淆。",
+    "example": "",
+    "source": "数电整理/复习重点.docx · 第5章「必背特性方程」",
+    "auditStatus": "pending",
+    "highRisk": false,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2026-12-25T13:10:00.000Z",
+    "order": 133
+  },
+  {
+    "id": "DE-15",
+    "title": "T′ 触发器（每拍翻转）的状态方程",
+    "aliases": [
+      "T' 触发器",
+      "T′ 触发器",
+      "翻转触发器"
+    ],
+    "subject": "数字电子技术",
+    "course": "数字电子技术",
+    "chapter": "第5章 锁存器与触发器",
+    "section": "必背特性方程",
+    "tags": [
+      "时序逻辑",
+      "触发器",
+      "T′ 触发器"
+    ],
+    "latex": "Q^{+}=\\overline{Q}",
+    "acceptedLatex": [
+      "Q^{+}=Q'"
+    ],
+    "symbols": "$Q$ 为现态；$Q^{+}$ 为下一个有效触发沿后的次态；$\\overline Q$ 为现态之反。",
+    "conditions": "T′ 触发器（T 输入恒接 1，或每个有效触发沿均翻转）；异步置位/清零有效时优先于时钟，判断时先看异步控制端。",
+    "derivation": "",
+    "commonMistakes": "T′ 每个有效沿都翻转，不同于 $T=0$ 时保持的 T 触发器；存在异步控制时不能只看时钟。",
+    "example": "",
+    "source": "数电整理/复习重点.docx · 第5章「必背特性方程」",
+    "auditStatus": "pending",
+    "highRisk": false,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2026-12-25T13:10:00.000Z",
+    "order": 134
+  },
+  {
+    "id": "DE-16",
+    "title": "n 位触发器可构成的最大状态数",
+    "aliases": [
+      "n 位触发器状态数",
+      "触发器最大状态数",
+      "2^n 个状态"
+    ],
+    "subject": "数字电子技术",
+    "course": "数字电子技术",
+    "chapter": "第6章 时序逻辑电路",
+    "section": "必背公式",
+    "tags": [
+      "时序逻辑",
+      "状态数",
+      "计数器"
+    ],
+    "latex": "N_{\\max}=2^{n}",
+    "acceptedLatex": [
+      "N=2^{n}"
+    ],
+    "symbols": "$n$ 为独立触发器（状态变量）位数；$N_{\\max}$ 为 $n$ 位二进制编码的最大状态数。",
+    "conditions": "每个触发器表示 1 位二值状态（0/1）；$n$ 位触发器共有 $2^n$ 个不同编码；实际有效循环状态数可能少于它（存在无效状态或模值小于 $2^n$）。",
+    "derivation": "",
+    "commonMistakes": "最多 $2^n$ 个状态，不等于实际计数器模数一定为 $2^n$；模数要按实际状态循环数。",
+    "example": "",
+    "source": "数电整理/复习重点.docx · 第6章「必背公式」",
+    "auditStatus": "pending",
+    "highRisk": false,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2026-12-25T13:10:00.000Z",
+    "order": 135
+  },
+  {
+    "id": "DE-17",
+    "title": "实现模 M 计数器所需的最少触发器数",
+    "aliases": [
+      "计数器模数",
+      "最少触发器数",
+      "4 2=ceil(log2 M)"
+    ],
+    "subject": "数字电子技术",
+    "course": "数字电子技术",
+    "chapter": "第6章 时序逻辑电路",
+    "section": "必背公式",
+    "tags": [
+      "时序逻辑",
+      "计数器",
+      "模数"
+    ],
+    "latex": "n_{\\min}=\\left\\lceil\\log_2M\\right\\rceil",
+    "acceptedLatex": [
+      "n_{\\min}=\\lceil\\log_2M\\rceil"
+    ],
+    "symbols": "$M$ 为计数器的模数（有效循环状态数）；$n_{\\min}$ 为至少需要的触发器位数；$\\lceil\\cdot\\rceil$ 为向上取整。",
+    "conditions": "用 $n$ 位二进制状态表示 $M$ 个不同有效状态，需要 $2^n\\ge M$；不要求所有编码都被使用。",
+    "derivation": "",
+    "commonMistakes": "不能向下取整：例如模 5 计数器需 $\\lceil\\log_25\\rceil=3$ 个触发器（$2^2=4<5$）。",
+    "example": "",
+    "source": "数电整理/复习重点.docx · 第6章「必背公式」",
+    "auditStatus": "pending",
+    "highRisk": false,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2026-12-25T13:10:00.000Z",
+    "order": 136
+  },
+  {
+    "id": "DE-18",
+    "title": "二进制计数器各级输出频率的二分频关系",
+    "aliases": [
+      "二进制计数器分频",
+      "每级频率减半",
+      "二分频"
+    ],
+    "subject": "数字电子技术",
+    "course": "数字电子技术",
+    "chapter": "第6章 时序逻辑电路",
+    "section": "必背公式",
+    "tags": [
+      "时序逻辑",
+      "计数器",
+      "分频"
+    ],
+    "latex": "f_n\\approx\\dfrac{f_0}{2^n}",
+    "acceptedLatex": [
+      "f_i\\approx\\dfrac{1}{2}f_{i-1}"
+    ],
+    "symbols": "$f_0$ 为输入时钟频率（Hz）；$f_n$ 为第 $n$ 级输出频率（Hz）；$n$ 为二进制分频级数；$f_i$ 为第 $i$ 级输出频率。",
+    "conditions": "二进制计数器（逐级二分频结构，如异步行波二进制计数器或 T′ 触发器级联）；理想方波与逐级触发；不适用于任意模值计数器。",
+    "derivation": "",
+    "commonMistakes": "每级二分频，$n$ 级总频率为输入的 $1/2^n$，不是 $1/(2n)$；注意输出是哪一级。",
+    "example": "",
+    "source": "数电整理/复习重点.docx · 第6章「必背公式」",
+    "auditStatus": "pending",
+    "highRisk": false,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2026-12-25T13:10:00.000Z",
+    "order": 137
+  },
+  {
+    "id": "DE-19",
+    "title": "存储器可寻址字数与地址线数的关系",
+    "aliases": [
+      "地址线",
+      "字数",
+      "2^n 字"
+    ],
+    "subject": "数字电子技术",
+    "course": "数字电子技术",
+    "chapter": "第7章 半导体存储器",
+    "section": "必背关系",
+    "tags": [
+      "存储器",
+      "地址线",
+      "容量"
+    ],
+    "latex": "N=2^{n}",
+    "acceptedLatex": [
+      "N_{\\mathrm{word}}=2^{n}"
+    ],
+    "symbols": "$N$ 为可寻址字（存储单元）数；$n$ 为地址线根数；每根地址线对应 1 位地址。",
+    "conditions": "按字寻址的半导体存储器（ROM/RAM）；地址译码为完整 $n$ 位二进制；不考虑片选及多片扩展后的系统叠加（扩展时另乘片数）。",
+    "derivation": "",
+    "commonMistakes": "$n$ 根地址线对应 $2^n$ 个字，不是 $2n$；多片字扩展要再乘片数。",
+    "example": "",
+    "source": "数电整理/复习重点.docx · 第7章「必背关系」",
+    "auditStatus": "pending",
+    "highRisk": false,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2026-12-25T13:10:00.000Z",
+    "order": 138
+  },
+  {
+    "id": "DE-20",
+    "title": "半导体存储器的容量（字数 × 字长）",
+    "aliases": [
+      "存储器容量",
+      "字数乘字长",
+      "ROM 容量计算"
+    ],
+    "subject": "数字电子技术",
+    "course": "数字电子技术",
+    "chapter": "第7章 半导体存储器",
+    "section": "必背关系",
+    "tags": [
+      "存储器",
+      "容量",
+      "字长"
+    ],
+    "latex": "C=2^{n}\\times m\\ \\mathrm{bit}",
+    "acceptedLatex": [
+      "C=N\\times m\\ \\mathrm{bit}"
+    ],
+    "symbols": "$C$ 为总容量（bit）；$n$ 为地址线根数；$m$ 为数据线根数，也是字长（bit）；$N=2^n$ 为字数（存储单元数）。",
+    "conditions": "按字寻址的半导体存储器；容量以 bit 计；若换算为 Byte，$1\\,\\mathrm{B}=8\\,\\mathrm{bit}$。字扩展增加字数（需更多地址空间），位扩展增加每字位数（数据线根数）。",
+    "derivation": "",
+    "commonMistakes": "字数 $2^n$ 与字长 $m$ 不要混淆；$n$ 是地址线、$m$ 是数据线；问字节数要除以 8。",
+    "example": "",
+    "source": "数电整理/复习重点.docx · 第7章「必背关系」",
+    "auditStatus": "pending",
+    "highRisk": true,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2026-12-25T13:10:00.000Z",
+    "order": 139
+  },
+  {
+    "id": "DE-21",
+    "title": "555 单稳态触发器的输出脉宽",
+    "aliases": [
+      "555 单稳态",
+      "单稳态脉宽",
+      "t_w≈1.1RC"
+    ],
+    "subject": "数字电子技术",
+    "course": "数字电子技术",
+    "chapter": "第9章 脉冲产生与整形（555）",
+    "section": "必背公式（按课件标准555接法）",
+    "tags": [
+      "脉冲产生",
+      "555 定时器",
+      "单稳态"
+    ],
+    "latex": "t_w\\approx1.1RC",
+    "acceptedLatex": [
+      "t_w\\approx\\ln3\\cdot RC"
+    ],
+    "symbols": "$t_w$ 为输出暂稳态脉冲宽度（s）；$R$ 为定时电阻（$\\Omega$）；$C$ 为定时电容（F）；系数 1.1 为工程近似。",
+    "conditions": "标准 555 单稳态接法（按课件标准电路）；控制电压端按标准偏置；忽略触发源内阻、漏电流等非理想因素。若题图改变接法或控制端电压，应按实际电路修正。",
+    "derivation": "",
+    "commonMistakes": "$t_w$ 只由 $R,C$ 决定，与触发脉冲宽度无关（触发脉冲应足够窄）；代入时 $R$ 用 Ω、$C$ 用 F、结果用 s，注意 kΩ/μF 换算。",
+    "example": "",
+    "source": "数电整理/复习重点.docx · 第9章「必背公式（按课件标准555接法）」",
+    "auditStatus": "pending",
+    "highRisk": true,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2026-12-25T13:10:00.000Z",
+    "order": 140
+  },
+  {
+    "id": "DE-22",
+    "title": "555 多谐振荡器的振荡周期",
+    "aliases": [
+      "555 多谐振荡器",
+      "无稳态周期",
+      "T≈0.693(R_A+2R_B)C"
+    ],
+    "subject": "数字电子技术",
+    "course": "数字电子技术",
+    "chapter": "第9章 脉冲产生与整形（555）",
+    "section": "必背公式（按课件标准555接法）",
+    "tags": [
+      "脉冲产生",
+      "555 定时器",
+      "多谐振荡器"
+    ],
+    "latex": "T\\approx0.693(R_A+2R_B)C",
+    "acceptedLatex": [
+      "T\\approx\\ln2\\,(R_A+2R_B)C"
+    ],
+    "symbols": "$T$ 为振荡周期（s）；$R_A,R_B$ 为外接定时电阻（$\\Omega$）；$C$ 为定时电容（F）；系数 0.693 为 $\\ln2$ 的近似。",
+    "conditions": "标准 555 无稳态（多谐振荡器）接法：$R_A$ 在 $V_{CC}$ 与放电端之间，$R_B$ 在放电端与阈值/触发端之间，$C$ 在阈值/触发端与地之间；按课件标准电路。接法改变时公式改变。",
+    "derivation": "",
+    "commonMistakes": "周期中是 $R_A+2R_B$，不是 $R_A+R_B$；注意系数 0.693 与单位换算。",
+    "example": "",
+    "source": "数电整理/复习重点.docx · 第9章「必背公式（按课件标准555接法）」",
+    "auditStatus": "pending",
+    "highRisk": true,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2026-12-25T13:10:00.000Z",
+    "order": 141
+  },
+  {
+    "id": "DE-23",
+    "title": "555 多谐振荡器的振荡频率",
+    "aliases": [
+      "555 多谐振荡频率",
+      "振荡频率",
+      "f=1/T"
+    ],
+    "subject": "数字电子技术",
+    "course": "数字电子技术",
+    "chapter": "第9章 脉冲产生与整形（555）",
+    "section": "必背公式（按课件标准555接法）",
+    "tags": [
+      "脉冲产生",
+      "555 定时器",
+      "多谐振荡器"
+    ],
+    "latex": "f\\approx\\dfrac{1}{0.693(R_A+2R_B)C}",
+    "acceptedLatex": [
+      "f=\\dfrac{1}{T}",
+      "T\\approx0.693(R_A+2R_B)C"
+    ],
+    "symbols": "$f$ 为振荡频率（Hz）；$T$ 为周期（s）；$R_A,R_B$ 为定时电阻（$\\Omega$）；$C$ 为定时电容（F）。",
+    "conditions": "标准 555 多谐振荡器接法（同周期公式）；先按周期公式求 $T$，再由 $f=1/T$ 得频率。",
+    "derivation": "",
+    "commonMistakes": "频率与周期互为倒数，不要漏掉倒数；用近似周期求频率时结果也是近似值。",
+    "example": "",
+    "source": "数电整理/复习重点.docx · 第9章「必背公式（按课件标准555接法）」",
+    "auditStatus": "pending",
+    "highRisk": false,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2026-12-25T13:10:00.000Z",
+    "order": 142
+  },
+  {
+    "id": "DE-24",
+    "title": "555 多谐振荡器的占空比",
+    "aliases": [
+      "555 占空比",
+      "占空系数",
+      "多谐振荡器占空比"
+    ],
+    "subject": "数字电子技术",
+    "course": "数字电子技术",
+    "chapter": "第9章 脉冲产生与整形（555）",
+    "section": "必背公式（按课件标准555接法）",
+    "tags": [
+      "脉冲产生",
+      "555 定时器",
+      "多谐振荡器"
+    ],
+    "latex": "D\\approx\\dfrac{R_A+R_B}{R_A+2R_B}",
+    "acceptedLatex": [],
+    "symbols": "$D$ 为高电平占空比（无量纲，写成百分数时乘 100%）；$R_A,R_B$ 为定时电阻（$\\Omega$）。",
+    "conditions": "标准 555 多谐振荡器接法（充电经 $R_A+R_B$，放电经 $R_B$）；输出高电平对应电容充电阶段；忽略非理想因素。",
+    "derivation": "",
+    "commonMistakes": "该标准接法因 $R_A>0$，占空比大于 50% 且小于 100%；不要误写成 $R_B/(R_A+2R_B)$。用百分数表示时记得乘 100%。",
+    "example": "",
+    "source": "数电整理/复习重点.docx · 第9章「必背公式（按课件标准555接法）」",
+    "auditStatus": "pending",
+    "highRisk": true,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2026-12-25T13:10:00.000Z",
+    "order": 143
+  },
+  {
+    "id": "DE-25",
+    "title": "555 施密特触发器的阈值电压与回差",
+    "aliases": [
+      "555 施密特触发器",
+      "阈值电压",
+      "回差电压"
+    ],
+    "subject": "数字电子技术",
+    "course": "数字电子技术",
+    "chapter": "第9章 脉冲产生与整形（555）",
+    "section": "必背公式（按课件标准555接法）",
+    "tags": [
+      "脉冲产生",
+      "555 定时器",
+      "施密特触发器"
+    ],
+    "latex": "\\begin{aligned}V_{\\mathrm{T+}}&\\approx\\dfrac{2}{3}V_{\\mathrm{CC}}\\\\ V_{\\mathrm{T-}}&\\approx\\dfrac{1}{3}V_{\\mathrm{CC}}\\\\ \\Delta V_{\\mathrm{T}}&=V_{\\mathrm{T+}}-V_{\\mathrm{T-}}\\approx\\dfrac{1}{3}V_{\\mathrm{CC}}\\end{aligned}",
+    "acceptedLatex": [
+      "V_{\\mathrm{T+}}\\approx\\dfrac{2}{3}V_{\\mathrm{CC}},\\quad V_{\\mathrm{T-}}\\approx\\dfrac{1}{3}V_{\\mathrm{CC}},\\quad \\Delta V_{\\mathrm{T}}\\approx\\dfrac{1}{3}V_{\\mathrm{CC}}"
+    ],
+    "symbols": "$V_{\\mathrm{T+}}$ 为上阈值（正向阈值，V）；$V_{\\mathrm{T-}}$ 为下阈值（负向阈值，V）；$\\Delta V_{\\mathrm{T}}$ 为回差电压（V）；$V_{\\mathrm{CC}}$ 为电源电压（V）。",
+    "conditions": "标准 555 接成施密特触发器；控制电压端（5 脚）未外接时内部分压约为 $2V_{CC}/3$ 与 $V_{CC}/3$；若题图改变接法或控制端电压，阈值按实际电路修正。",
+    "derivation": "",
+    "commonMistakes": "上阈值是 $2V_{CC}/3$、下阈值是 $V_{CC}/3$，不要写反；回差为两者之差 $V_{CC}/3$。",
+    "example": "",
+    "source": "数电整理/复习重点.docx · 第9章「必背公式（按课件标准555接法）」",
+    "auditStatus": "pending",
+    "highRisk": true,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2026-12-25T13:10:00.000Z",
+    "order": 144
+  }
+]

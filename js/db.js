@@ -52,17 +52,41 @@ export async function loadAll() {
   return { formulas, states, logs, mistakes, settings, seeded };
 }
 
-// 首次启动写入种子公式；若用户曾手动清空，seeded 标记仍在，不会强行回填。
+// 按 id 找出当前公式库里缺失的种子公式（保留输入顺序，去重）。纯函数，供增量迁移与测试使用。
+export function missingSeedIds(seedFormulas, existingIds) {
+  const have = new Set(existingIds || []);
+  const out = [];
+  for (const f of seedFormulas || []) {
+    if (!f || !f.id || have.has(f.id)) continue;
+    have.add(f.id); out.push(f);
+  }
+  return out;
+}
+
+// 首次启动写入全部种子；已有库升级时只补充缺失的新种子 id，不覆盖已有公式、学习状态、日志、错题或设置。
+// 完整备份恢复标记为 restored：整库保持备份时的快照，不自动补充新种子；设置页「清空并恢复内置题库」会恢复为当前全量种子。
 export async function ensureSeed(seedFormulas, seedMeta, defaultSettings) {
   const seeded = await getMeta('seeded', null);
   const existingSettings = await getMeta('settings', null);
   if (!existingSettings) await setMeta('settings', defaultSettings);
+  const targetVersion = seedMeta.seedVersion || seedMeta.curatedAt;
   if (!seeded) {
     const db = await openDB(); const tx = db.transaction(['formulas', 'meta'], 'readwrite'); const os = tx.objectStore('formulas');
     for (const f of seedFormulas) os.put(f);
-    tx.objectStore('meta').put({ key: 'seeded', value: { version: seedMeta.curatedAt, name: seedMeta.name, at: Date.now() } });
+    tx.objectStore('meta').put({ key: 'seeded', value: { version: targetVersion, seedVersion: targetVersion, name: seedMeta.name, at: Date.now() } });
     await done(tx);
+    return;
   }
+  if (seeded.version === 'restored' || seeded.version === targetVersion) return;
+  if (!targetVersion) return;
+  const db = await openDB(); const tx = db.transaction(['formulas', 'meta'], 'readwrite'); const os = tx.objectStore('formulas');
+  const keysReq = os.getAllKeys();
+  keysReq.onsuccess = () => {
+    const additions = missingSeedIds(seedFormulas, keysReq.result);
+    for (const f of additions) os.put(f);
+    tx.objectStore('meta').put({ key: 'seeded', value: { version: targetVersion, seedVersion: targetVersion, name: seedMeta.name, previousVersion: seeded.version, added: additions.length, at: Date.now() } });
+  };
+  await done(tx);
 }
 
 // 用备份数据完整替换本地学习数据（事务保证要么全成功、要么不改动）。
@@ -81,12 +105,13 @@ export async function restoreBackup(backup) {
 }
 
 // 恢复到干净的内置公式集与默认设置，清空学习记录/错题/自定义公式。
-export async function resetToSeed(seedFormulas, defaultSettings) {
+export async function resetToSeed(seedFormulas, seedMeta, defaultSettings) {
   const db = await openDB();
   const tx = db.transaction(['formulas', 'states', 'logs', 'mistakes', 'meta'], 'readwrite');
   for (const name of ['formulas', 'states', 'logs', 'mistakes']) tx.objectStore(name).clear();
   for (const f of seedFormulas) tx.objectStore('formulas').put(f);
   tx.objectStore('meta').put({ key: 'settings', value: defaultSettings });
-  tx.objectStore('meta').put({ key: 'seeded', value: { version: 'seed-reset', at: Date.now() } });
+  const version = seedMeta.seedVersion || seedMeta.curatedAt;
+  tx.objectStore('meta').put({ key: 'seeded', value: { version, seedVersion: version, name: seedMeta.name, resetAt: Date.now() } });
   await done(tx);
 }

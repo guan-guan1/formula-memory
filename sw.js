@@ -1,6 +1,6 @@
 // 拾式 · 公式记忆 — Service Worker（手写，无构建依赖）。
 // 更新静态资源后请递增 VERSION，让浏览器安装新的缓存并清理旧缓存。
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'shiyi-formula-' + VERSION;
 // 安装时一次性缓存应用外壳、KaTeX 资源与全部字体，保证首次在线打开后可以完全离线使用。
 const PRECACHE = [
