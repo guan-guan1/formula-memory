@@ -12,7 +12,7 @@ OUT = ROOT / "src" / "data" / "seed.js"
 EXTRA = ROOT / "content" / "extra"
 EXTRA_FILES = ["digital-electronics.json", "circuits.json"]
 CURATION = ROOT / "content" / "curation.json"
-SEED_VERSION = "2026-12-25.4"
+SEED_VERSION = "2026-12-25.5"
 
 SELECTED = {
     9: ["F9-01","F9-02","F9-03","F9-04","F9-07","F9-09","F9-12","F9-20","F9-22","F9-24","F9-25","F9-26","F9-30","F9-31","F9-32","F9-34","F9-40","F9-42","F9-44","F9-45"],

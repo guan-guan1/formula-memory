@@ -254,6 +254,19 @@ if (existsSync(OPT_FILE)) {
     if (patch.title && patch.title !== oldTitle && !patch.aliases) out[id].aliases = Array.from(new Set([...(out[id].aliases || []), oldTitle]));
   }
 }
-const payload = { version: '2026-12-25.4', generatedAt: NOW, note: '标题与混装公式纠错、全库名式核对优化、基础提示与重点精讲草稿。精讲据课程资料、通行教材定义整理，不是教材原文引用，未经第二人独立复核；其余基础条目仍需后续逐条补充推导/例题。', entries: out };
+// ---- 六、排版规范化：^{circ} 度数、ddot 改为教科书式二阶导；只作用于讲解文本字段 ----
+const TEXT_FIELDS = ['symbols', 'conditions', 'intuition', 'equivNotes', 'derivation', 'commonMistakes', 'example', 'memoryTip'];
+function normalizeMathText(text) {
+  if (typeof text !== 'string' || !text) return text;
+  return text
+    .replace(/\^\{circ\}/g, '^{\\circ}')
+    .replace(/\\ddot\s*\{([^{}]+)\}/g, (_, v) => '\\dfrac{\\mathrm{d}^{2}' + v + '}{\\mathrm{d}t^{2}}')
+    .replace(/\\ddot\s*([A-Za-z])/g, (_, v) => '\\dfrac{\\mathrm{d}^{2}' + v + '}{\\mathrm{d}t^{2}}');
+}
+for (const item of Object.values(out)) {
+  for (const key of TEXT_FIELDS) if (typeof item[key] === 'string') item[key] = normalizeMathText(item[key]);
+}
+
+const payload = { version: '2026-12-25.5', generatedAt: NOW, note: '标题与混装公式纠错、全库名式核对优化、基础提示与重点精讲草稿。精讲据课程资料、通行教材定义整理，不是教材原文引用，未经第二人独立复核；其余基础条目仍需后续逐条补充推导/例题。', entries: out };
 writeFileSync(new URL('../content/curation.json', import.meta.url), JSON.stringify(payload, null, 2) + '\n');
 console.log('curation entries', Object.keys(out).length, 'user-overridden', Object.keys(entries).length);

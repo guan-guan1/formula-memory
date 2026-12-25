@@ -6,7 +6,7 @@ import { missingSeedIds, planSeedContentUpdate } from '../js/db.js';
 test('内置种子：三科共 202 条、ID 唯一、必填元数据齐全', () => {
   assert.equal(SEED_FORMULAS.length, 202);
   assert.equal(SEED_META.count, 202);
-  assert.equal(SEED_META.seedVersion, '2026-12-25.4');
+  assert.equal(SEED_META.seedVersion, '2026-12-25.5');
   assert.equal(new Set(SEED_FORMULAS.map(f => f.id)).size, 202);
   assert.deepEqual(SEED_FORMULAS.map(f => f.order), Array.from({ length: 202 }, (_, i) => i));
   const counts = {};
@@ -48,6 +48,20 @@ test('内置种子：三科共 202 条、ID 唯一、必填元数据齐全', () 
   assert.equal(byId('F14-36').latex, 'E^{2}=E_{0}^{2}+p^{2}c^{2}');
   assert.ok(byId('F14-37').latex.includes('E=h\\nu'));
   for (const f of SEED_FORMULAS) assert.equal(f.quizEnabled !== false || f.id === 'F9-12', true);
+  // 2026-12-25 第二轮排版：度数反斜杠、二阶导显式写法、F9-20 讲解中的上下分式
+  for (const f of SEED_FORMULAS) {
+    for (const k of ['symbols','conditions','intuition','equivNotes','derivation','commonMistakes','example','memoryTip']) {
+      const v = String(f[k] || '');
+      assert.equal(v.includes('^{circ}'), false, f.id + ' ' + k + ' 度数缺少反斜杠');
+      assert.equal(v.includes('\\ddot'), false, f.id + ' ' + k + ' 仍在用 \\ddot');
+    }
+  }
+  const sp = byId('F9-20');
+  assert.ok(sp.commonMistakes.includes('5^{\\circ}'));
+  assert.ok(sp.equivNotes.includes('\\dfrac{g}{l}'));
+  assert.ok(sp.derivation.includes('\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}'));
+  assert.ok(sp.intuition.includes('\\sqrt{\\dfrac{l}{g}}'));
+  assert.equal(sp.derivation.includes('\\mathrm{d}^{2}\\theta/\\mathrm{d}t^{2}'), false);
 });
 
 test('种子内容更新：仅替换未被用户改过的内置条目，保留用户自建/已改与状态', () => {

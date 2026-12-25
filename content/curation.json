@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-25.4",
+  "version": "2026-12-25.5",
   "generatedAt": "2026-12-25T13:40:00.000Z",
   "note": "标题与混装公式纠错、全库名式核对优化、基础提示与重点精讲草稿。精讲据课程资料、通行教材定义整理，不是教材原文引用，未经第二人独立复核；其余基础条目仍需后续逐条补充推导/例题。",
   "entries": {
@@ -19,7 +19,7 @@
     "F9-02": {
       "intuition": "由 $a=-\\omega^2x$ 和 $a=\\dfrac{\\mathrm d^2x}{\\mathrm dt^2}$ 得到二阶常系数齐次微分方程；其通解为 $x=A\\cos(\\omega t+\\varphi)$，其中 $A,\\varphi$ 由初态决定。",
       "equivNotes": "主式是微分方程；$x=A\\cos(\\omega t+\\varphi)$ 是它的通解，不是另一种写法。",
-      "derivation": "1. 由弹簧振子 $a=-(k/m)x$，记 $\\omega^2=k/m$，得 $\\ddot{x}=-\\omega^2x$。2. 令 $x=A\\cos(\\omega t+\\varphi)$，求二阶导得 $\\ddot{x}=-\\omega^2A\\cos(\\omega t+\\varphi)=-\\omega^2x$，故满足方程。3. 两个待定常数 $A,\\varphi$ 由 $x(0)=x_0$、$v(0)=v_0$ 确定。",
+      "derivation": "1. 由弹簧振子 $a=-(k/m)x$，记 $\\omega^2=k/m$，得 $\\dfrac{\\mathrm{d}^{2}x}{\\mathrm{d}t^{2}}=-\\omega^2x$。2. 令 $x=A\\cos(\\omega t+\\varphi)$，求二阶导得 $\\dfrac{\\mathrm{d}^{2}x}{\\mathrm{d}t^{2}}=-\\omega^2A\\cos(\\omega t+\\varphi)=-\\omega^2x$，故满足方程。3. 两个待定常数 $A,\\varphi$ 由 $x(0)=x_0$、$v(0)=v_0$ 确定。",
       "commonMistakes": "把初始位移 $x_0$ 当成振幅 $A$（振幅还受初始速度影响）；把常数 $\\omega$ 当成会随初始条件改变的参数（它由系统决定）；忘记二阶方程需要两个初始条件。",
       "memoryTip": "微分方程“二阶导等于负常数乘自身”对应正弦/余弦型振动；$\\omega$ 是圆频率，不是频率 $\\nu$。",
       "example": "取 $x(0)=A$、$v(0)=0$，则 $\\varphi=0$，解为 $x=A\\cos\\omega t$，速度 $v=-A\\omega\\sin\\omega t$ 在 $t=0$ 为零，符合初始条件。",
@@ -93,25 +93,25 @@
       "conditions": "简谐运动；矢量在 $Oxy$ 平面内绕原点逆时针匀角速转动；此处 $A$ 是振幅、$\\omega$ 是圆频率。仅作概念讲解与阅读，不进入新学/复习出题队列。"
     },
     "F9-20": {
-      "intuition": "小角时切向回复力近似与角位移成正比，恢复力矩提供“角谐振动”，圆频率只由摆长 $l$ 和重力加速度 $g$ 决定；周期为 $T=2\\pi\\sqrt{l/g}$，与摆球质量和（小）振幅无关。",
-      "equivNotes": "$\\omega^2=g/l$、$\\omega=\\sqrt{g/l}$ 与 $T=2\\pi\\sqrt{l/g}$ 是同一结论的等价写法；$\\ddot{\\theta}=-\\omega^2\\theta$ 是它满足的微分方程，$\\theta=\\theta_m\\cos(\\omega t+\\varphi)$ 是振动解。默写主式即可，其他内容用于核对推导。",
-      "derivation": "重力对悬点的力矩 $M=-mgl\\sin\\theta$。小角 $\\sin\\theta\\approx\\theta$，得 $M\\approx-mgl\\theta$。由定轴转动定律 $J\\ddot{\\theta}=M$，单摆对悬点 $J=ml^2$，故 $\\ddot{\\theta}\\approx-(g/l)\\theta$。对照 $\\ddot{\\theta}=-\\omega^2\\theta$，得 $\\omega^2=g/l$。",
-      "commonMistakes": "漏掉小角条件 $\\theta<5^{circ}$；把摆长 $l$ 当成摆线长（应为悬点到摆球重心的距离）；误以为摆球越重周期越短；把 $T$ 与 $\\omega$ 直接互换而漏 $2\\pi$。",
+      "intuition": "小角时切向回复力近似与角位移成正比，恢复力矩提供“角谐振动”，圆频率只由摆长 $l$ 和重力加速度 $g$ 决定；周期为 $T=2\\pi\\sqrt{\\dfrac{l}{g}}$，与摆球质量和（小）振幅无关。",
+      "equivNotes": "$\\omega^2=\\dfrac{g}{l}$、$\\omega=\\sqrt{\\dfrac{g}{l}}$ 与 $T=2\\pi\\sqrt{\\dfrac{l}{g}}$ 是同一结论的等价写法；$\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}=-\\omega^2\\theta$ 是它满足的微分方程，$\\theta=\\theta_m\\cos(\\omega t+\\varphi)$ 是振动解。默写主式即可，其他内容用于核对推导。",
+      "derivation": "重力对悬点的力矩 $M=-mgl\\sin\\theta$。小角 $\\sin\\theta\\approx\\theta$，得 $M\\approx-mgl\\theta$。由定轴转动定律 $J\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}=M$，单摆对悬点 $J=ml^2$，故 $\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}\\approx-\\dfrac{g}{l}\\theta$。对照 $\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}=-\\omega^2\\theta$，得 $\\omega^2=\\dfrac{g}{l}$。",
+      "commonMistakes": "漏掉小角条件 $\\theta<5^{\\circ}$；把摆长 $l$ 当成摆线长（应为悬点到摆球重心的距离）；误以为摆球越重周期越短；把 $T$ 与 $\\omega$ 直接互换而漏掉系数 $2\\pi$（正确关系 $T=\\dfrac{2\\pi}{\\omega}$）。",
       "memoryTip": "摆长越长越慢（$l$ 在分子时 $T$ 变大），重力越强越快；单摆 $T\\propto\\sqrt l$，与质量无关。",
-      "example": "$l=1.00\\,\\mathrm{m}$，取 $g=9.80\\,\\mathrm{m/s^2}$：$T=2\\pi\\sqrt{1.00/9.80}\\approx2.01\\,\\mathrm{s}$，$\\omega=\\sqrt{g/l}\\approx3.13\\,\\mathrm{rad/s}$。",
+      "example": "$l=1.00\\,\\mathrm{m}$，取 $g=9.80\\,\\mathrm{m/s^2}$：$T=2\\pi\\sqrt{\\dfrac{1.00}{9.80}}\\approx2.01\\,\\mathrm{s}$，$\\omega=\\sqrt{\\dfrac{g}{l}}\\approx3.13\\,\\mathrm{rad/s}$。",
       "enrichmentLevel": "deep",
       "title": "单摆的圆频率",
       "acceptedLatex": [
         "\\omega=\\sqrt{\\dfrac{g}{l}}"
       ],
       "latex": "\\omega=\\sqrt{\\dfrac{g}{l}}",
-      "symbols": "$\\omega$ 为圆频率；$g$ 为重力加速度；$l$ 为摆长（悬点到摆球质心距离）；$T$ 为周期，$T=2\\pi/\\omega$。",
+      "symbols": "$\\omega$ 为圆频率；$g$ 为重力加速度；$l$ 为摆长（悬点到摆球质心距离）；$T$ 为周期，$T=\\dfrac{2\\pi}{\\omega}$。",
       "conditions": "单摆小角振动（$\\theta<5^{\\circ}$）；摆球质量可视为集中质点、摆线不可伸长、质量不计；在小角近似下运动近似为简谐运动。"
     },
     "F9-22": {
       "intuition": "小角时重力矩近似为 $-mgl\\,\\theta$，与角位移方向相反；由转动定律 $J\\dfrac{\\mathrm d^2\\theta}{\\mathrm dt^2}=-mgl\\,\\theta$ 得角简谐振动微分方程，圆频率 $\\omega=\\sqrt{mgl/J}$（见 F9-24），周期 $T=2\\pi\\sqrt{J/(mgl)}$。",
       "equivNotes": "本条目只保留复摆的角简谐振动微分方程；圆频率 $\\omega=\\sqrt{mgl/J}$ 见 F9-24，周期由 $T=2\\pi/\\omega$ 得，不把多个公式混作等价写法。",
-      "derivation": "重力矩大小 $mgl\\sin\\theta$，小角 $\\sin\\theta\\approx\\theta$，方向与 $\\theta$ 相反：$M\\approx-mgl\\theta$。由 $J\\ddot{\\theta}=M$ 得 $\\ddot{\\theta}=-\\dfrac{mgl}{J}\\theta$。对照 $\\ddot{\\theta}=-\\omega^2\\theta$，得 $\\omega=\\sqrt{mgl/J}$。",
+      "derivation": "重力矩大小 $mgl\\sin\\theta$，小角 $\\sin\\theta\\approx\\theta$，方向与 $\\theta$ 相反：$M\\approx-mgl\\theta$。由 $J\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}=M$ 得 $\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}=-\\dfrac{mgl}{J}\\theta$。对照 $\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}=-\\omega^2\\theta$，得 $\\omega=\\sqrt{mgl/J}$。",
       "commonMistakes": "把 $l$ 当成刚体长度（应为质心到转轴距离）；$J$ 用了对质心的转动惯量而不是对同一转轴的转动惯量；漏掉小角近似；把复摆直接套成 $\\sqrt{g/l}$（那是单摆的特例）。",
       "memoryTip": "复摆先抓转动定律：力矩除以转动惯量；$\\theta$ 小角近似 $\\sin\\theta\\approx\\theta$，负号不能丢。",
       "example": "质量 $m$、长 $L$ 的均匀细杆绕一端：$l=L/2$，$J=\\frac13mL^2$，所以 $\\omega=\\sqrt{mg(L/2)/(\\frac13mL^2)}=\\sqrt{3g/(2L)}$，$T=2\\pi\\sqrt{2L/(3g)}$。",
@@ -135,7 +135,7 @@
       "enrichmentLevel": "deep",
       "intuition": "复摆在小角度下做角谐振动，圆频率由重力提供的回复力矩与绕轴转动惯量之比决定：$\\omega=\\sqrt{mgl/J}$。$l$ 是质心到转轴的距离，$J$ 是对该转轴的转动惯量。",
       "equivNotes": "本条目只保留复摆圆频率的一种写法 $\\omega=\\sqrt{mgl/J}$。周期式、微分方程和振动解见 F9-22；弹簧振子 $\\omega=\\sqrt{k/m}$ 见 F9-09；单摆 $\\omega=\\sqrt{g/l}$ 见 F9-20。三者不是同一公式的等价写法，适用对象不同。",
-      "derivation": "重力矩 $M=-mgl\\sin\\theta\\approx-mgl\\theta$，转动定律 $J\\ddot{\\theta}=M$，故 $\\ddot{\\theta}=-(mgl/J)\\theta$，与 $\\ddot{\\theta}=-\\omega^2\\theta$ 比较即得。",
+      "derivation": "重力矩 $M=-mgl\\sin\\theta\\approx-mgl\\theta$，转动定律 $J\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}=M$，故 $\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}=-(mgl/J)\\theta$，与 $\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}=-\\omega^2\\theta$ 比较即得。",
       "commonMistakes": "把三个 $\\omega$ 公式混背；$l$ 误作杆长或摆线长；$J$ 与转轴不对应；忽略 $\\theta<5^{\\circ}$ 条件。",
       "memoryTip": "复摆“$mgl$ 在上、$J$ 在下”；$J$ 越大越慢，$mgl$ 越大越快。与 F9-22 是同一知识点的单式速记版。",
       "example": "均匀细杆绕一端（长 $L$）：$l=L/2$，$J=mL^2/3$，$\\omega=\\sqrt{3g/(2L)}$。若误用单摆式 $\\sqrt{g/l}=\\sqrt{2g/L}$，结果不同（因 $J\\ne ml^2$）。"
@@ -237,7 +237,7 @@
       "title": "无阻尼 LC 电磁振荡的电荷振荡方程",
       "intuition": "由自感电压与电容电压的关系 $-L\\dfrac{\\mathrm di}{\\mathrm dt}=\\dfrac qC$ 及 $i=\\dfrac{\\mathrm dq}{\\mathrm dt}$ 得 $LC\\dfrac{\\mathrm d^2q}{\\mathrm dt^2}+q=0$。该方程与简谐运动微分方程同形，通解 $q=Q_0\\cos(\\omega t+\\varphi)$，$\\omega=\\dfrac{1}{\\sqrt{LC}}$，$T=2\\pi\\sqrt{LC}$。",
       "equivNotes": "原资料从基尔霍夫电压关系出发，经电流定义得到二阶微分方程，并给出通解与周期；本式只保留核心振荡方程，其余是推导结论，不作为等价写法。",
-      "derivation": "1. 电感两端电压为 $L\\,\\mathrm{d}i/\\mathrm{d}t$，与电容电压平衡：$-L\\,\\mathrm{d}i/\\mathrm{d}t=q/C$。2. 电流 $i=\\mathrm{d}q/\\mathrm{d}t$。3. 对时间求导并代入，得 $\\mathrm{d}^2q/\\mathrm{d}t^2=-\\dfrac{1}{LC}q$。4. 与 $\\ddot q=-\\omega^2q$ 比较得 $\\omega=1/\\sqrt{LC}$，$T=2\\pi\\sqrt{LC}$。",
+      "derivation": "1. 电感两端电压为 $L\\,\\mathrm{d}i/\\mathrm{d}t$，与电容电压平衡：$-L\\,\\mathrm{d}i/\\mathrm{d}t=q/C$。2. 电流 $i=\\mathrm{d}q/\\mathrm{d}t$。3. 对时间求导并代入，得 $\\mathrm{d}^2q/\\mathrm{d}t^2=-\\dfrac{1}{LC}q$。4. 与 $\\dfrac{\\mathrm{d}^{2}q}{\\mathrm{d}t^{2}}=-\\omega^2q$ 比较得 $\\omega=1/\\sqrt{LC}$，$T=2\\pi\\sqrt{LC}$。",
       "commonMistakes": "把 $\\omega$ 写成 $\\sqrt{LC}$ 或 $1/(LC)$；把圆频率 $\\omega$ 当频率 $\\nu$（$\\omega=2\\pi\\nu$）；认为有电阻时仍等幅振荡（有阻尼时应另加 $R$ 项）。",
       "memoryTip": "LC 振荡方程与弹簧振子 $d^2x/dt^2=-k x/m$ 同形：$L\\leftrightarrow m$，$C\\leftrightarrow 1/k$，$q\\leftrightarrow x$。",
       "example": "$L=1.0\\,\\mathrm{mH}$、$C=1.0\\,\\mu\\mathrm{F}$：$T=2\\pi\\sqrt{LC}=2\\pi\\sqrt{10^{-3}\\cdot10^{-6}}\\approx1.99\\times10^{-4}\\,\\mathrm{s}$，$\\nu=1/T\\approx5.03\\,\\mathrm{kHz}$。",

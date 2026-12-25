@@ -178,10 +178,10 @@ function progressSummary(p) {
 // ================= 路由渲染 =================
 function render() {
   route = safeParseRoute();
-  document.body.classList.remove('in-session');
+  document.body.classList.remove('in-session', 'detail-open');
   if (route.name !== 'settings') { settingsDraft = null; importPreview = null; pendingReset = false; }
   let html = '';
-  if (route.name === 'today' && session) { html = renderSession(); document.body.classList.add('in-session'); }
+  if (route.name === 'today' && session) { html = renderSession(); document.body.classList.add('in-session'); if (session.kind === 'learn' && session.mode === 'choice' && session.pending && !session.completed) document.body.classList.add('detail-open'); }
   else if (route.name === 'today') html = renderToday();
   else if (route.name === 'content') html = renderContent();
   else if (route.name === 'me') html = renderMe();
@@ -761,16 +761,19 @@ function renderSession() {
       const rDesc = pend.revealed
         ? '这次没有独立回忆出来，不计入连续正确；先看懂下面的公式与讲解，本条稍后会重新出现。'
         : (pend.correct ? '你认出了正确的公式或名称。看完详解后，再诚实地评价这次是否真的想了起来。' : '正确答案已经在下面完整展示。看完后如实自评，本条会归零并排到本轮队尾重新出现。');
-      const rateBtns = '<button class="btn good big" data-action="rate-choice" data-rating="remembered"><b>记住了</b><small>' + (eligible ? '确实独立想了起来；计一次独立正确' : '这次已看过答案；只记录感受，不计独立正确') + '</small></button>' +
-        '<button class="btn warn big" data-action="rate-choice" data-rating="fuzzy"><b>模糊</b><small>想了很久、靠猜或靠提示才想起；本条归零，稍后重现</small></button>' +
-        '<button class="btn danger big" data-action="rate-choice" data-rating="unknown"><b>不认识</b><small>没想起来或没弄懂；本条归零，稍后重现并补讲</small></button>';
-      main = '<section class="q-card choice-detail-card"><div class="detail-result ' + tone + '" role="status">' + rIcon + '<div><b>' + rTitle + '</b><span>' + rDesc + '</span></div></div>' +
+      const rateBtns = '<button class="btn good big" data-action="rate-choice" data-rating="remembered"><b>记住了</b><small>' + (eligible ? '独立想起，计一次正确' : '仅记录，不计独立正确') + '</small></button>' +
+        '<button class="btn warn big" data-action="rate-choice" data-rating="fuzzy"><b>模糊</b><small>靠猜或提示才想起，稍后重现</small></button>' +
+        '<button class="btn danger big" data-action="rate-choice" data-rating="unknown"><b>不认识</b><small>没想起来，稍后重现</small></button>';
+      const noteText = eligible
+        ? '只有自评「记住了」才计一次独立正确；「模糊」或「不认识」会打断这条的连续计数并排到队尾。'
+        : '这次是选错或看了答案：即使看懂了也不计独立答对；本条会归零并在本轮队尾再次出现。';
+      main = '<section class="q-card choice-detail-card"><div class="detail-scroll" tabindex="0" aria-label="公式详解，可上下滑动">' +
+        '<div class="detail-result ' + tone + '" role="status">' + rIcon + '<div><b>' + rTitle + '</b><span>' + rDesc + '</span></div></div>' +
         sessionAnswerHtml(f, { showTitle: true, label: '公式详解', cls: 'choice-answer' }) +
-        '<div class="self-rate choice-rate"><div class="sr-label">现在，诚实地评价一下这次回忆：</div><div class="sr-buttons three">' + rateBtns + '</div>' +
-        '<p class="sr-note">' + (eligible
-          ? '只有自评「记住了」才计一次独立正确；「模糊」或「不认识」会打断这条的连续计数并排到队尾。'
-          : '这次是选错或看了答案：即使看懂了也不计独立答对；本条会归零并在本轮队尾再次出现。') + '</p></div></section>' +
-        '<div class="study-tip">' + icon('note', 15) + ' <span>想补充自己的理解？右上角的笔记按钮可以直接记；反馈也会自动带上<strong>当前公式、题型和所选答案</strong>，返回后仍停在这张详解上。</span></div>';
+        '<p class="sr-note">' + noteText + '</p>' +
+        '<div class="study-tip">' + icon('note', 15) + ' <span>想补充自己的理解？右上角可以记笔记或反馈；返回后仍停在这段详解上。详解区域可上下滑动，底部自评按钮始终固定。</span></div>' +
+        '</div>' +
+        '<div class="self-rate choice-rate"><div class="sr-label">这次回忆得怎么样？</div><div class="sr-buttons three">' + rateBtns + '</div></div></section>';
     } else {
       const prompt = qu.kind === 'formula2name'
         ? '<div class="q-eyebrow">' + icon('search', 15) + ' 看公式，选名称</div><h1 class="q-title">这条公式在说什么？</h1><p class="q-sub">先在心里回忆，再选出最匹配的名称。</p><div class="prompt-math">' + renderMath(f.latex) + '</div>'
@@ -801,7 +804,8 @@ function renderSession() {
           : '<div class="self-rate"><div class="sr-label">诚实地评价刚才的回忆：</div><div class="sr-buttons three"><button class="btn good big" data-action="review-self" data-grade="good"><b>记对了</b><small>独立想起并写对，升一档</small></button><button class="btn warn big" data-action="review-self" data-grade="hard"><b>模糊</b><small>想了很久或靠提示才想起，退一档</small></button><button class="btn danger big" data-action="review-self" data-grade="again"><b>记错了</b><small>没想起来或写错，回最短档并记入错题</small></button></div></div>'));
     main = '<section class="q-card review-card">' + prompt + '</section>' + '<div class="study-tip">' + icon('lightbulb', 15) + ' <span>复习只决定下一次什么时候再遇到它：记对了升一档，模糊退一档，记错了回到最短档并在本轮队尾再默一次。不排名，也不扣分。</span></div>';
   }
-  return '<div class="study-shell">' + header + '<main class="study-main">' + main + '</main></div>';
+  const locked = s.kind === 'learn' && s.mode === 'choice' && !!s.pending && !s.completed;
+  return '<div class="study-shell' + (locked ? ' detail-locked' : '') + '">' + header + '<main class="study-main">' + main + '</main></div>';
 }
 
 // ================= 笔记 / 错题自动保存 =================

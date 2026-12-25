@@ -53,10 +53,14 @@
       "acceptedLatex": [
         "\\omega=\\sqrt{\\dfrac{g}{l}}"
       ],
-      "symbols": "$\\omega$ 为圆频率；$g$ 为重力加速度；$l$ 为摆长（悬点到摆球质心距离）；$T$ 为周期，$T=2\\pi/\\omega$。",
+      "symbols": "$\\omega$ 为圆频率；$g$ 为重力加速度；$l$ 为摆长（悬点到摆球质心距离）；$T$ 为周期，$T=\\dfrac{2\\pi}{\\omega}$。",
       "conditions": "单摆小角振动（$\\theta<5^{\\circ}$）；摆球质量可视为集中质点、摆线不可伸长、质量不计；在小角近似下运动近似为简谐运动。",
-      "intuition": "小角时切向回复力近似与角位移成正比，恢复力矩提供“角谐振动”，圆频率只由摆长 $l$ 和重力加速度 $g$ 决定；周期为 $T=2\\pi\\sqrt{l/g}$，与摆球质量和（小）振幅无关。",
-      "memoryTip": "摆长越长越慢（$l$ 在分子时 $T$ 变大），重力越强越快；单摆 $T\\propto\\sqrt l$，与质量无关。"
+      "intuition": "小角时切向回复力近似与角位移成正比，恢复力矩提供“角谐振动”，圆频率只由摆长 $l$ 和重力加速度 $g$ 决定；周期为 $T=2\\pi\\sqrt{\\dfrac{l}{g}}$，与摆球质量和（小）振幅无关。",
+      "memoryTip": "摆长越长越慢（$l$ 在分子时 $T$ 变大），重力越强越快；单摆 $T\\propto\\sqrt l$，与质量无关。",
+      "equivNotes": "$\\omega^2=\\dfrac{g}{l}$、$\\omega=\\sqrt{\\dfrac{g}{l}}$ 与 $T=2\\pi\\sqrt{\\dfrac{l}{g}}$ 是同一结论的等价写法；$\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}=-\\omega^2\\theta$ 是它满足的微分方程，$\\theta=\\theta_m\\cos(\\omega t+\\varphi)$ 是振动解。默写主式即可，其他内容用于核对推导。",
+      "derivation": "重力对悬点的力矩 $M=-mgl\\sin\\theta$。小角 $\\sin\\theta\\approx\\theta$，得 $M\\approx-mgl\\theta$。由定轴转动定律 $J\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}=M$，单摆对悬点 $J=ml^2$，故 $\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}\\approx-\\dfrac{g}{l}\\theta$。对照 $\\dfrac{\\mathrm{d}^{2}\\theta}{\\mathrm{d}t^{2}}=-\\omega^2\\theta$，得 $\\omega^2=\\dfrac{g}{l}$。",
+      "commonMistakes": "漏掉小角条件 $\\theta<5^{\\circ}$；把摆长 $l$ 当成摆线长（应为悬点到摆球重心的距离）；误以为摆球越重周期越短；把 $T$ 与 $\\omega$ 直接互换而漏掉系数 $2\\pi$（正确关系 $T=\\dfrac{2\\pi}{\\omega}$）。",
+      "example": "$l=1.00\\,\\mathrm{m}$，取 $g=9.80\\,\\mathrm{m/s^2}$：$T=2\\pi\\sqrt{\\dfrac{1.00}{9.80}}\\approx2.01\\,\\mathrm{s}$，$\\omega=\\sqrt{\\dfrac{g}{l}}\\approx3.13\\,\\mathrm{rad/s}$。"
     },
     "F9-22": {
       "title": "复摆的小角振动微分方程",
