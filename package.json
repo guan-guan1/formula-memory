@@ -1,0 +1,15 @@
+{
+  "name": "formula-memory",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "公式记忆：借鉴主动回忆与间隔复习的自用公式记忆 PWA（零构建、本地优先、可离线）",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/srs.test.mjs tests/scheduler.test.mjs tests/importer.test.mjs tests/stats.test.mjs",
+    "check": "node scripts/check-katex.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

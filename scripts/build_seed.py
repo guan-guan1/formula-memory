@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Build the curated 120-formula seed from the two source notes in the parent folder."""
+import json, re, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+WORKSPACE = ROOT.parent
+SOURCE = WORKSPACE / "物理公式汇总.md"
+PRIORITY = WORKSPACE / "复习重点.md"
+OUT = ROOT / "src" / "data" / "seed.js"
+
+SELECTED = {
+    9: ["F9-01","F9-02","F9-03","F9-04","F9-07","F9-09","F9-12","F9-20","F9-22","F9-24","F9-25","F9-26","F9-30","F9-31","F9-32","F9-34","F9-40","F9-42","F9-44","F9-45"],
+    10: ["F10-01","F10-03","F10-07","F10-08","F10-09","F10-10","F10-13","F10-14","F10-20","F10-21","F10-22","F10-23","F10-24","F10-28","F10-29","F10-33","F10-34","F10-36","F10-40","F10-41"],
+    11: ["F11-05","F11-06","F11-07","F11-08","F11-11","F11-18","F11-20","F11-25","F11-28","F11-30","F11-31","F11-32","F11-44","F11-56","F11-57","F11-61","F11-63","F11-72","F11-73","F11-78"],
+    12: ["F12-03","F12-05","F12-08","F12-10","F12-26","F12-27","F12-29","F12-31","F12-37","F12-39","F12-41","F12-42","F12-45","F12-47","F12-50","F12-53","F12-55","F12-58","F12-65","F12-67"],
+    13: ["F13-01","F13-03","F13-07","F13-09","F13-11","F13-15","F13-17","F13-18","F13-25","F13-26","F13-27","F13-30","F13-31","F13-37","F13-38","F13-39","F13-44","F13-45","F13-52","F13-55"],
+    14: ["F14-11","F14-12","F14-13","F14-14","F14-16","F14-17","F14-18","F14-20","F14-21","F14-22","F14-24","F14-25","F14-26","F14-30","F14-31","F14-32","F14-33","F14-34","F14-36","F14-37"],
+}
+HIGH_RISK = {"F9-20","F9-22","F9-40","F9-45","F10-24","F10-28","F10-33","F10-40","F10-41","F11-20","F11-25","F11-30","F11-32","F11-44","F11-56","F11-63","F11-72","F11-78","F12-39","F12-50","F13-30","F13-44","F14-24"}
+TAGS = {
+    9: ["机械振动","电磁振荡"],
+    10: ["机械波","电磁波"],
+    11: ["波动光学","干涉","衍射","偏振"],
+    12: ["气体动理论","热学"],
+    13: ["热力学","热学"],
+    14: ["狭义相对论","近代物理"],
+}
+CONDITION_FALLBACK = {
+    "F10-08": "平面简谐波；$\\omega=2\\pi/T=2\\pi\\nu$ 为角频率与周期、频率的普遍关系，$\\lambda=uT$ 中 $u$ 为波速、$T$ 为周期。",
+    "F10-21": "平面简谐波在介质中传播；对一个周期取平均。",
+    "F10-22": "平面简谐波在介质中传播；S 取垂直于波传播方向的面积。",
+    "F10-23": "平面简谐波在介质中传播；S 取垂直于波传播方向的面积，并取平均能流。",
+}
+
+ids = [fid for ch in sorted(SELECTED) for fid in SELECTED[ch]]
+assert len(ids) == len(set(ids)) == 120
+
+text = SOURCE.read_text(encoding="utf-8")
+items, current = [], None
+chapter, section = "", ""
+for line in text.splitlines():
+    if line.startswith("# 第"):
+        chapter = re.sub(r"（[^（）]*）\s*$", "", line.lstrip("# ").strip())
+    elif line.startswith("## ") and not line.startswith("### "):
+        section = line[3:].strip()
+    m = re.match(r"### (F\d+-\d+) (.+)", line)
+    if m:
+        if current: items.append(current)
+        current = {"id": m.group(1), "title": m.group(2).strip(), "chapter": chapter,
+                   "section": section, "formula": "", "symbols": "", "conditions": "", "source": ""}
+        continue
+    if current is not None:
+        for label, field in [("公式", "formula"), ("符号与单位", "symbols"), ("适用条件", "conditions"), ("来源", "source")]:
+            mm = re.match(r"- \*\*" + label + r"\*\*：(.*)$", line)
+            if mm: current[field] = mm.group(1).strip()
+if current: items.append(current)
+by_id = {it["id"]: it for it in items}
+missing = [fid for fid in ids if fid not in by_id]
+assert not missing, missing
+result = []
+for order, fid in enumerate(ids):
+    it = by_id[fid]
+    ch = int(fid[1:].split("-")[0])
+    parts = [p.strip() for p in re.split(r"；", it["formula"]) if p.strip()]
+    maths = []
+    for part in parts:
+        found = re.findall(r"\$([^$]+)\$", part)
+        maths.extend(x.strip() for x in found)
+    if not maths:
+        found = re.findall(r"\$([^$]+)\$", it["formula"])
+        maths = [x.strip() for x in found]
+    assert maths, fid
+    accepted = list(dict.fromkeys(maths))
+    # KaTeX 0.16 不接受 \, 后直接跟 ^ 上标（F14-34 的「2 n」），补一个空组 {} 使其可解析。
+    accepted = [x.replace("2\\,^{1}_{0}\\mathrm{n}", "2\\,{}^{1}_{0}\\mathrm{n}") for x in accepted]
+    conditions = it["conditions"] or CONDITION_FALLBACK.get(fid, "")
+    assert conditions, fid
+    source = it["source"]
+    if not it["conditions"] and fid in CONDITION_FALLBACK:
+        source += "；适用条件据同节上下文补全"
+    result.append({
+        "id": fid,
+        "title": it["title"],
+        "aliases": [],
+        "subject": "物理",
+        "course": "大学物理（下册）",
+        "chapter": it["chapter"],
+        "section": it["section"],
+        "tags": TAGS[ch],
+        "latex": accepted[0],
+        "acceptedLatex": accepted,
+        "symbols": it["symbols"],
+        "conditions": conditions,
+        "derivation": "",
+        "commonMistakes": "",
+        "example": "",
+        "source": source,
+        "auditStatus": "checked",
+        "highRisk": fid in HIGH_RISK,
+        "version": 1,
+        "order": order,
+        "isSeed": True,
+        "updatedAt": "2026-12-25T00:00:00.000Z",
+    })
+
+OUT.parent.mkdir(parents=True, exist_ok=True)
+OUT.write_text("// AUTO-GENERATED by scripts/build_seed.py. Do not edit by hand.\n// 来源：工作区的《物理公式汇总.md》《复习重点.md》。\nexport const SEED_META = " + json.dumps({"name": "大学物理（下册）· 高频公式 120", "count": len(result), "source": "物理公式汇总.md / 复习重点.md", "curatedAt": "2026-12-25", "auditNote": "内置公式逐条对照用户提供的课程资料；未做独立同行评审。标为「待复核」的自建/导入公式需人工确认。"}, ensure_ascii=False, indent=2) + ";\n\nexport const SEED_FORMULAS = " + json.dumps(result, ensure_ascii=False, indent=2) + ";\n", encoding="utf-8")
+print(f"wrote {OUT} with {len(result)} formulas, {sum(1 for x in result if x['highRisk'])} high-risk")
