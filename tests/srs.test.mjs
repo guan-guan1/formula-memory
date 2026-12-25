@@ -1,142 +1,185 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeSettings, gradeReview, nextDue, addLocalDays, dateKey, isDue, isDimensionStable, isComprehensiveCandidate, suspendState, resumeState, markMastered } from '../js/srs.js';
-const card = { variantId: 'T::write', formulaId: 'T', type: 'write' };
-const settings = normalizeSettings({ shortDelayMin: 10, stableMinDays: 60, stableMaxDays: 90, intervals: [1,2,4,7,15,30,60] });
-// 用本地中午作为基准，避免跨日边界干扰测试
-const T0 = new Date(2026, 0, 5, 12, 0, 0).getTime();
-const g = (s, grade, now, rng=()=>0) => gradeReview(s, card, grade, now, settings, rng);
-const at = (s, now) => g(s, 'good', now);
+import * as srs from '../js/srs.js';
 
-test('new + good -> 当日短测；短测通过 -> 1天档', () => {
-  let s = g(null, 'good', T0);
-  assert.equal(s.status, 'learning'); assert.equal(s.step, 0);
-  assert.equal(s.due, T0 + 10*60000); assert.equal(s.reps, 1);
-  const T1 = T0 + 10*60000;
-  assert.equal(isDue(s, T0), false); assert.equal(isDue(s, T1), true);
-  s = at(s, T1);
-  assert.equal(s.status, 'review'); assert.equal(s.step, 0); assert.equal(s.intervalDays, 1);
-  assert.equal(s.due, addLocalDays(T1, 1));
+const at = (d, h, m = 0) => new Date(2026, 11, d, h, m).getTime();
+const settings = srs.normalizeSettings({});
+const f = (id, extra = {}) => ({ id, title: id.toUpperCase(), latex: 'x_' + id + '=1', subject: '物理', chapter: '第1章', order: 1, ...extra });
+function learnedAt(d, h = 10) {
+  let p = srs.newLearningProgress('a', at(d, h), 'b1');
+  for (let i = 0; i < 4; i++) p = srs.recordChoice(p, true, at(d, h));
+  return srs.recordDictationCorrect(p, at(d, h) + 60000, settings);
+}
+
+test('学习日按本地凌晨 04:00 切日，日期键加减跨月/跨年', () => {
+  assert.equal(srs.studyDayKey(at(25, 3, 59)), '2026-12-24');
+  assert.equal(srs.studyDayKey(at(25, 4, 0)), '2026-12-25');
+  assert.equal(srs.studyDayKey(at(25, 23, 59)), '2026-12-25');
+  assert.equal(srs.addDayKey('2026-12-31', 1), '2027-01-01');
+  assert.equal(srs.addDayKey('2026-03-01', -1), '2026-02-28');
+  assert.equal(srs.daysBetweenKeys('2026-12-25', '2027-01-02'), 8);
+  assert.equal(srs.dueAtForKey('2026-12-26'), at(26, 4));
+  assert.equal(srs.dueLabel('2026-12-25', at(25, 10)), '今天到期');
+  assert.equal(srs.dueLabel('2026-12-26', at(25, 10)), '明天到期');
+  assert.equal(srs.dueLabel('2026-12-23', at(25, 10)), '已逾期 2 天');
 });
 
-test('new + again：当日重学、不升级；随后 good -> 短测；再 hard -> 回炉', () => {
-  let s = g(null, 'again', T0);
-  assert.equal(s.status, 'learning'); assert.equal(s.step, -1); assert.equal(s.due, T0);
-  assert.equal(s.lapses, 1); assert.equal(s.streak, 0);
-  s = at(s, T0 + 60000);
-  assert.equal(s.status, 'learning'); assert.equal(s.step, 0); assert.equal(s.due, T0 + 60000 + 10*60000);
-  s = g(s, 'hard', T0 + 2*60000 + 10*60000);
-  assert.equal(s.status, 'relearning'); assert.equal(s.step, -1); assert.equal(s.due, T0 + 2*60000 + 10*60000);
+test('四选一独立 4 连对才通过，错误只清零当前公式', () => {
+  let p = srs.newLearningProgress('a', at(25, 10), 'b1');
+  for (let i = 0; i < 3; i++) p = srs.recordChoice(p, true, at(25, 10));
+  assert.equal(p.streak, 3); assert.equal(p.choicePassed, false);
+  p = srs.recordChoice(p, false, at(25, 10));
+  assert.equal(p.streak, 0); assert.equal(p.choicePassed, false); assert.equal(p.choiceAttempts, 4); assert.equal(p.choiceCorrect, 3);
+  for (let i = 0; i < 4; i++) p = srs.recordChoice(p, true, at(25, 10));
+  assert.equal(p.streak, 4); assert.equal(p.choicePassed, true); assert.equal(p.phase, 'waiting_dictation'); assert.equal(p.status, 'learning');
+  assert.equal(srs.nextQuestionKind(p), 'formula2name');
+  p = srs.recordChoice(p, false, at(25, 10));
+  assert.equal(p.choicePassed, false); assert.equal(p.phase, 'choice');
 });
 
-test('复习序列 1→2→4→7→15→30 不跳级；easy 也只升一级；到 60 天档且两轮独立正确 → 稳定', () => {
-  let now = T0; let s = g(null, 'good', now); now = s.due; s = at(s, now);
-  const seen = [];
-  for (let i=0;i<4;i++) { now = s.due; s = at(s, now); seen.push([s.status, s.step, s.intervalDays]); }
-  assert.deepEqual(seen, [['review',1,2],['review',2,4],['review',3,7],['review',4,15]]);
-  now = s.due; s = g(s, 'easy', now);
-  assert.equal(s.step, 5); assert.equal(s.intervalDays, 30); assert.equal(s.status, 'review');
-  // 30 天复习独立正确：这是最近第二轮的 ≥7 天独立正确，到达 60 天档 → 已稳定
-  now = s.due; s = at(s, now);
-  assert.equal(s.status, 'stable'); assert.equal(s.step, 6); assert.equal(s.intervalDays, 60);
-  assert.equal(s.due, addLocalDays(now, 60)); assert.equal(s.stableSince, now);
-  // 稳定后抽检：随机 60–90 天
-  const rng06 = () => 0.999;
-  const before = s;
-  const next = g(s, 'good', s.due, rng06);
-  assert.equal(next.status, 'stable'); assert.equal(next.intervalDays, 90);
-  assert.equal(next.due, addLocalDays(before.due, 90)); assert.equal(next.stableChecks, 1);
-  assert.equal(before.status, 'stable'); // 纯函数，不修改入参
+test('两种题型交替：看公式选名称 / 看名称选公式', () => {
+  let p = srs.newLearningProgress('a', at(25, 10), 'b1');
+  const kinds = [];
+  for (let i = 0; i < 4; i++) { kinds.push(srs.nextQuestionKind(p)); p = srs.recordChoice(p, true, at(25, 10)); }
+  assert.deepEqual(kinds, ['formula2name', 'name2formula', 'formula2name', 'name2formula']);
 });
 
-test('稳定后 hard 回退到 30 天档；again 回学习阶段', () => {
-  let s = g(null, 'good', T0); let now = T0;
-  for (let i=0;i<8;i++) { now = s.due; s = at(s, now); if (s.status==='stable') break; }
-  assert.equal(s.status, 'stable');
-  const hard = g(s, 'hard', s.due);
-  assert.equal(hard.status, 'review'); assert.equal(hard.step, 5); assert.equal(hard.intervalDays, 30);
-  const again = g(s, 'again', s.due);
-  assert.equal(again.status, 'relearning'); assert.equal(again.step, -1); assert.equal(again.intervalDays, 0); assert.equal(again.due, s.due);
+test('默写：默错只记默写错误并保留四连对，默对才学成并排到次日', () => {
+  let p = srs.newLearningProgress('a', at(25, 10), 'b1');
+  for (let i = 0; i < 4; i++) p = srs.recordChoice(p, true, at(25, 10));
+  p = srs.recordDictationWrong(p, at(25, 11));
+  assert.equal(p.choicePassed, true); assert.equal(p.status, 'learning'); assert.equal(p.dictationMisses, 1); assert.equal(p.dictationPassed, false);
+  p = srs.recordDictationCorrect(p, at(25, 12), settings);
+  assert.equal(p.status, 'review'); assert.equal(p.learnedDayKey, '2026-12-25'); assert.equal(p.dueDayKey, '2026-12-26');
+  assert.equal(p.currentIntervalDays, 1); assert.equal(p.reviewStage, 0); assert.equal(p.dictationPassed, true);
+  const again = srs.recordDictationCorrect(p, at(25, 12) + 1000, settings);
+  assert.equal(again.dictationAttempts, p.dictationAttempts);
+  assert.equal(srs.isDue(p, at(26, 3, 59)), false);
+  assert.equal(srs.isDue(p, at(26, 4, 0)), true);
 });
 
-test('复习中 hard：不升级、回退一级，按回退后的间隔到期', () => {
-  let s = g(null, 'good', T0); let now = s.due; s = at(s, now);
-  now = s.due; s = at(s, now); // step1, 2d
-  now = s.due; s = at(s, now); // step2, 4d
-  now = s.due; s = at(s, now); // step3, 7d
-  const before = s;
-  s = g(s, 'hard', now);
-  assert.equal(s.status, 'review'); assert.equal(s.step, 2); assert.equal(s.intervalDays, 4);
-  assert.equal(s.due, addLocalDays(now, 4)); assert.equal(s.streak, 0);
-  assert.equal(before.step, 3);
+test('复习：记对升一档、模糊回退一档、记错回最短档并当日重默一次', () => {
+  let p = learnedAt(25);
+  p = srs.reviewGrade(p, 'good', at(26, 10), settings, () => 0);
+  assert.equal(p.reviewStage, 1); assert.equal(p.currentIntervalDays, 2); assert.equal(p.dueDayKey, '2026-12-28');
+  p = srs.reviewGrade(p, 'good', at(28, 10), settings, () => 0);
+  assert.equal(p.reviewStage, 2); assert.equal(p.currentIntervalDays, 4); assert.equal(p.dueDayKey, '2027-01-01');
+  const jan1 = new Date(2027, 0, 1, 10).getTime(); const jan3 = new Date(2027, 0, 3, 10).getTime();
+  p = srs.reviewGrade(p, 'hard', jan1, settings, () => 0);
+  assert.equal(p.reviewStage, 1); assert.equal(p.currentIntervalDays, 2); assert.equal(p.status, 'review'); assert.equal(p.dueDayKey, '2027-01-03');
+  p = srs.reviewGrade(p, 'again', jan3, settings, () => 0);
+  assert.equal(p.reviewStage, 0); assert.equal(p.currentIntervalDays, 1); assert.equal(p.dueDayKey, '2027-01-04');
+  assert.equal(p.retryPending, true); assert.equal(p.lapseCount, 1); assert.equal(p.stableSince, null);
+  assert.equal(srs.isDue(p, at(3, 10)), true);
+  p = srs.clearRetry(p, at(3, 10), true);
+  assert.equal(p.retryPending, false); assert.equal(p.dueDayKey, '2027-01-04'); assert.equal(p.lapseCount, 1);
+  assert.equal(srs.isDue(p, at(3, 10)), false);
 });
 
-test('复习中 again：回学习阶段，当日重现；随后 good → 短测 → 1 天档重新开始', () => {
-  let s = g(null, 'good', T0); let now = s.due; s = at(s, now);
-  now = s.due; s = g(s, 'again', now);
-  const failedAt = now;
-  assert.equal(s.status, 'relearning'); assert.equal(s.step, -1); assert.equal(s.lapses, 1);
-  assert.ok(isDue(s, failedAt));
-  s = at(s, failedAt + 1000);
-  assert.equal(s.status, 'learning'); assert.equal(s.step, 0); assert.equal(s.due, failedAt + 1000 + 10*60000);
-  now = s.due; s = at(s, now);
-  assert.equal(s.status, 'review'); assert.equal(s.step, 0); assert.equal(s.intervalDays, 1);
+test('间隔阶梯逐档提升不跳级：1→2→4→7→15→30→60 天后进入 60–90 天抽检', () => {
+  let p = learnedAt(25); let now = at(26, 10); const seen = [p.currentIntervalDays];
+  const expected = [2, 4, 7, 15, 30, 60];
+  for (const interval of expected) {
+    p = srs.reviewGrade(p, 'good', now, settings, () => 0);
+    seen.push(p.currentIntervalDays);
+    assert.equal(p.status, 'review');
+    now = srs.dueAtForKey(p.dueDayKey) + 3600000;
+  }
+  assert.deepEqual(seen, [1, ...expected]);
+  p = srs.reviewGrade(p, 'good', now, settings, () => 0);
+  assert.equal(p.status, 'stable'); assert.equal(p.currentIntervalDays, 60); assert.equal(p.stableChecks, 0); assert.ok(p.stableSince);
+  now = srs.dueAtForKey(p.dueDayKey) + 3600000;
+  p = srs.reviewGrade(p, 'good', now, settings, () => 0.5);
+  assert.equal(p.status, 'stable'); assert.equal(p.stableChecks, 1); assert.ok(p.currentIntervalDays >= 60 && p.currentIntervalDays <= 90);
+  const h = srs.reviewGrade(p, 'hard', now + 86400000, settings, () => 0);
+  assert.equal(h.status, 'review'); assert.equal(h.stableSince, null); assert.equal(h.reviewStage, 5); assert.equal(h.currentIntervalDays, 30);
 });
 
-test('skip 不改变状态、不记对错、不记历史', () => {
-  const init = g(null, 'good', T0);
-  const skipped = g(init, 'skip', T0 + 99999);
-  assert.deepEqual(skipped, init);
-  assert.notEqual(skipped, init);
-  let s = g(null, 'again', T0);
-  const before = structuredClone(s);
-  assert.deepEqual(g(s, 'skip', T0 + 1000), before);
+test('每日复习队列：逾期优先、受上限限制、当日重默不占新名额', () => {
+  const fs = [f('a'), f('b'), f('c'), f('d')];
+  const mk = (id, due, retry = false) => ({ ...learnedAt(25), id, dueDayKey: due, retryPending: retry });
+  const states = { a: mk('a', '2026-12-23'), b: mk('b', '2026-12-24', true), c: mk('c', '2026-12-26'), d: { ...srs.newLearningProgress('d', at(25, 10), 'b1') } };
+  const queue = srs.buildReviewQueue(fs, states, at(25, 10), settings);
+  assert.deepEqual(queue.map(x => x.formulaId), ['a', 'b']); assert.equal(queue[1].retry, true);
+  const limited = srs.buildReviewQueue(fs, states, at(25, 10), { ...settings, dailyReviewLimit: 0 });
+  assert.deepEqual(limited.map(x => x.formulaId), ['b']);
+  const none = srs.buildReviewQueue(fs, states, at(25, 10), { ...settings, planSubject: '数学' });
+  assert.equal(none.length, 0);
+  assert.deepEqual(srs.dueReviewSummary(states, fs, at(25, 10), settings), { due: 1, retry: 1, total: 2 });
 });
 
-test('暂停 / 恢复 / 标熟 / 取消标熟', () => {
-  let s = g(null, 'good', T0); let now = T0; s = at(s, now);
-  now = s.due; s = at(s, now); // step1 2d
-  const due = s.due;
-  const p = suspendState(s, now + 1000);
-  assert.equal(p.status, 'suspended'); assert.equal(p.due, due); assert.equal(isDue(p, due + 1), false);
-  assert.equal(g(p, 'good', due + 1).status, 'suspended'); // 已暂停不进评分
-  const r = resumeState(p, now + 2000, settings);
-  assert.equal(r.status, 'review'); assert.equal(r.due, due); assert.equal(r.step, s.step);
-  const m = markMastered(s, now + 3000);
-  assert.equal(m.status, 'mastered'); assert.equal(m.due, null);
-  assert.equal(g(m, 'again', now + 4000).status, 'mastered');
-  const back = resumeState(m, T0 + 10000, settings);
-  assert.equal(back.status, 'review'); assert.equal(back.step, 6); assert.equal(back.intervalDays, 60);
-  assert.equal(back.due, addLocalDays(T0 + 10000, 60));
+test('新学计划：数量上限、学科章节范围、顺序/随机、积压暂停与配额扣减', () => {
+  const fs = Array.from({ length: 14 }, (_, i) => f('f' + String(i).padStart(2, '0'), { order: i + 1, subject: i < 12 ? '物理' : '数学', chapter: i % 2 ? 'B' : 'A' }));
+  let r = srs.selectNewCandidates(fs, {}, at(25, 10), settings);
+  assert.equal(r.paused, false); assert.equal(r.candidates.length, 10);
+  assert.equal(r.candidates[0].id, 'f00');
+  r = srs.selectNewCandidates(fs, {}, at(25, 10), { ...settings, planSubject: '物理', planChapter: 'A' });
+  assert.equal(r.candidates.length, 6); assert.ok(r.candidates.every(x => x.subject === '物理' && x.chapter === 'A'));
+  r = srs.selectNewCandidates(fs, {}, at(25, 10), { ...settings, roundSize: 5, planOrder: 'random', dailyNewLimit: 30 }, () => 0.5);
+  assert.equal(r.candidates.length, 5); assert.equal(new Set(r.candidates.map(x => x.id)).size, 5);
+  const todayLearned = { f00: { ...learnedAt(25, 8), id: 'f00' }, f01: { ...learnedAt(25, 8), id: 'f01' }, f02: { ...learnedAt(25, 8), id: 'f02' } };
+  r = srs.selectNewCandidates(fs, todayLearned, at(25, 10), settings);
+  assert.equal(r.candidates.length, 7); assert.ok(!r.candidates.some(x => ['f00', 'f01', 'f02'].includes(x.id)));
+  const dueState = { f00: { ...learnedAt(24), id: 'f00', dueDayKey: '2026-12-25' } };
+  r = srs.selectNewCandidates(fs, dueState, at(25, 10), { ...settings, dailyReviewLimit: 0 });
+  assert.equal(r.paused, true); assert.equal(r.candidates.length, 0);
+  r = srs.selectNewCandidates(fs, dueState, at(25, 10), { ...settings, dailyReviewLimit: 0, pauseNewWhenBacklog: false });
+  assert.equal(r.paused, false); assert.equal(r.candidates.length, 10);
+  r = srs.selectNewCandidates(fs, {}, at(25, 10), { ...settings, dailyNewLimit: 0 });
+  assert.equal(r.candidates.length, 0); assert.equal(r.paused, false);
 });
 
-test('nextDue 便捷包装', () => {
-  assert.equal(nextDue(null, card, 'good', T0, settings), T0 + 600000);
-  assert.equal(nextDue(null, card, 'skip', T0, settings), null);
+test('新学轮次：统计各阶段数量，全部默写通过后轮次结束', () => {
+  const fs = [f('a'), f('b')];
+  let states = {}; const batch = srs.startBatch(['a', 'b'], at(25, 10), () => 0);
+  states.a = srs.newLearningProgress('a', at(25, 10), batch.id); states.b = srs.newLearningProgress('b', at(25, 10), batch.id);
+  assert.equal(srs.batchCounts(batch, states).choicePending.length, 2);
+  for (let i = 0; i < 4; i++) states.a = srs.recordChoice(states.a, true, at(25, 10));
+  let c = srs.batchCounts(batch, states);
+  assert.deepEqual(c.choicePending, ['b']); assert.deepEqual(c.dictationPending, ['a']); assert.equal(c.complete, false);
+  assert.ok(srs.activeBatchFrom(batch, states));
+  states.a = srs.recordDictationCorrect(states.a, at(25, 11), settings);
+  assert.equal(srs.activeBatchFrom(batch, states).id, batch.id);
+  for (let i = 0; i < 4; i++) states.b = srs.recordChoice(states.b, true, at(25, 11));
+  states.b = srs.recordDictationCorrect(states.b, at(25, 11), settings);
+  c = srs.batchCounts(batch, states); assert.equal(c.complete, true); assert.equal(srs.activeBatchFrom(batch, states), null);
 });
 
-test('维度稳定：最近两次评分均独立正确且间隔 ≥7 天', () => {
-  const base = { status: 'review', type: 'write', intervalDays: 15, history: [
-    { grade: 'good', intervalDays: 7, independent: true }, { grade: 'good', intervalDays: 15, independent: true }
-  ] };
-  assert.equal(isDimensionStable(base, settings), true);
-  assert.equal(isDimensionStable({ ...base, history: [base.history[0], { grade: 'hard', intervalDays: 15 }] }, settings), false);
-  assert.equal(isDimensionStable({ ...base, history: [{ grade: 'good', intervalDays: 4 }, { grade: 'good', intervalDays: 15 }] }, settings), false);
-  assert.equal(isDimensionStable({ ...base, history: [{ grade: 'good', intervalDays: 15 }, { grade: 'skip', intervalDays: 30 }] }, settings), false);
-  assert.equal(isDimensionStable({ ...base, status: 'learning', intervalDays: 0 }, settings), false);
+test('暂停与标熟：学习/复习进度可恢复，标熟移出日常队列后再恢复从最短档开始', () => {
+  let p = srs.newLearningProgress('a', at(25, 10), 'b1');
+  for (let i = 0; i < 3; i++) p = srs.recordChoice(p, true, at(25, 10));
+  let s = srs.suspendProgress(p, at(25, 11));
+  assert.equal(s.status, 'suspended'); assert.equal(s.streak, 3);
+  let back = srs.resumeProgress(s, at(25, 12), settings);
+  assert.equal(back.status, 'learning'); assert.equal(back.batchId, 'b1'); assert.equal(back.streak, 3);
+  let r = learnedAt(25);
+  r = srs.reviewGrade(r, 'good', at(26, 10), settings, () => 0);
+  const suspended = srs.suspendProgress(r, at(27, 10));
+  assert.equal(suspended.status, 'suspended'); assert.equal(srs.isDue(suspended, at(28, 10)), false);
+  const resumed = srs.resumeProgress(suspended, at(27, 11), settings);
+  assert.equal(resumed.status, 'review'); assert.equal(resumed.reviewStage, r.reviewStage); assert.equal(resumed.dueDayKey, r.dueDayKey);
+  const mastered = srs.markMastered(r, at(27, 10));
+  assert.equal(mastered.status, 'mastered'); assert.equal(srs.isDue(mastered, at(28, 10)), false);
+  const re = srs.resumeProgress(mastered, at(27, 12), settings);
+  assert.equal(re.status, 'review'); assert.equal(re.reviewStage, 0); assert.equal(re.currentIntervalDays, 1); assert.equal(re.dueDayKey, '2026-12-28');
 });
 
-test('综合稳定候选：默写 30 天间隔仍独立正确', () => {
-  const st = { type: 'write', status: 'review', intervalDays: 60, history: [{ grade: 'good', intervalDays: 30, independent: true }] };
-  assert.equal(isComprehensiveCandidate(st, settings), true);
-  assert.equal(isComprehensiveCandidate({ ...st, type: 'recognize' }, settings), false);
-  assert.equal(isComprehensiveCandidate({ ...st, history: [{ grade: 'hard', intervalDays: 30 }] }, settings), false);
-  assert.equal(isComprehensiveCandidate({ ...st, history: [{ grade: 'good', intervalDays: 15 }] }, settings), false);
+test('四选一题目：四个不重复选项、仅一个正确项，两种题型对应展示内容', () => {
+  const fs = [f('a'), f('b'), f('c'), f('d'), f('e')];
+  for (const kind of ['formula2name', 'name2formula']) {
+    const q = srs.buildChoiceQuestion(fs[0], fs, kind, () => 0.3);
+    assert.equal(q.kind, kind); assert.equal(q.options.length, 4); assert.equal(q.correctId, 'a');
+    assert.equal(q.options.filter(o => o.correct).length, 1);
+    assert.equal(new Set(q.options.map(o => o.id)).size, 4);
+    assert.equal(q.promptTitle, 'A'); assert.equal(q.promptLatex, fs[0].latex);
+    for (const o of q.options) { if (kind === 'formula2name') { assert.equal(typeof o.text, 'string'); assert.equal(o.latex, null); } else { assert.ok(typeof o.latex === 'string' && o.latex.length > 0); } }
+  }
 });
 
-test('设置规范化：非法值回落默认，间隔排序去重', () => {
-  const s = normalizeSettings({ dailyNewLimit: -5, intervals: [7, 1, 7, 2], shortDelayMin: 0, stableMinDays: 10, stableMaxDays: 5 });
-  assert.equal(s.dailyNewLimit, 0); assert.deepEqual(s.intervals, [1,2,7]);
-  assert.equal(s.shortDelayMin, 1); assert.ok(s.stableMinDays >= 30); assert.ok(s.stableMaxDays >= s.stableMinDays);
-  assert.equal(typeof dateKey(T0), 'string');
+test('设置归一化：兼容旧字段、间隔去重升序、稳定区间合法', () => {
+  assert.equal(srs.normalizeSettings({ dailyNewCount: 7 }).dailyNewLimit, 7);
+  const s = srs.normalizeSettings({ intervals: [7, 1, 4, 1, 2], stableMinDays: 10, stableMaxDays: 5 });
+  assert.deepEqual(s.intervals, [1, 2, 4, 7]); assert.equal(s.stableMinDays, 30); assert.equal(s.stableMaxDays, 30);
+  assert.equal(srs.normalizeSettings({ reminderTime: '25:00' }).reminderTime, '20:00');
+  assert.equal(srs.normalizeSettings({ intervals: [1] }).intervals.length, 7);
 });

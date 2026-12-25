@@ -32,7 +32,7 @@ test('JSON：单条、数组、{formulas}、备份', () => {
 test('JSON 非法输入与错误备份', () => {
   assert.equal(parseJsonImport('{bad').ok, false);
   assert.equal(parseJsonImport('"hello"').ok, false);
-  assert.equal(parseJsonImport(JSON.stringify({ app: 'formula-memory', kind: 'backup', schemaVersion: 2, formulas: [] })).ok, false);
+  assert.equal(parseJsonImport(JSON.stringify({ app: 'formula-memory', kind: 'backup', schemaVersion: 99, formulas: [] })).ok, false);
   assert.equal(parseJsonImport(JSON.stringify({ kind: 'backup', app: 'formula-memory', schemaVersion: 1, formulas: [{ title: '', latex: '' }] })).ok, false);
 });
 
@@ -47,6 +47,23 @@ test('Markdown 导出→导入往返保持关键字段与多行/LaTeX', () => {
   assert.equal(b.latex, f2.latex); assert.equal(b.conditions, f2.conditions); assert.equal(b.derivation, f2.derivation); assert.equal(b.commonMistakes, f2.commonMistakes);
   assert.equal(b.example, f2.example); assert.deepEqual(b.acceptedLatex, f2.acceptedLatex); assert.equal(b.highRisk, false);
 });
+test('schemaVersion 2 备份接受 notes / feedback / activeBatch，并拒绝畸形扩展字段', () => {
+  const v2 = { app: 'formula-memory', kind: 'backup', schemaVersion: 2, exportedAt: '2026-12-25T10:00:00.000Z', formulas: [base], states: { 'T-1': { id: 'T-1', engineVersion: 2, status: 'review', streak: 2 } }, logs: [{ at: 1, engineVersion: 2, kind: 'choice', correct: true }], mistakes: [], notes: { 'T-1': { id: 'T-1', content: '我的笔记 $a=b$', updatedAt: '2026-12-25T09:00:00.000Z' } }, feedback: [{ id: 'fb-1', category: '解释不够深入', text: '希望补充推导', formulaId: 'T-1' }], settings: { planSubject: '物理', dailyNewLimit: 8 }, activeBatch: { id: 'b1', formulaIds: ['T-1'], goal: 1 } };
+  let r = parseJsonImport(JSON.stringify(v2));
+  assert.equal(r.ok, true); assert.equal(r.kind, 'backup'); assert.equal(r.backup.notes['T-1'].content, '我的笔记 $a=b$'); assert.equal(r.backup.feedback.length, 1); assert.equal(r.backup.settings.dailyNewLimit, 8); assert.equal(r.backup.activeBatch.id, 'b1');
+  r = parseJsonImport(JSON.stringify({ ...v2, notes: [] })); assert.equal(r.ok, false);
+  r = parseJsonImport(JSON.stringify({ ...v2, feedback: {} })); assert.equal(r.ok, false);
+});
+
+test('Markdown 往返保留新增知识字段（直观理解/等价说明/记忆线索/关联公式）', () => {
+  const rich = { ...base, id: 'T-3', highRisk: false, intuition: '回复力指向平衡位置', equivNotes: '由 $\\omega^2=k/m$ 得到', memoryTip: '劲度系数越大越快', related: ['F9-20', 'F9-24'], enrichmentLevel: 'deep', conditions: '仅弹簧振子', acceptedLatex: ['F=-kx'] };
+  const md = formulasToMarkdown([rich]);
+  const r = parseMarkdownImport(md, { validateLatex: () => null });
+  assert.equal(r.ok, true); assert.equal(r.formulas.length, 1);
+  const [f] = r.formulas;
+  assert.equal(f.intuition, rich.intuition); assert.equal(f.equivNotes, rich.equivNotes); assert.equal(f.memoryTip, rich.memoryTip); assert.deepEqual(f.related, rich.related); assert.equal(f.enrichmentLevel, 'deep');
+});
+
 
 test('Markdown 错误围栏、空文本报告错误', () => {
   assert.equal(parseMarkdownImport('随便写点什么').ok, false);

@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SEED_FORMULAS, SEED_META } from '../src/data/seed.js';
-import { missingSeedIds } from '../js/db.js';
+import { missingSeedIds, planSeedContentUpdate } from '../js/db.js';
 
 test('内置种子：三科共 202 条、ID 唯一、必填元数据齐全', () => {
   assert.equal(SEED_FORMULAS.length, 202);
   assert.equal(SEED_META.count, 202);
-  assert.equal(SEED_META.seedVersion, '2026-12-25.2');
+  assert.equal(SEED_META.seedVersion, '2026-12-25.3');
   assert.equal(new Set(SEED_FORMULAS.map(f => f.id)).size, 202);
   assert.deepEqual(SEED_FORMULAS.map(f => f.order), Array.from({ length: 202 }, (_, i) => i));
   const counts = {};
@@ -20,6 +20,30 @@ test('内置种子：三科共 202 条、ID 唯一、必填元数据齐全', () 
   assert.equal(SEED_FORMULAS.filter(f => f.auditStatus === 'checked').length, 120);
   assert.equal(SEED_FORMULAS.filter(f => f.auditStatus === 'pending').length, 82);
   assert.equal(SEED_FORMULAS.filter(f => f.highRisk).length, 80);
+  // 内容纠错：标题不残留 LaTeX 源码；每条主式是唯一默写标准；精讲与基础提示分层
+  for (const f of SEED_FORMULAS) {
+    assert.equal(f.title.includes('$'), false, f.id + ' 标题残留源码: ' + f.title);
+    assert.deepEqual(f.acceptedLatex, [f.latex], f.id + ' 应只保留同条件主式');
+    assert.ok(f.intuition && f.memoryTip && f.equivNotes, f.id + ' 缺少知识提示');
+  }
+  assert.equal(SEED_FORMULAS.filter(f => f.enrichmentLevel === 'deep').length, 21);
+  assert.equal(SEED_FORMULAS.filter(f => f.enrichmentLevel === 'basic').length, 181);
+  const spring = SEED_FORMULAS.find(f => f.id === 'F9-09');
+  assert.equal(spring.title, '弹簧振子的圆频率');
+  assert.equal(spring.latex, '\\omega=\\sqrt{\\dfrac{k}{m}}');
+  assert.ok(spring.conditions.includes('弹簧振子') && spring.conditions.includes('不适用'));
+  assert.equal(SEED_FORMULAS.find(f => f.id === 'F9-24').title, '复摆的圆频率');
+});
+
+test('种子内容更新：仅替换未被用户改过的内置条目，保留用户自建/已改与状态', () => {
+  const fresh = SEED_FORMULAS.slice();
+  const old = fresh.map(f => ({ ...f, title: f.id === 'F9-42' ? '旧标题含 $LC$' : f.title }));
+  old[0] = { ...old[0], title: '我改过的标题', isSeed: false };
+  const { additions, updates } = planSeedContentUpdate(fresh, old);
+  assert.equal(additions.length, 0);
+  assert.equal(updates.length, 1);
+  assert.equal(updates.some(f => f.id === old[0].id), false);
+  assert.equal(updates.find(f => f.id === 'F9-42').title, '无阻尼 LC 电磁振荡的振荡方程');
 });
 
 test('增量种子迁移：只返回本地缺失的 id，不覆盖同 id 的已有公式', () => {

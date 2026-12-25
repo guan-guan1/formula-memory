@@ -1,41 +1,39 @@
-// 核心间隔复习算法（纯函数、无 DOM/存储依赖，可在 Node 中直接单测）。
-// 设计假设（见 README）：借「主动回忆 → 自评/核对 → 按表现调度」的机制，
-// 不复制任何第三方 App 的未公开算法或参数。
+// 拾式 · 学习引擎 v2（纯函数，无 DOM/存储依赖，可在 Node 中直接单测）。
+// 机制假设（不复制任何第三方 App 未公开的算法与参数）：
+// 新学：先四选一，每条独立 4 连对（两种题型合计）→ 本轮全部通过 → 手写默写，默错排到本轮队尾。
+// 复习：学成次日首复（1 天），之后独立答对依次 2/4/7/15/30/60 天；60 天档通过后进入 60–90 天抽检。
+// 学习日以本地时间 04:00 为界；到期用「学习日 key」表示，避免时区与夏令时把夜间复习算错天。
 
 export const APP_ID = 'formula-memory';
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
+export const ENGINE_VERSION = 2;
+export const RESET_HOUR = 4;
+export const CHOICE_STREAK_GOAL = 4;
 
 export const DEFAULT_SETTINGS = Object.freeze({
-  dailyNewLimit: 15,          // 每日新学「变体」上限
-  dailyReviewLimit: 60,       // 每日复习「变体」上限
-  dailyMinutes: 20,           // 建议每日时长，用于进度提示
-  shortDelayMin: 10,          // 学完后首次短测延迟（分钟）
-  intervals: [1, 2, 4, 7, 15, 30, 60], // 短测通过后的天间隔
+  dailyNewLimit: 10,          // 每日新学公式上限
+  roundSize: 10,              // 每轮新学公式数；不足按实际
+  dailyReviewLimit: 60,       // 每日到期复习上限（公式数）
+  dailyMinutes: 20,           // 建议每日时长，仅用于进度提示
+  intervals: [1, 2, 4, 7, 15, 30, 60], // 学成后首复 1 天，随后逐次升档
   stableMinDays: 60,          // 已稳定后的抽检下限（天）
   stableMaxDays: 90,          // 已稳定后的抽检上限（天）
-  stableMinIntervalDays: 7,   // 「维度已稳定」认可的最小间隔
-  comprehensiveCandidateDays: 30, // 默写达到该间隔仍独立正确 → 综合稳定候选
-  requeueDelayMin: 0,         // 失败后当日队尾重现的延迟（毫秒级设为 0 即时入队）
-  pauseNewWhenBacklog: true,  // 到期量超过每日复习上限时暂停新学
+  pauseNewWhenBacklog: true,  // 到期复习量超过每日上限时暂停新学
+  planSubject: '',            // 计划范围：学科（空 = 全部）
+  planChapter: '',            // 计划范围：章节（空 = 全部）
+  planOrder: 'sequential',    // sequential 按章节/序号；random 随机
   reminderEnabled: false,
   reminderTime: '20:00',
   lastReminderDate: ''
 });
 
-export const GRADES = Object.freeze(['again', 'hard', 'good', 'easy', 'skip']);
-export const GRADE_LABEL = Object.freeze({
-  again: '没想起来', hard: '提示后想起', good: '独立想起', easy: '脱口而出', skip: '先跳过'
-});
+export const GRADES = Object.freeze(['good', 'hard', 'again']);
+export const GRADE_LABEL = Object.freeze({ good: '记对了', hard: '模糊', again: '记错了' });
 export const STATUS_LABEL = Object.freeze({
-  new: '未学', learning: '学习中', relearning: '重学中', review: '复习中',
-  stable: '已稳定', suspended: '已暂停', mastered: '已标熟'
+  learning: '新学中', review: '复习中', stable: '已稳定', suspended: '已暂停', mastered: '已标熟'
 });
-export const TYPE_LABEL = Object.freeze({ recognize: '识别', write: '默写', condition: '条件判断' });
-export const TYPE_DESCRIPTION = Object.freeze({
-  recognize: '看公式，回忆它的名称与含义',
-  write: '不看书，把公式完整写出来',
-  condition: '说出公式成立的前提与符号约定'
-});
+export const QUESTION_LABEL = Object.freeze({ formula2name: '看公式，选名称', name2formula: '看名称，选公式' });
+export const ERROR_TYPES = Object.freeze(['符号', '系数', '指数', '条件', '单位', '概念', '计算', '其他']);
 
 export function clampInt(v, lo, hi, fallback) {
   const n = Number(v);
@@ -43,313 +41,245 @@ export function clampInt(v, lo, hi, fallback) {
   return Math.max(lo, Math.min(hi, Math.round(n)));
 }
 
-// 将用户设置与默认值合并并做范围校验，导入旧备份时也用它兜底。
 export function normalizeSettings(input) {
   const s = input && typeof input === 'object' ? input : {};
   let intervals = Array.isArray(s.intervals) ? s.intervals.map(Number).filter(n => Number.isFinite(n) && n >= 1 && n <= 365).map(n => Math.round(n)) : [];
   if (intervals.length < 2) intervals = [...DEFAULT_SETTINGS.intervals];
   intervals = Array.from(new Set(intervals)).sort((a, b) => a - b).slice(0, 12);
-  const stableMinDays = clampInt(s.stableMinDays, Math.max(30, intervals[intervals.length - 1]), 365, DEFAULT_SETTINGS.stableMinDays);
+  const stableMinDays = clampInt(s.stableMinDays, Math.max(30, intervals[intervals.length - 1]), 365, Math.max(30, intervals[intervals.length - 1], DEFAULT_SETTINGS.stableMinDays));
   const stableMaxDays = clampInt(s.stableMaxDays, stableMinDays, 365, Math.max(stableMinDays, DEFAULT_SETTINGS.stableMaxDays));
+  const nonNeg = s.dailyNewLimit != null ? s.dailyNewLimit : (s.dailyNewCount != null ? s.dailyNewCount : undefined);
   return {
-    dailyNewLimit: clampInt(s.dailyNewLimit, 0, 200, DEFAULT_SETTINGS.dailyNewLimit),
-    dailyReviewLimit: clampInt(s.dailyReviewLimit, 0, 500, DEFAULT_SETTINGS.dailyReviewLimit),
+    dailyNewLimit: clampInt(nonNeg, 0, 100, DEFAULT_SETTINGS.dailyNewLimit),
+    roundSize: clampInt(s.roundSize, 1, 30, DEFAULT_SETTINGS.roundSize),
+    dailyReviewLimit: clampInt(s.dailyReviewLimit, 0, 300, DEFAULT_SETTINGS.dailyReviewLimit),
     dailyMinutes: clampInt(s.dailyMinutes, 5, 240, DEFAULT_SETTINGS.dailyMinutes),
-    shortDelayMin: clampInt(s.shortDelayMin, 1, 240, DEFAULT_SETTINGS.shortDelayMin),
-    intervals,
-    stableMinDays, stableMaxDays,
-    stableMinIntervalDays: clampInt(s.stableMinIntervalDays, 1, 60, DEFAULT_SETTINGS.stableMinIntervalDays),
-    comprehensiveCandidateDays: clampInt(s.comprehensiveCandidateDays, 1, 180, DEFAULT_SETTINGS.comprehensiveCandidateDays),
-    requeueDelayMin: clampInt(s.requeueDelayMin, 0, 60, DEFAULT_SETTINGS.requeueDelayMin),
+    intervals, stableMinDays, stableMaxDays,
     pauseNewWhenBacklog: s.pauseNewWhenBacklog !== false,
+    planSubject: typeof s.planSubject === 'string' ? s.planSubject : '',
+    planChapter: typeof s.planChapter === 'string' ? s.planChapter : '',
+    planOrder: s.planOrder === 'random' ? 'random' : 'sequential',
     reminderEnabled: s.reminderEnabled === true,
     reminderTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(s.reminderTime || '')) ? String(s.reminderTime) : DEFAULT_SETTINGS.reminderTime,
     lastReminderDate: typeof s.lastReminderDate === 'string' ? s.lastReminderDate : ''
   };
 }
 
-export function variantId(formulaId, type) { return formulaId + '::' + type; }
-
-export function makeCard(formula, type) {
-  return { variantId: variantId(formula.id, type), formulaId: formula.id, type, order: Number.isFinite(formula.order) ? formula.order : 1e9 };
+// ---------- 学习日（本地时间 04:00 切日） ----------
+const pad = n => String(n).padStart(2, '0');
+export function dateKeyOf(y, m, d) { return y + '-' + pad(m + 1) + '-' + pad(d); }
+export function keyToDate(key) { const [y, m, d] = String(key).split('-').map(Number); return { y, m: m - 1, d }; }
+export function addDayKey(key, days = 1) {
+  const { y, m, d } = keyToDate(key); const dt = new Date(y, m, d + Number(days || 0), 12, 0, 0, 0); return dateKeyOf(dt.getFullYear(), dt.getMonth(), dt.getDate());
+}
+export function studyDayKey(ts = Date.now()) {
+  const d = new Date(ts); d.setHours(RESET_HOUR, 0, 0, 0); if (ts < d.getTime()) d.setDate(d.getDate() - 1); return dateKeyOf(d.getFullYear(), d.getMonth(), d.getDate());
+}
+export function studyDayStart(ts = Date.now()) {
+  const key = studyDayKey(ts); const { y, m, d } = keyToDate(key); return new Date(y, m, d, RESET_HOUR, 0, 0, 0).getTime();
+}
+export function dueAtForKey(key) {
+  if (!key) return null; const { y, m, d } = keyToDate(key); return new Date(y, m, d, RESET_HOUR, 0, 0, 0).getTime();
+}
+export function nextStudyDayStart(ts = Date.now()) { return dueAtForKey(addDayKey(studyDayKey(ts), 1)); }
+export function daysBetweenKeys(a, b) { if (!a || !b) return null; const A = keyToDate(a), B = keyToDate(b); return Math.round((Date.UTC(B.y, B.m, B.d) - Date.UTC(A.y, A.m, A.d)) / 86400000); }
+export function dueLabel(dueDayKey, now = Date.now()) {
+  if (!dueDayKey) return '未安排'; const today = studyDayKey(now); const diff = daysBetweenKeys(today, dueDayKey);
+  if (diff < 0) return '已逾期 ' + (-diff) + ' 天'; if (diff === 0) return '今天到期'; if (diff === 1) return '明天到期'; return diff + ' 天后到期';
 }
 
-// 每个公式固定有「识别 + 默写」；高风险公式额外有「条件判断」变体。
-export function variantsForFormula(formula) {
-  const types = ['recognize', 'write'];
-  if (formula && formula.highRisk) types.push('condition');
-  return types.map(t => makeCard(formula, t));
-}
-
-export function isValidGrade(g) { return GRADES.includes(g); }
-export function isIndependentGrade(g) { return g === 'good' || g === 'easy'; }
-
-export function addLocalDays(now, days) {
-  const d = new Date(now);
-  d.setDate(d.getDate() + days);
-  return d.getTime();
-}
-
-export function startOfDay(now) {
-  const d = new Date(now); d.setHours(0, 0, 0, 0); return d.getTime();
-}
-export function endOfDay(now) {
-  const d = new Date(now); d.setHours(23, 59, 59, 999); return d.getTime();
-}
-export function dateKey(now) {
-  const d = new Date(now); const p = n => String(n).padStart(2, '0');
-  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
-}
-export function formatInterval(ms) {
-  const min = Math.round(ms / 60000);
-  if (min < 60) return min + ' 分钟';
-  const h = Math.round(min / 60);
-  if (h < 24) return h + ' 小时';
-  return Math.round(h / 24) + ' 天';
-}
-
-function randomInt(min, max, rng) {
-  const r = Math.min(0.999999, Math.max(0, Number(rng()) || 0));
-  return min + Math.floor(r * (max - min + 1));
-}
-
-function newState(card, now) {
+// ---------- 新学：四选一 4 连对 → 本轮默写 ----------
+export function newLearningProgress(formulaId, now, batchId) {
   return {
-    id: card.variantId, variantId: card.variantId, formulaId: card.formulaId, type: card.type,
-    status: 'new', step: -1, due: null, intervalDays: 0,
-    introducedAt: null, lastReview: null, lastGrade: null, updatedAt: now,
-    reps: 0, lapses: 0, successCount: 0, streak: 0, history: [],
-    stableSince: null, stableChecks: 0, pausedFrom: null
+    id: formulaId, engineVersion: ENGINE_VERSION, status: 'learning', phase: 'choice',
+    batchId: batchId || null, streak: 0, choicePassed: false,
+    introducedAt: now, introducedDayKey: studyDayKey(now),
+    choiceAttempts: 0, choiceCorrect: 0, dictationPassed: false, dictationAttempts: 0, dictationMisses: 0,
+    learnedDayKey: null, learnedAt: null, dueDayKey: null, reviewStage: -1, currentIntervalDays: 0,
+    reviewCount: 0, independentReviews: 0, lapseCount: 0, retryPending: false,
+    lastReviewAt: null, lastReviewDayKey: null, lastGrade: null, stableSince: null, stableChecks: 0,
+    pausedFrom: null, updatedAt: now
   };
 }
 
-function cloneState(s) {
-  return { ...s, history: Array.isArray(s.history) ? s.history.map(h => ({ ...h })) : [], pausedFrom: s.pausedFrom ? { ...s.pausedFrom } : null };
+export function recordChoice(progress, correct, now) {
+  if (!progress || progress.engineVersion !== ENGINE_VERSION || progress.status !== 'learning') return progress;
+  const p = { ...progress, updatedAt: now };
+  p.choiceAttempts = (p.choiceAttempts || 0) + 1;
+  if (correct) { p.choiceCorrect = (p.choiceCorrect || 0) + 1; p.streak = Math.min(CHOICE_STREAK_GOAL, (p.streak || 0) + 1); if (p.streak >= CHOICE_STREAK_GOAL) { p.choicePassed = true; p.phase = 'waiting_dictation'; } }
+  else { p.streak = 0; p.choicePassed = false; p.phase = 'choice'; }
+  return p;
 }
 
-function pushHistory(s, rec) {
-  s.history = [...(Array.isArray(s.history) ? s.history : []), rec].slice(-40);
+export function recordDictationWrong(progress, now) {
+  if (!progress || progress.engineVersion !== ENGINE_VERSION || !progress.choicePassed || progress.dictationPassed) return progress;
+  return { ...progress, phase: 'dictation', dictationAttempts: (progress.dictationAttempts || 0) + 1, dictationMisses: (progress.dictationMisses || 0) + 1, updatedAt: now };
 }
 
-/**
- * 根据一次自评/客观核对结果推进某个变体的 SRS 状态。
- * @param {object|null} state 现有状态；null 表示新变体
- * @param {{variantId:string, formulaId:string, type:string}} card 变体卡片
- * @param {'again'|'hard'|'good'|'easy'|'skip'} rawGrade 评分（提示后答对必须传 hard）
- * @param {number} now 毫秒时间戳
- * @param {object} settingsIn 用户设置
- * @param {() => number} rng 随机源（仅用于已稳定后的 60–90 天抽检）
- */
-export function gradeReview(state, card, rawGrade, now, settingsIn, rng = Math.random) {
+export function recordDictationCorrect(progress, now, settingsIn) {
+  if (!progress || progress.engineVersion !== ENGINE_VERSION || !progress.choicePassed || progress.dictationPassed) return progress;
   const settings = normalizeSettings(settingsIn);
-  const base = state ? state : newState(card, now);
-  if (!isValidGrade(rawGrade)) throw new Error('未知评分: ' + rawGrade);
-  const prev = cloneState(base);
-  if (rawGrade === 'skip') return prev; // 未作答：不改状态、不记对错
-  if (prev.status === 'suspended' || prev.status === 'mastered') return prev; // 已离开日常队列
-
-  const grade = rawGrade;
-  const independent = isIndependentGrade(grade);
-  const intervals = settings.intervals;
-  const lastIdx = intervals.length - 1;
-  const fromStatus = prev.status;
-  const oldInterval = Number(prev.intervalDays) || 0;
-  const oldStep = Number.isInteger(prev.step) ? prev.step : -1;
-  const prior = Array.isArray(prev.history) && prev.history.length ? prev.history[prev.history.length - 1] : null;
-  const wasNew = fromStatus === 'new';
-  let lapsedNow = false;
-
-  prev.lastReview = now;
-  prev.updatedAt = now;
-  prev.lastGrade = grade;
-  prev.reps = (prev.reps || 0) + 1;
-  prev.streak = independent ? (prev.streak || 0) + 1 : 0;
-  if (independent) prev.successCount = (prev.successCount || 0) + 1;
-
-  if (wasNew) {
-    prev.introducedAt = now;
-    if (independent) {
-      // 第一次就能独立想起：10 分钟后做一次当日短测
-      prev.status = 'learning'; prev.step = 0; prev.intervalDays = 0;
-      prev.due = now + settings.shortDelayMin * 60000;
-    } else {
-      // 没想起/看答案/提示后想起：进入学习阶段，当日队尾重现
-      prev.status = 'learning'; prev.step = -1; prev.intervalDays = 0;
-      prev.due = now + settings.requeueDelayMin * 60000;
-      if (grade === 'again') prev.lapses = (prev.lapses || 0) + 1;
-    }
-  } else if (fromStatus === 'learning' || fromStatus === 'relearning') {
-    if (prev.step === 0) {
-      // 正在等待/进行「学完当日短测」
-      if (independent) {
-        // 通过短测：进入 1 天档
-        prev.status = 'review'; prev.step = 0;
-        prev.intervalDays = intervals[0];
-        prev.due = addLocalDays(now, intervals[0]);
-      } else {
-        // 短测失败：回炉，当日队尾重现，之后重新过短测
-        prev.status = 'relearning'; prev.step = -1; prev.intervalDays = 0;
-        prev.due = now + settings.requeueDelayMin * 60000;
-        if (grade === 'again') prev.lapses = (prev.lapses || 0) + 1;
-      }
-    } else {
-      // step === -1：尚未通过当次「习得」
-      if (independent) {
-        prev.status = 'learning'; prev.step = 0; prev.intervalDays = 0;
-        prev.due = now + settings.shortDelayMin * 60000;
-      } else {
-        // 不升级；保持当日重学
-        prev.status = fromStatus === 'relearning' ? 'relearning' : 'learning';
-        prev.step = -1; prev.intervalDays = 0;
-        prev.due = now + settings.requeueDelayMin * 60000;
-        if (grade === 'again' && fromStatus === 'relearning') prev.lapses = (prev.lapses || 0) + 1;
-      }
-    }
-  } else if (fromStatus === 'review') {
-    if (grade === 'again') {
-      // 回学习阶段：当日重学 → 短测 → 从 1 天档重新开始
-      prev.status = 'relearning'; prev.step = -1; prev.intervalDays = 0;
-      prev.due = now + settings.requeueDelayMin * 60000;
-      prev.lapses = (prev.lapses || 0) + 1; lapsedNow = true;
-    } else if (grade === 'hard') {
-      // 不升级、回退一级
-      const step = Math.max(0, Math.min(lastIdx, oldStep) - 1);
-      prev.status = 'review'; prev.step = step; prev.intervalDays = intervals[step];
-      prev.due = addLocalDays(now, intervals[step]);
-    } else {
-      // 独立正确/熟练：只升一级，不跳级
-      const step = Math.min(lastIdx, Math.max(-1, oldStep) + 1);
-      const currentOldInterval = Number.isFinite(oldInterval) && oldInterval > 0 ? oldInterval : (oldStep >= 0 ? intervals[oldStep] : 0);
-      const twoIndependent = prior && isIndependentGrade(prior.grade)
-        && Number(prior.intervalDays) >= settings.stableMinIntervalDays
-        && currentOldInterval >= settings.stableMinIntervalDays;
-      if (step === lastIdx && twoIndependent) {
-        // 到达 60 天档且最近两轮均为至少 7 天间隔的独立正确 → 已稳定；之后 60–90 天抽检
-        prev.status = 'stable'; prev.step = lastIdx;
-        prev.stableSince = prev.stableSince || now;
-        prev.stableChecks = prev.stableChecks || 0;
-        prev.intervalDays = randomInt(settings.stableMinDays, settings.stableMaxDays, rng);
-        prev.due = addLocalDays(now, prev.intervalDays);
-      } else {
-        prev.status = 'review'; prev.step = step; prev.intervalDays = intervals[step];
-        prev.due = addLocalDays(now, intervals[step]);
-      }
-    }
-  } else if (fromStatus === 'stable') {
-    if (grade === 'again') {
-      prev.status = 'relearning'; prev.step = -1; prev.intervalDays = 0;
-      prev.due = now + settings.requeueDelayMin * 60000;
-      prev.lapses = (prev.lapses || 0) + 1; lapsedNow = true;
-    } else if (grade === 'hard') {
-      const step = Math.max(0, lastIdx - 1);
-      prev.status = 'review'; prev.step = step; prev.intervalDays = intervals[step];
-      prev.due = addLocalDays(now, intervals[step]);
-    } else {
-      prev.status = 'stable'; prev.step = lastIdx;
-      prev.stableChecks = (prev.stableChecks || 0) + 1;
-      prev.intervalDays = randomInt(settings.stableMinDays, settings.stableMaxDays, rng);
-      prev.due = addLocalDays(now, prev.intervalDays);
-    }
-  } else {
-    // 未知/未来版本状态：保守地当作新卡重新开始
-    prev.status = independent ? 'learning' : 'learning';
-    prev.step = independent ? 0 : -1; prev.intervalDays = 0;
-    prev.due = independent ? now + settings.shortDelayMin * 60000 : now;
-  }
-
-  if (prev.status === 'suspended' || prev.status === 'mastered') {
-    prev.status = fromStatus; // 双保险
-  }
-  void lapsedNow;
-  pushHistory(prev, {
-    at: now, grade, independent, intervalDays: oldInterval, wasNew,
-    fromStatus, toStatus: prev.status, step: prev.step, lapsed: lapsedNow
-  });
-  return prev;
-}
-
-// 仅取「下一次到期时间」的便捷包装，方便调用方和测试。
-export function nextDue(state, card, grade, now, settingsIn, rng = Math.random) {
-  return gradeReview(state, card, grade, now, settingsIn, rng).due;
-}
-
-// 是否处于「已稳定」状态：由算法在到达最高档且最近两轮独立正确后设置。
-export function isVariantStable(state) {
-  return !!state && (state.status === 'stable' || state.status === 'mastered');
-}
-
-// 维度稳定的保守判据：最近两次有评分的复习连续独立正确，且每次复习时面对的间隔都 ≥ 7 天。
-export function isDimensionStable(state, settingsIn) {
-  if (!state) return false;
-  const settings = normalizeSettings(settingsIn);
-  if (state.status === 'mastered') return true;
-  const graded = (state.history || []).filter(h => h && h.grade !== 'skip');
-  if (graded.length < 2) return false;
-  const a = graded[graded.length - 2], b = graded[graded.length - 1];
-  return isIndependentGrade(a.grade) && isIndependentGrade(b.grade)
-    && Number(a.intervalDays) >= settings.stableMinIntervalDays
-    && Number(b.intervalDays) >= settings.stableMinIntervalDays
-    && Number(state.intervalDays) >= settings.stableMinIntervalDays
-    && ['review', 'stable', 'mastered'].includes(state.status);
-}
-
-// 「综合稳定候选」：默写维度在 ≥30 天间隔的测验中仍独立正确（不是单一魔法总分）。
-export function isComprehensiveCandidate(state, settingsIn) {
-  if (!state || state.type !== 'write') return false;
-  const settings = normalizeSettings(settingsIn);
-  if (state.status === 'mastered') return true;
-  const graded = (state.history || []).filter(h => h && h.grade !== 'skip');
-  if (!graded.length) return false;
-  const last = graded[graded.length - 1];
-  return isIndependentGrade(last.grade)
-    && Number(last.intervalDays) >= settings.comprehensiveCandidateDays
-    && ['review', 'stable'].includes(state.status)
-    && Number(state.intervalDays) >= settings.comprehensiveCandidateDays;
-}
-
-// 手动暂停：保留原调度位置，不进日常队列。
-export function suspendState(state, now) {
-  if (!state || state.status === 'suspended' || state.status === 'mastered') return state;
+  const today = studyDayKey(now);
   return {
-    ...cloneState(state), status: 'suspended', updatedAt: now,
-    pausedFrom: { status: state.status, due: state.due, step: state.step, intervalDays: state.intervalDays, stableSince: state.stableSince ?? null }
+    ...progress, status: 'review', phase: null, dictationPassed: true,
+    learnedDayKey: today, learnedAt: now, dictationAttempts: (progress.dictationAttempts || 0) + 1,
+    reviewStage: 0, currentIntervalDays: settings.intervals[0], dueDayKey: addDayKey(today, settings.intervals[0]),
+    reviewCount: 0, independentReviews: 0, lapseCount: 0, retryPending: false, lastGrade: null, stableSince: null, stableChecks: 0,
+    updatedAt: now
   };
 }
 
-// 手动标熟：不进日常队列，也不计入算法认定的「已稳定」以外的数据；可在详情页恢复。
-export function markMastered(state, now) {
-  if (!state) return state;
-  return {
-    ...cloneState(state), status: 'mastered', updatedAt: now, due: null,
-    pausedFrom: { status: state.status, due: state.due, step: state.step, intervalDays: state.intervalDays, stableSince: state.stableSince ?? null }
-  };
+// ---------- 新学轮次 ----------
+export function shuffle(list, rng = Math.random) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const r = Math.min(0.999999, Math.max(0, Number(rng()) || 0)); const j = Math.floor(r * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+export function inPlanScope(formula, settings) {
+  if (settings.planSubject && formula.subject !== settings.planSubject) return false;
+  if (settings.planChapter && formula.chapter !== settings.planChapter) return false;
+  return true;
+}
+export function batchCounts(batch, states) {
+  const ids = batch && Array.isArray(batch.formulaIds) ? batch.formulaIds : [];
+  const choicePending = [], dictationPending = [], done = [];
+  for (const id of ids) {
+    const p = states[id];
+    if (!p || p.engineVersion !== ENGINE_VERSION || p.batchId !== batch.id) continue;
+    if (p.dictationPassed) done.push(id);
+    else if (!p.choicePassed) choicePending.push(id);
+    else dictationPending.push(id);
+  }
+  return { choicePending, dictationPending, done, complete: ids.length > 0 && done.length === ids.length };
+}
+export function activeBatchFrom(activeBatch, states) {
+  if (!activeBatch || !Array.isArray(activeBatch.formulaIds)) return null;
+  const c = batchCounts(activeBatch, states);
+  return c.done.length === activeBatch.formulaIds.length ? null : activeBatch;
+}
+export function rawDueCount(states, formulas, now, settingsIn) {
+  const settings = normalizeSettings(settingsIn); const today = studyDayKey(now); const ids = new Set((formulas || []).filter(f => inPlanScope(f, settings)).map(f => f.id));
+  let n = 0;
+  for (const p of Object.values(states || {})) {
+    if (!p || p.engineVersion !== ENGINE_VERSION || !ids.has(p.id)) continue;
+    if (!['review', 'stable'].includes(p.status)) continue;
+    if (p.retryPending || (p.dueDayKey && p.dueDayKey <= today)) n++;
+  }
+  return n;
+}
+export function selectNewCandidates(formulas, states, now, settingsIn, rng = Math.random) {
+  const settings = normalizeSettings(settingsIn); const today = studyDayKey(now);
+  const learnedToday = Object.values(states || {}).filter(p => p && p.engineVersion === ENGINE_VERSION && p.dictationPassed && p.learnedDayKey === today).length;
+  const quota = Math.max(0, settings.dailyNewLimit - learnedToday);
+  if (!quota) return { candidates: [], paused: false, reason: '今日新学计划已完成' };
+  if (settings.pauseNewWhenBacklog && rawDueCount(states, formulas, now, settings) > settings.dailyReviewLimit) return { candidates: [], paused: true, reason: '到期复习超过每日上限，先清到期' };
+  const candidates = (formulas || []).filter(f => inPlanScope(f, settings) && !(states && states[f.id] && states[f.id].engineVersion === ENGINE_VERSION));
+  candidates.sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+  const ordered = settings.planOrder === 'random' ? shuffle(candidates, rng) : candidates;
+  const take = Math.min(quota, settings.roundSize, ordered.length);
+  return { candidates: ordered.slice(0, take), paused: false, reason: take ? '' : '当前范围内没有可学的新公式' };
+}
+export function startBatch(formulaIds, now, rng = Math.random) {
+  const r = Math.floor(Math.min(0.999999, Math.max(0, Number(rng()) || 0)) * 1679616);
+  return { id: 'b' + now.toString(36) + '-' + r.toString(36), createdAt: now, dayKey: studyDayKey(now), formulaIds: [...formulaIds], goal: formulaIds.length };
 }
 
-export function resumeState(state, now, settingsIn) {
-  if (!state) return state;
-  const settings = normalizeSettings(settingsIn);
-  const s = cloneState(state);
-  if (s.status === 'suspended') {
-    const p = s.pausedFrom;
-    if (p && ['learning', 'relearning', 'review', 'stable'].includes(p.status)) {
-      s.status = p.status; s.due = p.due; s.step = p.step; s.intervalDays = p.intervalDays;
-      s.stableSince = p.stableSince ?? null;
-    } else { s.status = 'review'; s.step = 0; s.intervalDays = settings.intervals[0]; s.due = addLocalDays(now, settings.intervals[0]); }
-    s.pausedFrom = null; s.updatedAt = now; return s;
+// ---------- 复习：次日首复；答对升档、模糊退一档、记错回最短档并当轮再默 ----------
+function randomInt(min, max, rng = Math.random) { const r = Math.min(0.999999, Math.max(0, Number(rng()) || 0)); return min + Math.floor(r * (max - min + 1)); }
+export function reviewGrade(progress, grade, now, settingsIn, rng = Math.random) {
+  if (!progress || progress.engineVersion !== ENGINE_VERSION) return progress;
+  if (!GRADES.includes(grade)) throw new Error('未知自评: ' + grade);
+  if (!['review', 'stable'].includes(progress.status)) return progress;
+  const settings = normalizeSettings(settingsIn); const intervals = settings.intervals; const last = intervals.length - 1;
+  const today = studyDayKey(now); const stage = Math.max(0, Math.min(last, Number.isInteger(progress.reviewStage) ? progress.reviewStage : 0));
+  if (grade === 'again') {
+    return { ...progress, status: 'review', reviewStage: 0, currentIntervalDays: intervals[0], dueDayKey: addDayKey(today, intervals[0]), retryPending: true, lapseCount: (progress.lapseCount || 0) + 1, stableSince: null, stableChecks: 0, lastGrade: grade, lastReviewDayKey: today, lastReviewAt: now, updatedAt: now };
   }
-  if (s.status === 'mastered') {
-    const lastIdx = settings.intervals.length - 1;
-    s.status = 'review'; s.step = lastIdx; s.intervalDays = settings.intervals[lastIdx];
-    s.due = addLocalDays(now, s.intervalDays); s.pausedFrom = null; s.updatedAt = now; return s;
+  const base = { ...progress, lastGrade: grade, lastReviewDayKey: today, lastReviewAt: now, updatedAt: now, reviewCount: (progress.reviewCount || 0) + 1, retryPending: false };
+  if (grade === 'hard') {
+    const nextStage = Math.max(0, stage - 1);
+    return { ...base, status: 'review', reviewStage: nextStage, currentIntervalDays: intervals[nextStage], dueDayKey: addDayKey(today, intervals[nextStage]), stableSince: null, stableChecks: 0 };
   }
-  return s;
+  // good：独立答对；已稳定则以 60–90 天抽检，复习最高档通过后稳定，否则升一档（不跳级）
+  base.independentReviews = (progress.independentReviews || 0) + 1;
+  if (progress.status === 'stable') {
+    const interval = randomInt(settings.stableMinDays, settings.stableMaxDays, rng);
+    return { ...base, status: 'stable', reviewStage: last, currentIntervalDays: interval, dueDayKey: addDayKey(today, interval), stableChecks: (progress.stableChecks || 0) + 1 };
+  }
+  if (stage >= last) {
+    const interval = randomInt(settings.stableMinDays, settings.stableMaxDays, rng);
+    return { ...base, status: 'stable', reviewStage: last, currentIntervalDays: interval, dueDayKey: addDayKey(today, interval), stableSince: progress.stableSince || now, stableChecks: 0 };
+  }
+  const nextStage = Math.min(last, stage + 1);
+  return { ...base, status: 'review', reviewStage: nextStage, currentIntervalDays: intervals[nextStage], dueDayKey: addDayKey(today, intervals[nextStage]) };
 }
 
-// 概览状态：是否已到期/正在等短测。
-export function isDue(state, now) {
-  return !!state && ['learning', 'relearning', 'review', 'stable'].includes(state.status)
-    && state.due != null && state.due <= now;
+export function clearRetry(progress, now, success = true) {
+  if (!progress || progress.engineVersion !== ENGINE_VERSION || !progress.retryPending) return progress;
+  return { ...progress, retryPending: !success, updatedAt: now };
 }
-export function isScheduled(state) {
-  return !!state && ['learning', 'relearning', 'review', 'stable'].includes(state.status) && state.due != null;
+export function isDue(progress, now = Date.now()) {
+  if (!progress || progress.engineVersion !== ENGINE_VERSION || !['review', 'stable'].includes(progress.status)) return false;
+  return !!progress.retryPending || (!!progress.dueDayKey && progress.dueDayKey <= studyDayKey(now));
+}
+export function buildReviewQueue(formulas, states, now, settingsIn) {
+  const settings = normalizeSettings(settingsIn); const today = studyDayKey(now); const fmap = new Map((formulas || []).map(f => [f.id, f]));
+  const due = [], retry = [];
+  for (const f of formulas || []) {
+    if (!inPlanScope(f, settings)) continue; const p = states ? states[f.id] : null;
+    if (!p || p.engineVersion !== ENGINE_VERSION || !['review', 'stable'].includes(p.status)) continue;
+    if (p.retryPending) retry.push({ formulaId: f.id, retry: true, progress: p });
+    else if (p.dueDayKey && p.dueDayKey <= today) due.push({ formulaId: f.id, retry: false, progress: p, order: Number(f.order) || 0 });
+  }
+  due.sort((a, b) => a.progress.dueDayKey.localeCompare(b.progress.dueDayKey) || a.order - b.order);
+  const limited = settings.dailyReviewLimit > 0 ? due.slice(0, settings.dailyReviewLimit) : [];
+  const ids = new Set(limited.map(x => x.formulaId));
+  return limited.concat(retry.filter(x => !ids.has(x.formulaId) && fmap.has(x.formulaId)));
+}
+export function dueReviewSummary(states, formulas, now, settingsIn) {
+  const settings = normalizeSettings(settingsIn); const today = studyDayKey(now); const ids = new Set((formulas || []).filter(f => inPlanScope(f, settings)).map(f => f.id));
+  let due = 0, retry = 0;
+  for (const p of Object.values(states || {})) {
+    if (!p || p.engineVersion !== ENGINE_VERSION || !ids.has(p.id) || !['review', 'stable'].includes(p.status)) continue;
+    if (p.retryPending) retry++; else if (p.dueDayKey && p.dueDayKey <= today) due++;
+  }
+  return { due, retry, total: due + retry };
+}
+
+export function suspendProgress(progress, now) {
+  if (!progress || progress.engineVersion !== ENGINE_VERSION || ['suspended', 'mastered'].includes(progress.status)) return progress;
+  return { ...progress, status: 'suspended', updatedAt: now, pausedFrom: { status: progress.status, dueDayKey: progress.dueDayKey, reviewStage: progress.reviewStage, currentIntervalDays: progress.currentIntervalDays, retryPending: progress.retryPending, stableSince: progress.stableSince, stableChecks: progress.stableChecks, phase: progress.phase, batchId: progress.batchId } };
+}
+export function markMastered(progress, now) {
+  if (!progress || progress.engineVersion !== ENGINE_VERSION) return progress;
+  return { ...progress, status: 'mastered', dueDayKey: null, retryPending: false, updatedAt: now, pausedFrom: { status: progress.status, dueDayKey: progress.dueDayKey, reviewStage: progress.reviewStage, currentIntervalDays: progress.currentIntervalDays, retryPending: progress.retryPending, stableSince: progress.stableSince, stableChecks: progress.stableChecks, phase: progress.phase, batchId: progress.batchId } };
+}
+export function resumeProgress(progress, now, settingsIn) {
+  if (!progress || progress.engineVersion !== ENGINE_VERSION) return progress;
+  const settings = normalizeSettings(settingsIn); const p = { ...progress, updatedAt: now };
+  if (p.status === 'suspended') {
+    const from = p.pausedFrom || {};
+    if (from.status === 'learning') { p.status = 'learning'; p.phase = from.phase || 'choice'; p.batchId = from.batchId || null; return p; }
+    if (['review', 'stable'].includes(from.status)) { p.status = from.status; p.dueDayKey = from.dueDayKey; p.reviewStage = from.reviewStage; p.currentIntervalDays = from.currentIntervalDays; p.retryPending = !!from.retryPending; p.stableSince = from.stableSince ?? null; p.stableChecks = from.stableChecks || 0; return p; }
+    p.status = 'review'; p.reviewStage = 0; p.currentIntervalDays = settings.intervals[0]; p.dueDayKey = addDayKey(studyDayKey(now), settings.intervals[0]); return p;
+  }
+  if (p.status === 'mastered') { p.status = 'review'; p.dueDayKey = addDayKey(studyDayKey(now), settings.intervals[0]); p.reviewStage = 0; p.currentIntervalDays = settings.intervals[0]; return p; }
+  return p;
+}
+
+// ---------- 四选一题目 ----------
+export function nextQuestionKind(progress) { return ((progress && progress.choiceAttempts) || 0) % 2 === 0 ? 'formula2name' : 'name2formula'; }
+export function buildChoiceQuestion(target, formulas, kind, rng = Math.random) {
+  const all = (formulas || []).filter(f => f && f.id !== target.id && f.latex && f.title);
+  const norm = s => String(s || '').replace(/\s+/g, '');
+  const seen = new Set(kind === 'formula2name' ? [target.title] : [norm(target.latex)]);
+  const pick = (list, n) => { const out = []; for (const f of shuffle(list, rng)) { if (out.length >= n) break; const key = kind === 'formula2name' ? f.title : norm(f.latex); if (!key || seen.has(key)) continue; seen.add(key); out.push(f); } return out; };
+  const sameChapter = all.filter(f => f.subject === target.subject && f.chapter === target.chapter);
+  const sameSubject = all.filter(f => f.subject === target.subject && f.chapter !== target.chapter);
+  let distract = pick(sameChapter, 3);
+  if (distract.length < 3) distract = distract.concat(pick(sameSubject, 3 - distract.length));
+  if (distract.length < 3) distract = distract.concat(pick(all, 3 - distract.length));
+  const items = [{ id: target.id, correct: true, formula: target }, ...distract.map(f => ({ id: f.id, correct: false, formula: f }))];
+  const options = shuffle(items, rng).map(o => ({ id: o.id, correct: o.correct, text: kind === 'formula2name' ? o.formula.title : o.formula.latex, latex: kind === 'formula2name' ? null : o.formula.latex }));
+  return { kind, targetId: target.id, promptTitle: target.title, promptLatex: target.latex, promptSubject: target.subject, promptChapter: target.chapter, options, correctId: target.id };
 }

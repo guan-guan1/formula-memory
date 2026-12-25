@@ -2,6 +2,7 @@
 import { normalizeSettings } from './srs.js';
 
 export const AUDIT_LABEL = Object.freeze({ checked: '已核对资料', pending: '待复核', draft: '草稿' });
+export const ENRICH_LABEL = Object.freeze({ deep: '精讲已补', basic: '基础条目', pending: '待补全' });
 
 export function toList(v) {
   if (Array.isArray(v)) return v.map(x => String(x ?? '').trim()).filter(Boolean);
@@ -21,6 +22,7 @@ export function makeId(prefix = 'U') {
 const FIELD_DEFAULTS = {
   aliases: [], subject: '未分类', course: '', chapter: '', section: '', tags: [], acceptedLatex: [],
   symbols: '', conditions: '', derivation: '', commonMistakes: '', example: '', source: '',
+  intuition: '', equivNotes: '', memoryTip: '', related: [], enrichmentLevel: 'basic',
   auditStatus: 'pending', highRisk: false, isSeed: false
 };
 
@@ -73,6 +75,9 @@ export function normalizeFormula(input, opts = {}) {
     symbols: String(raw.symbols ?? '').trim(), conditions,
     derivation: String(raw.derivation ?? '').trim(), commonMistakes: String(raw.commonMistakes ?? '').trim(),
     example: String(raw.example ?? '').trim(), source,
+    intuition: String(raw.intuition ?? '').trim(), equivNotes: String(raw.equivNotes ?? '').trim(),
+    memoryTip: String(raw.memoryTip ?? '').trim(), related: toList(raw.related),
+    enrichmentLevel: ['deep', 'basic', 'pending'].includes(raw.enrichmentLevel) ? raw.enrichmentLevel : ((String(raw.intuition ?? '').trim() || String(raw.memoryTip ?? '').trim()) ? 'basic' : 'pending'),
     auditStatus, highRisk: toBool(raw.highRisk),
     version: Math.max(1, Math.round(Number(raw.version) || 1)),
     order: Number.isFinite(Number(raw.order)) ? Number(raw.order) : (Number(opts.order) || 100000),
@@ -95,11 +100,14 @@ export function parseJsonImport(text, opts = {}) {
   else if (raw && typeof raw === 'object' && raw.kind === 'backup') {
     isBackup = true; kind = 'backup';
     if (raw.app !== 'formula-memory') errors.push('备份来源标识不匹配（app 应为 formula-memory）');
-    if (Number(raw.schemaVersion) > 1) errors.push('备份版本高于当前支持版本，无法安全恢复');
+    if (Number(raw.schemaVersion) > 2) errors.push('备份版本高于当前支持版本，无法安全恢复');
     if (!Array.isArray(raw.formulas)) errors.push('备份缺少 formulas 数组');
     if (raw.states && typeof raw.states !== 'object' && !Array.isArray(raw.states)) errors.push('备份的 states 格式无效');
     if (raw.logs && !Array.isArray(raw.logs)) errors.push('备份的 logs 格式无效');
     if (raw.mistakes && !Array.isArray(raw.mistakes)) errors.push('备份的 mistakes 格式无效');
+    if (raw.notes && (typeof raw.notes !== 'object' || Array.isArray(raw.notes))) errors.push('备份的 notes 格式无效');
+    if (raw.feedback && !Array.isArray(raw.feedback)) errors.push('备份的 feedback 格式无效');
+    if (raw.activeBatch != null && (typeof raw.activeBatch !== 'object' || !Array.isArray(raw.activeBatch.formulaIds))) errors.push('备份的 activeBatch 格式无效');
     list = Array.isArray(raw.formulas) ? raw.formulas : [];
   } else if (raw && typeof raw === 'object' && Array.isArray(raw.formulas)) {
     kind = 'formulas'; list = raw.formulas;
@@ -122,7 +130,10 @@ export function parseJsonImport(text, opts = {}) {
       settings: normalizeSettings(raw.settings || {}),
       states: raw.states && typeof raw.states === 'object' ? (Array.isArray(raw.states) ? Object.fromEntries(raw.states.filter(s => s && s.id).map(s => [s.id, s])) : raw.states) : {},
       logs: Array.isArray(raw.logs) ? raw.logs : [],
-      mistakes: Array.isArray(raw.mistakes) ? raw.mistakes : []
+      mistakes: Array.isArray(raw.mistakes) ? raw.mistakes : [],
+      notes: raw.notes && typeof raw.notes === 'object' ? raw.notes : {},
+      feedback: Array.isArray(raw.feedback) ? raw.feedback : [],
+      activeBatch: raw.activeBatch && typeof raw.activeBatch === 'object' && Array.isArray(raw.activeBatch.formulaIds) ? raw.activeBatch : null
     };
     return { ok: true, kind, formulas: backup.formulas, backup, errors, warnings };
   }
@@ -137,14 +148,14 @@ export function formulasToMarkdown(formulas) {
     const meta = [
       ['id', f.id], ['subject', f.subject], ['course', f.course], ['chapter', f.chapter], ['section', f.section],
       ['tags', (f.tags || []).join(', ')], ['aliases', (f.aliases || []).join(', ')], ['highRisk', f.highRisk ? 'true' : 'false'],
-      ['auditStatus', f.auditStatus || 'pending'], ['version', f.version || 1], ['source', f.source || '']
+      ['auditStatus', f.auditStatus || 'pending'], ['version', f.version || 1], ['source', f.source || ''], ['enrichmentLevel', f.enrichmentLevel || 'basic']
     ];
     for (const [k, v] of meta) out.push('- ' + k + ': ' + escMeta(v));
     out.push('', '$$', f.latex, '$$', '');
     const section = (title, value) => { out.push('### ' + title, String(value ?? '').trim(), ''); };
     section('等价形式', (f.acceptedLatex || []).filter(x => x !== f.latex).map(x => '- ' + escMeta(x)).join('\n'));
-    section('适用条件', f.conditions); section('符号与单位', f.symbols); section('推导要点', f.derivation);
-    section('常见错误', f.commonMistakes); section('例题', f.example);
+    section('适用条件', f.conditions); section('符号与单位', f.symbols); section('直观理解', f.intuition); section('等价说明', f.equivNotes);
+    section('推导要点', f.derivation); section('常见错误', f.commonMistakes); section('例题', f.example); section('记忆线索', f.memoryTip); section('关联公式', (f.related || []).join(', '));
   }
   return out.join('\n');
 }
@@ -191,7 +202,8 @@ export function parseMarkdownImport(text, opts = {}) {
       tags: meta.tags, aliases: meta.aliases, highRisk: meta.highRisk, auditStatus: meta.auditStatus, version: meta.version, source: meta.source,
       latex: r.latex, acceptedLatex: accepted,
       conditions: s['适用条件'] || s['成立条件'] || '', symbols: s['符号与单位'] || s['符号说明'] || s['变量说明'] || '',
-      derivation: s['推导要点'] || s['推导'] || '', commonMistakes: s['常见错误'] || '', example: s['例题'] || ''
+      derivation: s['推导要点'] || s['推导'] || '', commonMistakes: s['常见错误'] || '', example: s['例题'] || '',
+      intuition: s['直观理解'] || '', equivNotes: s['等价说明'] || '', memoryTip: s['记忆线索'] || '', related: s['关联公式'] || '', enrichmentLevel: meta.enrichmentLevel
     };
     const res = normalizeFormula(item, { ...opts, order: 100000 + i });
     if (res.warnings.length) warnings.push('第 ' + (i + 1) + ' 条：' + res.warnings.join('；'));
