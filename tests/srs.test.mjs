@@ -183,3 +183,35 @@ test('设置归一化：兼容旧字段、间隔去重升序、稳定区间合�
   assert.equal(srs.normalizeSettings({ reminderTime: '25:00' }).reminderTime, '20:00');
   assert.equal(srs.normalizeSettings({ intervals: [1] }).intervals.length, 7);
 });
+
+
+test('新学自评与看答案：只有选对且记住了才计独立正确，错误/模糊/不认识/看答案都归零', () => {
+  let p = srs.newLearningProgress('a', at(25, 10), 'b1');
+  p = srs.recordChoiceOutcome(p, { correct: true, rating: 'remembered' }, at(25, 10));
+  assert.equal(p.streak, 1); assert.equal(p.choiceAttempts, 1); assert.equal(p.choiceCorrect, 1); assert.equal(p.choiceRemembered, 1); assert.equal(p.choiceReveals, 0);
+  p = srs.recordChoiceOutcome(p, { correct: true, rating: 'fuzzy' }, at(25, 10));
+  assert.equal(p.streak, 0); assert.equal(p.choicePassed, false); assert.equal(p.choiceAttempts, 2); assert.equal(p.choiceCorrect, 2); assert.equal(p.choiceRemembered, 1);
+  p = srs.recordChoiceOutcome(p, { correct: true, rating: 'remembered' }, at(25, 10));
+  p = srs.recordChoiceOutcome(p, { correct: true, rating: 'remembered' }, at(25, 10));
+  p = srs.recordChoiceOutcome(p, { correct: true, rating: 'remembered' }, at(25, 10));
+  p = srs.recordChoiceOutcome(p, { correct: true, rating: 'remembered' }, at(25, 10));
+  assert.equal(p.streak, 4); assert.equal(p.choicePassed, true); assert.equal(p.phase, 'waiting_dictation');
+  let q = srs.newLearningProgress('b', at(25, 10), 'b1');
+  q = srs.recordChoiceOutcome(q, { correct: false, rating: 'remembered', revealed: false }, at(25, 10));
+  assert.equal(q.streak, 0); assert.equal(q.choicePassed, false); assert.equal(q.choiceCorrect, 0); assert.equal(q.choiceRemembered, 0);
+  q = srs.recordChoiceOutcome(q, { correct: true, rating: 'remembered', revealed: true }, at(25, 10));
+  assert.equal(q.streak, 0); assert.equal(q.choiceAttempts, 1); assert.equal(q.choiceCorrect, 0); assert.equal(q.choiceReveals, 1); assert.equal(q.choiceRemembered, 0);
+  q = srs.recordChoiceOutcome(q, { correct: true, rating: 'unknown' }, at(25, 10));
+  assert.equal(q.streak, 0); assert.equal(q.choiceAttempts, 2); assert.equal(q.choiceCorrect, 1); assert.equal(q.choiceRemembered, 0);
+});
+
+test('阅读专用概念条目不进入新学与复习队列，也不作为四选一干扰项', () => {
+  const formulas = [f('a', { title: 'alpha', latex: 'a=1' }), f('b', { title: 'beta', latex: 'b=2' }), f('c', { title: 'gamma', latex: 'c=3' }), f('d', { title: 'delta', latex: 'd=4' }), { ...f('z'), title: '仅阅读', latex: 'z=9', quizEnabled: false }];
+  const cand = srs.selectNewCandidates(formulas, {}, at(25, 10), settings).candidates.map(x => x.id);
+  assert.equal(cand.includes('z'), false);
+  const pz = { ...srs.newLearningProgress('z', at(25, 9), 'b1'), status: 'review', choicePassed: true, dictationPassed: true, learnedDayKey: '2026-12-24', dueDayKey: '2026-12-25', reviewStage: 0, currentIntervalDays: 1 };
+  assert.equal(srs.buildReviewQueue(formulas, { z: pz }, at(25, 10), settings).length, 0);
+  const q = srs.buildChoiceQuestion(formulas[0], formulas, 'name2formula', () => 0.2);
+  assert.equal(q.options.some(o => o.id === 'z'), false);
+  assert.equal(q.options.length, 4);
+});

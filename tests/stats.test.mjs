@@ -64,3 +64,18 @@ test('今日只显示今日统计，昨日答对不混入今日正确率', () =>
   assert.equal(s.today.choice.attempts, 0); assert.equal(s.today.count, 0); assert.equal(s.streakDays, 1);
   assert.equal(s.d7.choice.attempts, 1); assert.equal(s.d7.choiceAccuracy, 100);
 });
+
+
+test('新学自评与看答案单独统计，看答案不混入四选一作答次数', () => {
+  const rated = [
+    log(at(25, 11), 'choice', { correct: true, rating: 'remembered', revealed: false }),
+    log(at(25, 11, 1), 'choice', { correct: true, rating: 'fuzzy', revealed: false }),
+    log(at(25, 11, 2), 'choice', { correct: false, rating: 'unknown', revealed: false }),
+    log(at(25, 11, 3), 'choice_reveal', { correct: false, rating: 'remembered', revealed: true, selectedId: null })
+  ];
+  const s = computeStats({ formulas: fs, states: {}, logs: rated, settings: normalizeSettings({}) }, at(25, 20));
+  assert.equal(s.today.choice.attempts, 3); assert.equal(s.today.choice.correct, 2); assert.equal(s.today.choiceAccuracy, 67);
+  assert.equal(s.today.choiceReveals, 1);
+  assert.deepEqual(s.today.selfRatings, { remembered: 2, fuzzy: 1, unknown: 1 });
+  assert.equal(s.today.choice.remembered, 1);
+});

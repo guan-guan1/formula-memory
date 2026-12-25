@@ -78,6 +78,7 @@ export function normalizeFormula(input, opts = {}) {
     intuition: String(raw.intuition ?? '').trim(), equivNotes: String(raw.equivNotes ?? '').trim(),
     memoryTip: String(raw.memoryTip ?? '').trim(), related: toList(raw.related),
     enrichmentLevel: ['deep', 'basic', 'pending'].includes(raw.enrichmentLevel) ? raw.enrichmentLevel : ((String(raw.intuition ?? '').trim() || String(raw.memoryTip ?? '').trim()) ? 'basic' : 'pending'),
+    quizEnabled: raw.quizEnabled !== false,
     auditStatus, highRisk: toBool(raw.highRisk),
     version: Math.max(1, Math.round(Number(raw.version) || 1)),
     order: Number.isFinite(Number(raw.order)) ? Number(raw.order) : (Number(opts.order) || 100000),

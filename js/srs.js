@@ -33,6 +33,8 @@ export const STATUS_LABEL = Object.freeze({
   learning: '新学中', review: '复习中', stable: '已稳定', suspended: '已暂停', mastered: '已标熟'
 });
 export const QUESTION_LABEL = Object.freeze({ formula2name: '看公式，选名称', name2formula: '看名称，选公式' });
+export const SELF_RATINGS = Object.freeze(['remembered', 'fuzzy', 'unknown']);
+export const SELF_RATING_LABEL = Object.freeze({ remembered: '记住了', fuzzy: '模糊', unknown: '不认识' });
 export const ERROR_TYPES = Object.freeze(['符号', '系数', '指数', '条件', '单位', '概念', '计算', '其他']);
 
 export function clampInt(v, lo, hi, fallback) {
@@ -94,7 +96,9 @@ export function newLearningProgress(formulaId, now, batchId) {
     id: formulaId, engineVersion: ENGINE_VERSION, status: 'learning', phase: 'choice',
     batchId: batchId || null, streak: 0, choicePassed: false,
     introducedAt: now, introducedDayKey: studyDayKey(now),
-    choiceAttempts: 0, choiceCorrect: 0, dictationPassed: false, dictationAttempts: 0, dictationMisses: 0,
+    choiceAttempts: 0, choiceCorrect: 0, choiceReveals: 0, choiceRemembered: 0,
+    lastChoiceCorrect: null, lastChoiceRating: null, lastChoiceAt: null,
+    dictationPassed: false, dictationAttempts: 0, dictationMisses: 0,
     learnedDayKey: null, learnedAt: null, dueDayKey: null, reviewStage: -1, currentIntervalDays: 0,
     reviewCount: 0, independentReviews: 0, lapseCount: 0, retryPending: false,
     lastReviewAt: null, lastReviewDayKey: null, lastGrade: null, stableSince: null, stableChecks: 0,
@@ -102,13 +106,40 @@ export function newLearningProgress(formulaId, now, batchId) {
   };
 }
 
-export function recordChoice(progress, correct, now) {
+// 新学一次「提交 → 详解 → 自评」的完整结算。
+// outcome: { correct, rating: remembered|fuzzy|unknown, revealed }
+// 只有「自己选对，并且自评记住了」才算独立记住：连续 4 次并通过整轮默写才算学会一条。
+// 选错、看答案、模糊或不认识都会打断当前条的连续计数，稍后重新出现。
+export function recordChoiceOutcome(progress, outcome, now) {
   if (!progress || progress.engineVersion !== ENGINE_VERSION || progress.status !== 'learning') return progress;
   const p = { ...progress, updatedAt: now };
-  p.choiceAttempts = (p.choiceAttempts || 0) + 1;
-  if (correct) { p.choiceCorrect = (p.choiceCorrect || 0) + 1; p.streak = Math.min(CHOICE_STREAK_GOAL, (p.streak || 0) + 1); if (p.streak >= CHOICE_STREAK_GOAL) { p.choicePassed = true; p.phase = 'waiting_dictation'; } }
-  else { p.streak = 0; p.choicePassed = false; p.phase = 'choice'; }
+  const o = outcome && typeof outcome === 'object' ? outcome : {};
+  const revealed = !!o.revealed;
+  const correct = !revealed && !!o.correct;
+  const rating = SELF_RATINGS.includes(o.rating) ? o.rating : 'unknown';
+  if (revealed) {
+    p.choiceReveals = (p.choiceReveals || 0) + 1;
+  } else {
+    p.choiceAttempts = (p.choiceAttempts || 0) + 1;
+    if (correct) p.choiceCorrect = (p.choiceCorrect || 0) + 1;
+  }
+  p.lastChoiceCorrect = correct;
+  p.lastChoiceRating = rating;
+  p.lastChoiceAt = now;
+  const independent = correct && rating === 'remembered';
+  if (independent) {
+    p.choiceRemembered = (p.choiceRemembered || 0) + 1;
+    p.streak = Math.min(CHOICE_STREAK_GOAL, (p.streak || 0) + 1);
+    if (p.streak >= CHOICE_STREAK_GOAL) { p.choicePassed = true; p.phase = 'waiting_dictation'; }
+  } else {
+    p.streak = 0; p.choicePassed = false; p.phase = 'choice';
+  }
   return p;
+}
+
+// 兼容旧调用：答对且自评记住了才计独立正确；答错等同不认识。
+export function recordChoice(progress, correct, now) {
+  return recordChoiceOutcome(progress, { correct: !!correct, rating: correct ? 'remembered' : 'unknown', revealed: false }, now);
 }
 
 export function recordDictationWrong(progress, now) {
@@ -136,6 +167,7 @@ export function shuffle(list, rng = Math.random) {
   return a;
 }
 export function inPlanScope(formula, settings) {
+  if (!formula || formula.quizEnabled === false) return false;
   if (settings.planSubject && formula.subject !== settings.planSubject) return false;
   if (settings.planChapter && formula.chapter !== settings.planChapter) return false;
   return true;
@@ -270,7 +302,7 @@ export function resumeProgress(progress, now, settingsIn) {
 // ---------- 四选一题目 ----------
 export function nextQuestionKind(progress) { return ((progress && progress.choiceAttempts) || 0) % 2 === 0 ? 'formula2name' : 'name2formula'; }
 export function buildChoiceQuestion(target, formulas, kind, rng = Math.random) {
-  const all = (formulas || []).filter(f => f && f.id !== target.id && f.latex && f.title);
+  const all = (formulas || []).filter(f => f && f.id !== target.id && f.latex && f.title && f.quizEnabled !== false);
   const norm = s => String(s || '').replace(/\s+/g, '');
   const seen = new Set(kind === 'formula2name' ? [target.title] : [norm(target.latex)]);
   const pick = (list, n) => { const out = []; for (const f of shuffle(list, rng)) { if (out.length >= n) break; const key = kind === 'formula2name' ? f.title : norm(f.latex); if (!key || seen.has(key)) continue; seen.add(key); out.push(f); } return out; };

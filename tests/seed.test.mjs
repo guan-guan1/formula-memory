@@ -6,7 +6,7 @@ import { missingSeedIds, planSeedContentUpdate } from '../js/db.js';
 test('内置种子：三科共 202 条、ID 唯一、必填元数据齐全', () => {
   assert.equal(SEED_FORMULAS.length, 202);
   assert.equal(SEED_META.count, 202);
-  assert.equal(SEED_META.seedVersion, '2026-12-25.3');
+  assert.equal(SEED_META.seedVersion, '2026-12-25.4');
   assert.equal(new Set(SEED_FORMULAS.map(f => f.id)).size, 202);
   assert.deepEqual(SEED_FORMULAS.map(f => f.order), Array.from({ length: 202 }, (_, i) => i));
   const counts = {};
@@ -33,6 +33,21 @@ test('内置种子：三科共 202 条、ID 唯一、必填元数据齐全', () 
   assert.equal(spring.latex, '\\omega=\\sqrt{\\dfrac{k}{m}}');
   assert.ok(spring.conditions.includes('弹簧振子') && spring.conditions.includes('不适用'));
   assert.equal(SEED_FORMULAS.find(f => f.id === 'F9-24').title, '复摆的圆频率');
+  // 本轮全库名式核对：反馈涉及的公式与概念条目
+  const byId = id => SEED_FORMULAS.find(f => f.id === id);
+  assert.equal(byId('F9-12').quizEnabled, false);
+  assert.equal(SEED_FORMULAS.filter(f => f.quizEnabled === false).length, 1);
+  assert.equal(byId('F9-25').latex.includes('[\\omega A\\sin'), false);
+  assert.ok(byId('F9-25').latex.includes('\\sin^{2}'));
+  assert.equal(byId('F9-22').title, '复摆的小角振动微分方程');
+  assert.equal(byId('F9-40').title, '拍频与拍周期');
+  assert.equal(byId('F10-24').latex.includes('\\dfrac{A_{0}r_{0}}{r}'), true);
+  assert.equal(byId('F10-33').latex.includes('2A\\cos'), true);
+  assert.equal(byId('F11-28').latex.includes('\\begin{cases}'), true);
+  assert.equal(byId('F13-52').title, '熵的定义式');
+  assert.equal(byId('F14-36').latex, 'E^{2}=E_{0}^{2}+p^{2}c^{2}');
+  assert.ok(byId('F14-37').latex.includes('E=h\\nu'));
+  for (const f of SEED_FORMULAS) assert.equal(f.quizEnabled !== false || f.id === 'F9-12', true);
 });
 
 test('种子内容更新：仅替换未被用户改过的内置条目，保留用户自建/已改与状态', () => {
@@ -43,7 +58,7 @@ test('种子内容更新：仅替换未被用户改过的内置条目，保留�
   assert.equal(additions.length, 0);
   assert.equal(updates.length, 1);
   assert.equal(updates.some(f => f.id === old[0].id), false);
-  assert.equal(updates.find(f => f.id === 'F9-42').title, '无阻尼 LC 电磁振荡的振荡方程');
+  assert.equal(updates.find(f => f.id === 'F9-42').title, '无阻尼 LC 电磁振荡的电荷振荡方程');
 });
 
 test('增量种子迁移：只返回本地缺失的 id，不覆盖同 id 的已有公式', () => {

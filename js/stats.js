@@ -4,10 +4,14 @@ import { studyDayKey, addDayKey, daysBetweenKeys, dueReviewSummary, normalizeSet
 export function pct(n, d) { return d > 0 ? Math.round((n / d) * 100) : null; }
 
 function aggregate(logs) {
-  const out = { choice: { attempts: 0, correct: 0 }, dictation: { attempts: 0, correct: 0, wrong: 0 }, review: { total: 0, good: 0, hard: 0, again: 0 }, retry: { total: 0, correct: 0 }, minutes: 0, count: logs.length };
+  const out = { choice: { attempts: 0, correct: 0, remembered: 0, fuzzy: 0, unknown: 0 }, choiceReveals: 0, selfRatings: { remembered: 0, fuzzy: 0, unknown: 0 }, dictation: { attempts: 0, correct: 0, wrong: 0 }, review: { total: 0, good: 0, hard: 0, again: 0 }, retry: { total: 0, correct: 0 }, minutes: 0, count: logs.length };
   for (const l of logs) {
     if (l.elapsedMs > 0) out.minutes += l.elapsedMs / 60000;
-    if (l.kind === 'choice') { out.choice.attempts++; if (l.correct) out.choice.correct++; }
+    if (l.kind === 'choice') {
+      out.choice.attempts++; if (l.correct) out.choice.correct++;
+      if (['remembered', 'fuzzy', 'unknown'].includes(l.rating)) { out.selfRatings[l.rating]++; if (l.rating === 'remembered' && l.correct) out.choice.remembered++; else if (l.rating === 'fuzzy') out.choice.fuzzy++; else if (l.rating === 'unknown' || !l.correct) out.choice.unknown++; }
+    }
+    else if (l.kind === 'choice_reveal') { out.choiceReveals++; if (['remembered', 'fuzzy', 'unknown'].includes(l.rating)) out.selfRatings[l.rating]++; }
     else if (l.kind === 'dictation') { out.dictation.attempts++; if (l.correct) out.dictation.correct++; else out.dictation.wrong++; }
     else if (l.kind === 'review') { out.review.total++; if (['good', 'hard', 'again'].includes(l.grade)) out.review[l.grade]++; }
     else if (l.kind === 'retry') { out.retry.total++; if (l.correct) out.retry.correct++; }
@@ -67,7 +71,7 @@ export function computeStats(data, now = Date.now()) {
 
   return {
     dayKey: today, settings,
-    today: { count: aggToday.count, minutes: aggToday.minutes, choice: aggToday.choice, choiceAccuracy: pct(aggToday.choice.correct, aggToday.choice.attempts), dictation: aggToday.dictation, dictationWrongRate: pct(aggToday.dictation.wrong, aggToday.dictation.attempts), review: aggToday.review, reviewPassRate: pct(aggToday.review.good, aggToday.review.total), newLearned: learnedToday },
+    today: { count: aggToday.count, minutes: aggToday.minutes, choice: aggToday.choice, choiceReveals: aggToday.choiceReveals, selfRatings: aggToday.selfRatings, choiceAccuracy: pct(aggToday.choice.correct, aggToday.choice.attempts), dictation: aggToday.dictation, dictationWrongRate: pct(aggToday.dictation.wrong, aggToday.dictation.attempts), review: aggToday.review, reviewPassRate: pct(aggToday.review.good, aggToday.review.total), newLearned: learnedToday },
     d7: { ...agg7, choiceAccuracy: pct(agg7.choice.correct, agg7.choice.attempts), dictationWrongRate: pct(agg7.dictation.wrong, agg7.dictation.attempts), reviewPassRate: pct(agg7.review.good, agg7.review.total) },
     d30: { ...agg30, choiceAccuracy: pct(agg30.choice.correct, agg30.choice.attempts), dictationWrongRate: pct(agg30.dictation.wrong, agg30.dictation.attempts), reviewPassRate: pct(agg30.review.good, agg30.review.total) },
     all: { ...aggAll, choiceAccuracy: pct(aggAll.choice.correct, aggAll.choice.attempts), dictationWrongRate: pct(aggAll.dictation.wrong, aggAll.dictation.attempts), reviewPassRate: pct(aggAll.review.good, aggAll.review.total) },

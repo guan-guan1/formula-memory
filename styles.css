@@ -499,3 +499,58 @@ option{background:#18211e;color:var(--ink)}
 .study-main{max-width:700px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important;scroll-behavior:auto !important}}
+
+/* ================= 反馈优化：公式横向滚动、新学详解与克制动效 ================= */
+.prompt-math,.q-option-math,.math-hero,.equiv-math,.fc-math,.mc-math,.latex-preview,.answer-equiv,.choice-answer .math-hero{
+  display:block;overflow-x:auto;overflow-y:hidden;text-align:left;
+  -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
+  scrollbar-width:thin;scrollbar-color:rgba(214,163,86,.45) transparent;
+}
+.prompt-math>.math-block,.q-option-math>.math-block,.math-hero>.math-block,.equiv-math>.math-block,.fc-math>.math-block,.mc-math>.math-block,.latex-preview>.math-block,.answer-equiv .math-block{
+  display:block;width:max-content;min-width:100%;max-width:none;margin:0;padding-inline:2px;box-sizing:border-box;text-align:center;
+}
+.prompt-math.is-scrollable,.q-option-math.is-scrollable,.math-hero.is-scrollable,.equiv-math.is-scrollable,.fc-math.is-scrollable,.mc-math.is-scrollable,.latex-preview.is-scrollable{outline:none}
+.prompt-math.is-scrollable:focus-visible{box-shadow:0 0 0 2px rgba(214,163,86,.35)}
+.q-option-math{width:100%;max-width:100%}
+.q-option-math .katex-display{margin:.25em 0}
+.prompt-math .katex-display,.math-hero .katex-display{margin:.25em 0}
+
+/* 选择阶段「看答案」 */
+.look-answer-row{display:flex;flex-direction:column;align-items:center;gap:7px;margin-top:15px}
+.look-answer-row .btn{min-height:40px}
+.look-answer-hint{font-size:11.8px;line-height:1.65;color:var(--ink-3,#9aa39d);text-align:center;max-width:330px}
+
+/* 作答后的公式详解 */
+.choice-detail-card{padding-top:18px}
+.detail-result{display:flex;gap:11px;align-items:flex-start;padding:12px 13px;border-radius:15px;margin-bottom:14px;border:1px solid var(--line)}
+.detail-result>svg{flex:0 0 auto;margin-top:2px}
+.detail-result.ok{background:rgba(61,143,120,.13);border-color:rgba(127,210,184,.32);color:#d9f2e9}
+.detail-result.warn{background:rgba(214,163,86,.11);border-color:rgba(214,163,86,.32);color:#f3ddb6}
+.detail-result.neutral{background:rgba(255,255,255,.04);border-color:var(--line);color:var(--ink-2)}
+.detail-result b{display:block;font-size:14.5px;font-weight:600;margin-bottom:3px}
+.detail-result span{display:block;font-size:12.2px;line-height:1.72;color:rgba(236,233,223,.74)}
+.answer-title{font-size:22px;line-height:1.4;font-weight:600;color:var(--ink);margin:2px 0 10px;text-align:center;letter-spacing:.01em}
+.choice-answer.answer-card{margin-top:0}
+.choice-rate{margin-top:18px;border-top:1px solid var(--line);padding-top:15px}
+.choice-rate .sr-buttons .btn.big{min-height:88px}
+.sr-note{margin:11px 2px 0;font-size:11.8px;line-height:1.7;color:var(--ink-3,#9aa39d);text-align:center}
+.return-study{margin:4px 0 18px;padding:14px;border:1px dashed rgba(127,210,184,.28);border-radius:15px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;background:rgba(61,143,120,.06)}
+.return-study .btn{width:100%}
+
+/* 克制的触控反馈与转场 */
+.q-option,.btn,.nav-btn,.daily-card,.icon-btn{-webkit-tap-highlight-color:transparent}
+.q-option{transition:transform .13s ease,border-color .15s ease,background .15s ease,opacity .2s ease}
+.q-option:active:not(:disabled),.btn:active:not(:disabled),.nav-btn:active{transform:scale(.975)}
+.btn:active:not(:disabled){filter:brightness(1.06)}
+.q-card{animation:shiyi-rise .22s ease both}
+.answer-card,.detail-result{animation:shiyi-rise .2s ease both}
+.learning .bar i,.study-progress .bar i,.bar i{transition:width .32s ease}
+.toast.show{animation:shiyi-toast .2s ease both}
+@keyframes shiyi-rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes shiyi-toast{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes shiyi-pulse{0%{transform:scale(1)}45%{transform:scale(1.04)}100%{transform:scale(1)}}
+.detail-result.ok,.detail-result.warn{animation:shiyi-rise .22s ease both,shiyi-pulse .34s ease .18s both}
+.rate-choice .btn:active{transform:scale(.96)}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+}

@@ -1,0 +1,431 @@
+{
+  "version": "2026-12-25.4",
+  "entries": {
+    "F9-01": {
+      "title": "简谐振动的回复力（线性回复力）",
+      "intuition": "简谐运动的动力学特征是回复力与位移成正比、方向相反：$F=-kx$。由牛顿第二定律得 $a=-\\dfrac{k}{m}x=-\\omega^2x$，这是“简谐运动”的动力学定义；弹簧振子只是最常见的实现。",
+      "memoryTip": "记“负号表方向、比例表简谐”：$F$ 与相对平衡位置的位移 $x$ 成正比且反向。"
+    },
+    "F9-02": {
+      "title": "简谐运动的微分方程",
+      "symbols": "$x$ 为相对平衡位置的位移；$t$ 为时间；$\\omega$ 为圆频率；$A$ 为振幅；$\\varphi$ 为初相位；$x_0,v_0$ 为 $t=0$ 时的位移与速度。",
+      "intuition": "由 $a=-\\omega^2x$ 和 $a=\\dfrac{\\mathrm d^2x}{\\mathrm dt^2}$ 得到二阶常系数齐次微分方程；其通解为 $x=A\\cos(\\omega t+\\varphi)$，其中 $A,\\varphi$ 由初态决定。",
+      "memoryTip": "微分方程“二阶导等于负常数乘自身”对应正弦/余弦型振动；$\\omega$ 是圆频率，不是频率 $\\nu$。",
+      "equivNotes": "主式是微分方程；$x=A\\cos(\\omega t+\\varphi)$ 是它的通解，不是另一种写法。"
+    },
+    "F9-03": {
+      "title": "简谐运动的速度",
+      "symbols": "$v$ 为质点速度；$x$ 为位移；$A$ 为振幅；$\\omega$ 为圆频率；$t$ 为时间；$\\varphi$ 为初相位。",
+      "intuition": "速度是位移对时间的一阶导数：$v=\\dfrac{\\mathrm dx}{\\mathrm dt}=-A\\omega\\sin(\\omega t+\\varphi)$。速度振幅为 $A\\omega$，相位比位移超前 $\\dfrac{\\pi}{2}$：过平衡位置时速率最大，到最大位移处速度为零。",
+      "memoryTip": "对 $\\cos$ 求导得 $-\\sin$，系数多乘一个 $\\omega$；相位超前 $\\pi/2$。"
+    },
+    "F9-04": {
+      "title": "由初始条件确定振幅",
+      "symbols": "$A$ 为振幅；$x_0,v_0$ 分别为 $t=0$ 时的位移和速度；$\\omega$ 为圆频率。",
+      "conditions": "简谐运动；$t=0$ 时位移为 $x_0$、速度为 $v_0$；$\\omega$ 由振动系统本身决定。",
+      "intuition": "把 $t=0$ 代入 $x=A\\cos(\\omega t+\\varphi)$ 与 $v=-A\\omega\\sin(\\omega t+\\varphi)$，消去初相位 $\\varphi$ 即得振幅公式。初相位由 $\\tan\\varphi=-\\dfrac{v_0}{\\omega x_0}$ 结合 $x_0$ 的符号确定；振幅也可由能量 $A=\\sqrt{x_0^2+(v_0/\\omega)^2}$ 记忆。",
+      "memoryTip": "$x_0$ 与 $v_0/\\omega$ 是两个互相垂直的“旋转矢量分量”，用勾股定理合成振幅。"
+    },
+    "F9-07": {
+      "title": "弹簧振子的周期",
+      "latex": "T=2\\pi\\sqrt{\\dfrac{m}{k}}",
+      "acceptedLatex": [
+        "T=2\\pi\\sqrt{\\dfrac{m}{k}}"
+      ],
+      "symbols": "$T$ 为周期，单位 s；$m$ 为振子质量，单位 kg；$k$ 为弹簧劲度系数，单位 N/m。",
+      "conditions": "弹簧振子：轻弹簧、质量 $m$ 的振子在线性回复力（胡克定律）下做简谐运动，在弹性限度内。由 $T=\\dfrac{2\\pi}{\\omega}$ 与 $\\omega=\\sqrt{k/m}$ 得本式。",
+      "intuition": "弹簧振子周期只由系统自身的质量 $m$ 和劲度系数 $k$ 决定，与振幅和初相位无关：$T=2\\pi\\sqrt{m/k}$。它与普遍关系 $T=\\dfrac{2\\pi}{\\omega}$（见 F9-07 原资料/等价说明）配合使用。",
+      "memoryTip": "质量越大惯性越大、周期越长；弹簧越硬（$k$ 越大）恢复越快、周期越短。",
+      "equivNotes": "原资料还列有周期定义 $x(t)=x(t+T)$ 与 $T=2\\pi/\\omega$；一个是周期定义，一个是普遍关系，本式是弹簧振子的具体结论，均不是同条件等价写法。"
+    },
+    "F9-12": {
+      "title": "旋转矢量法（概念示意，不单独背诵）",
+      "quizEnabled": false,
+      "intuition": "旋转矢量法是描述简谐运动的几何工具，不是一条待默写的公式。取长度等于振幅 $A$ 的矢量 $\\vec A$，$t=0$ 时与 $x$ 轴夹角为 $\\varphi$，以角速度 $\\omega$ 逆时针匀速转动；$t$ 时刻相位为 $\\omega t+\\varphi$，端点在 $x$ 轴上的投影为 $x=A\\cos(\\omega t+\\varphi)$。考试可用它求初相位、相位差与合振动。",
+      "memoryTip": "“矢量转圈、投影振动”：$x$ 轴投影就是位移；初相看 $t=0$ 时矢量与 $x$ 轴夹角，注意逆时针方向。",
+      "conditions": "简谐运动；矢量在 $Oxy$ 平面内绕原点逆时针匀角速转动；此处 $A$ 是振幅、$\\omega$ 是圆频率。仅作概念讲解与阅读，不进入新学/复习出题队列。",
+      "equivNotes": "本条目是概念图，不代表公式 $\\vec A$；其对应投影关系为 $x=A\\cos(\\omega t+\\varphi)$，已在 F9-02/F9-03 中学习。",
+      "enrichmentLevel": "basic"
+    },
+    "F9-20": {
+      "title": "单摆的圆频率",
+      "latex": "\\omega=\\sqrt{\\dfrac{g}{l}}",
+      "acceptedLatex": [
+        "\\omega=\\sqrt{\\dfrac{g}{l}}"
+      ],
+      "symbols": "$\\omega$ 为圆频率；$g$ 为重力加速度；$l$ 为摆长（悬点到摆球质心距离）；$T$ 为周期，$T=2\\pi/\\omega$。",
+      "conditions": "单摆小角振动（$\\theta<5^{\\circ}$）；摆球质量可视为集中质点、摆线不可伸长、质量不计；在小角近似下运动近似为简谐运动。",
+      "intuition": "小角时切向回复力近似与角位移成正比，恢复力矩提供“角谐振动”，圆频率只由摆长 $l$ 和重力加速度 $g$ 决定；周期为 $T=2\\pi\\sqrt{l/g}$，与摆球质量和（小）振幅无关。",
+      "memoryTip": "摆长越长越慢（$l$ 在分子时 $T$ 变大），重力越强越快；单摆 $T\\propto\\sqrt l$，与质量无关。"
+    },
+    "F9-22": {
+      "title": "复摆的小角振动微分方程",
+      "symbols": "$\\theta$ 为摆的角位移（相对平衡位置）；$t$ 为时间；$\\omega$ 为圆频率；$J$ 为对转轴的转动惯量；$m$ 为质量；$g$ 为重力加速度；$l$ 为质心到转轴的距离。",
+      "conditions": "复摆（绕固定水平轴转动的刚体）在 $\\theta<5^{\\circ}$ 小角近似下自由摆动；无阻尼；重力矩提供回复力矩。",
+      "intuition": "小角时重力矩近似为 $-mgl\\,\\theta$，与角位移方向相反；由转动定律 $J\\dfrac{\\mathrm d^2\\theta}{\\mathrm dt^2}=-mgl\\,\\theta$ 得角简谐振动微分方程，圆频率 $\\omega=\\sqrt{mgl/J}$（见 F9-24），周期 $T=2\\pi\\sqrt{J/(mgl)}$。",
+      "memoryTip": "复摆先抓转动定律：力矩除以转动惯量；$\\theta$ 小角近似 $\\sin\\theta\\approx\\theta$，负号不能丢。",
+      "equivNotes": "本条目只保留复摆的角简谐振动微分方程；圆频率 $\\omega=\\sqrt{mgl/J}$ 见 F9-24，周期由 $T=2\\pi/\\omega$ 得，不把多个公式混作等价写法。"
+    },
+    "F9-25": {
+      "title": "简谐运动的瞬时动能",
+      "latex": "E_{\\mathrm{k}}=\\dfrac{1}{2}m\\omega^{2}A^{2}\\sin^{2}(\\omega t+\\varphi)",
+      "acceptedLatex": [
+        "E_{\\mathrm{k}}=\\dfrac{1}{2}m\\omega^{2}A^{2}\\sin^{2}(\\omega t+\\varphi)"
+      ],
+      "symbols": "$E_{\\mathrm k}$ 为瞬时动能；$m$ 为振子质量；$\\omega$ 为圆频率；$A$ 为振幅；$t$ 为时间；$\\varphi$ 为初相位；$k=m\\omega^2$ 为弹簧劲度系数。",
+      "conditions": "以弹簧振子为代表的线性简谐运动（质量 $m$、圆频率 $\\omega=\\sqrt{k/m}$）；无阻尼。",
+      "intuition": "把 $v=-A\\omega\\sin(\\omega t+\\varphi)$ 代入 $E_{\\mathrm k}=\\dfrac12 mv^2$，得到动能随时间以 $\\sin^2$ 形式变化。其最大值为 $\\dfrac12 m\\omega^2A^2=\\dfrac12 kA^2=E$，变化角频率为 $2\\omega$（即频率为振动频率的 $2$ 倍）；动能与势能相互转化，总机械能守恒。",
+      "memoryTip": "瞬时动能看 $\\sin^2$（到平衡位置最大）；最大值等于总机械能 $\\frac12 kA^2$；变化频率是 $2\\nu$ 不是 $\\nu$。",
+      "equivNotes": "原资料把 $\\frac12 mv^2$、代入速度、化简结果连写成一条长式；主式只保留最后的动能结果，其余是推导步骤而非不同结论。"
+    },
+    "F9-26": {
+      "title": "简谐运动的势能",
+      "latex": "E_{\\mathrm{p}}=\\dfrac{1}{2}kA^{2}\\cos^{2}(\\omega t+\\varphi)",
+      "acceptedLatex": [
+        "E_{\\mathrm{p}}=\\dfrac{1}{2}kA^{2}\\cos^{2}(\\omega t+\\varphi)"
+      ],
+      "symbols": "$E_{\\mathrm p}$ 为瞬时势能；$k$ 为劲度系数；$A$ 为振幅；$\\omega$ 为圆频率；$t$ 为时间；$\\varphi$ 为初相位；$E$ 为总机械能。",
+      "conditions": "以弹簧振子为例的简谐运动（线性回复力 $F=-kx$ 是保守力）；无阻尼；取平衡位置为势能零点，$x=A\\cos(\\omega t+\\varphi)$。",
+      "intuition": "弹性势能 $E_{\\mathrm p}=\\dfrac12 kx^2$，代入位移得势能随时间按 $\\cos^2$ 变化；最大势能 $\\dfrac12 kA^2$ 等于总机械能 $E$。总机械能 $E=E_{\\mathrm k}+E_{\\mathrm p}=\\dfrac12 kA^2$ 恒定，动能与势能互补并以 $2\\omega$ 变化。",
+      "memoryTip": "位移最大时势能最大、动能为零；势能与动能都按 $\\cos^2/\\sin^2$ 变，但总机械能不变。",
+      "equivNotes": "原资料同栏还列有总机械能 $E=E_{\\mathrm k}+E_{\\mathrm p}=\\frac12 kA^2$；本式是瞬时势能，总能量守恒关系放在讲解中，不混作同一公式的等价写法。"
+    },
+    "F9-30": {
+      "title": "动能与势能相等时的位置",
+      "latex": "x=\\pm\\dfrac{A}{\\sqrt{2}}",
+      "acceptedLatex": [
+        "x=\\pm\\dfrac{A}{\\sqrt{2}}"
+      ],
+      "symbols": "$x$ 为相对平衡位置的位移；$A$ 为振幅；$E_{\\mathrm k},E_{\\mathrm p},E$ 分别为动能、势能与总机械能。",
+      "conditions": "简谐运动；从平衡位置量位移；无阻尼；当动能与势能相等 $E_{\\mathrm k}=E_{\\mathrm p}$ 时。",
+      "intuition": "简谐运动总机械能 $E=\\dfrac12 kA^2$。当 $E_{\\mathrm k}=E_{\\mathrm p}$ 时，二者各占一半：$\\dfrac12 kx^2=\\dfrac12 E=\\dfrac14 kA^2$，解得 $x=\\pm\\dfrac{A}{\\sqrt2}$；此时动能、势能各为总能量的 $\\dfrac12$。",
+      "memoryTip": "能量减半位置是 $x=\\pm A/\\sqrt2\\approx0.707A$，不是 $A/2$；记住“$\\frac12$ 能量→$\\frac{1}{\\sqrt2}$ 振幅”。",
+      "equivNotes": "原资料由 $E_{\\mathrm k}=E_{\\mathrm p}$ 出发，结合 $E_{\\mathrm p}=\\frac12 kx^2$ 与总能 $E=\\frac12 kA^2$ 得位置；$E_{\\mathrm k}=E_{\\mathrm p}$ 是条件，不是最终位置结论。"
+    },
+    "F9-31": {
+      "title": "同方向同频率简谐运动的合振幅",
+      "latex": "A=\\sqrt{A_{1}^{2}+A_{2}^{2}+2A_{1}A_{2}\\cos(\\varphi_{2}-\\varphi_{1})}",
+      "acceptedLatex": [
+        "A=\\sqrt{A_{1}^{2}+A_{2}^{2}+2A_{1}A_{2}\\cos(\\varphi_{2}-\\varphi_{1})}"
+      ],
+      "symbols": "$A$ 为合振幅；$A_1,A_2$ 为两分振幅；$\\varphi_1,\\varphi_2$ 为两分初相位；$\\omega$ 为共同圆频率；$\\Delta\\varphi=\\varphi_2-\\varphi_1$ 为恒定相位差。",
+      "conditions": "两个同方向、同频率的简谐运动：$x_1=A_1\\cos(\\omega t+\\varphi_1)$，$x_2=A_2\\cos(\\omega t+\\varphi_2)$；相位差恒定；合振动仍同频率简谐。",
+      "intuition": "合振动 $x=x_1+x_2=A\\cos(\\omega t+\\varphi)$，合振幅用余弦定理（或两个旋转矢量首尾相接）求得：$A^2=A_1^2+A_2^2+2A_1A_2\\cos(\\varphi_2-\\varphi_1)$。同相时 $A=A_1+A_2$，反相时 $A=|A_1-A_2|$。",
+      "memoryTip": "把两分振动看成两个旋转矢量，用余弦定理：第三边平方=两邻边平方和+2倍积乘夹角余弦（注意这里是 $\\cos\\Delta\\varphi$）。"
+    },
+    "F9-32": {
+      "title": "两同方向同频率简谐运动同相加强的条件",
+      "symbols": "$\\Delta\\varphi=\\varphi_2-\\varphi_1$ 为恒定相位差；$k$ 为整数；$A,A_1,A_2$ 分别为合振幅与两分振幅。",
+      "conditions": "两个同方向、同频率简谐运动；初相位差为 $2\\pi$ 的整数倍。",
+      "intuition": "当两分振动同相（相位差为 $2\\pi$ 的整数倍）时，两旋转矢量方向相同，合振幅最大 $A=A_1+A_2$，合初相位与分振动相同。",
+      "memoryTip": "同相加强：$\\Delta\\varphi=2k\\pi$，矢量同向相加；与反相 $\\Delta\\varphi=(2k+1)\\pi$ 对照记。"
+    },
+    "F9-34": {
+      "title": "同方向同频率简谐运动合振幅的范围",
+      "latex": "|A_{1}-A_{2}|\\le A\\le A_{1}+A_{2}",
+      "acceptedLatex": [
+        "|A_{1}-A_{2}|\\le A\\le A_{1}+A_{2}"
+      ],
+      "symbols": "$A$ 为合振幅；$A_1,A_2$ 为两分振幅；$\\Delta\\varphi$ 为相位差。",
+      "conditions": "两个同方向、同频率简谐运动；相位差恒定。",
+      "intuition": "由 $A=\\sqrt{A_1^2+A_2^2+2A_1A_2\\cos\\Delta\\varphi}$ 可得：同相 $\\Delta\\varphi=0$ 时最大 $A_1+A_2$；反相 $\\Delta\\varphi=\\pi$ 时最小 $|A_1-A_2|$；一般相位差介于二者之间，故有闭区间 $|A_1-A_2|\\le A\\le A_1+A_2$。",
+      "memoryTip": "合振幅“两头取到、中间连续”：最大同向相加，最小反向相减，符号是 $\\le$ 不是严格小于。"
+    },
+    "F9-40": {
+      "title": "拍频与拍周期",
+      "latex": "\\nu_{\\text{拍}}=|\\nu_{2}-\\nu_{1}|,\\qquad T_{\\text{拍}}=\\dfrac{1}{|\\nu_{2}-\\nu_{1}|}=\\dfrac{2\\pi}{|\\omega_{2}-\\omega_{1}|}",
+      "acceptedLatex": [
+        "\\nu_{\\text{拍}}=|\\nu_{2}-\\nu_{1}|,\\qquad T_{\\text{拍}}=\\dfrac{1}{|\\nu_{2}-\\nu_{1}|}=\\dfrac{2\\pi}{|\\omega_{2}-\\omega_{1}|}"
+      ],
+      "symbols": "$\\nu_{\\text{拍}}$ 为拍频；$T_{\\text{拍}}$ 为拍周期；$\\nu_1,\\nu_2$ 为两分振动频率；$\\omega_1,\\omega_2$ 为对应圆频率。",
+      "conditions": "两个同方向、振幅相等或接近相等、频率非常接近（$|\\nu_2-\\nu_1|\\ll\\nu_1+\\nu_2$）的简谐运动；合振幅随时间周期性忽大忽小形成拍。",
+      "intuition": "合振幅按 $A(t)=\\left|2A_1\\cos\\left(\\pi(\\nu_2-\\nu_1)t\\right)\\right|$ 缓慢变化（设 $A_1=A_2$），振幅包络每经过一个周期出现一次最大，因此拍频等于两频率之差 $|\\nu_2-\\nu_1|$，拍周期为其倒数 $1/|\\nu_2-\\nu_1|$。不要把两频率的平均值 $\\frac{\\nu_1+\\nu_2}{2}$ 当作拍频。",
+      "memoryTip": "拍是“合振幅的调制频率”，取两频之差；$\\Delta\\nu$ 越小拍周期越长。"
+    },
+    "F9-42": {
+      "title": "无阻尼 LC 电磁振荡的电荷振荡方程",
+      "latex": "\\dfrac{\\mathrm{d}^{2}q}{\\mathrm{d}t^{2}}=-\\dfrac{1}{LC}q",
+      "acceptedLatex": [
+        "\\dfrac{\\mathrm{d}^{2}q}{\\mathrm{d}t^{2}}=-\\dfrac{1}{LC}q"
+      ],
+      "symbols": "$q$ 为电容器极板电荷量；$L$ 为自感系数；$C$ 为电容；$t$ 为时间；$i=\\dfrac{\\mathrm{d}q}{\\mathrm{d}t}$ 为回路电流；$\\omega=\\dfrac{1}{\\sqrt{LC}}$ 为圆频率。",
+      "conditions": "无阻尼自由 $LC$ 振荡电路：回路电阻为零、无外接电动势、电磁能量守恒；选择电荷/电流参考方向后 $i=\\mathrm dq/\\mathrm dt$。",
+      "intuition": "由自感电压与电容电压的关系 $-L\\dfrac{\\mathrm di}{\\mathrm dt}=\\dfrac qC$ 及 $i=\\dfrac{\\mathrm dq}{\\mathrm dt}$ 得 $LC\\dfrac{\\mathrm d^2q}{\\mathrm dt^2}+q=0$。该方程与简谐运动微分方程同形，通解 $q=Q_0\\cos(\\omega t+\\varphi)$，$\\omega=\\dfrac{1}{\\sqrt{LC}}$，$T=2\\pi\\sqrt{LC}$。",
+      "memoryTip": "LC 振荡方程与弹簧振子 $d^2x/dt^2=-k x/m$ 同形：$L\\leftrightarrow m$，$C\\leftrightarrow 1/k$，$q\\leftrightarrow x$。",
+      "equivNotes": "原资料从基尔霍夫电压关系出发，经电流定义得到二阶微分方程，并给出通解与周期；本式只保留核心振荡方程，其余是推导结论，不作为等价写法。"
+    },
+    "F9-44": {
+      "title": "无阻尼 LC 电磁振荡的能量",
+      "latex": "E=E_{\\mathrm{e}}+E_{\\mathrm{m}}=\\dfrac{Q_{0}^{2}}{2C}=\\dfrac{1}{2}LI_{0}^{2}",
+      "acceptedLatex": [
+        "E=E_{\\mathrm{e}}+E_{\\mathrm{m}}=\\dfrac{Q_{0}^{2}}{2C}=\\dfrac{1}{2}LI_{0}^{2}"
+      ],
+      "symbols": "$E$ 为电磁振荡总能量；$E_{\\mathrm e}=\\dfrac{q^2}{2C}$ 为电场能；$E_{\\mathrm m}=\\dfrac12 Li^2$ 为磁场能；$Q_0$ 为最大电荷量；$I_0$ 为最大电流；$L$ 为自感系数；$C$ 为电容。",
+      "conditions": "无阻尼自由 LC 振荡（回路电阻为零、无外加电源）；$t=0$ 时电容电压最大 $U_0$、电流为零，使 $q=Q_0\\cos(\\omega t+\\varphi)$、$i=-\\omega Q_0\\sin(\\omega t+\\varphi)$；能量守恒。",
+      "intuition": "电场能与磁场能随时间互相转化：当电荷最大时电场能最大、电流为零；当电荷为零时电流最大、磁场能最大；总能量 $E=E_{\\mathrm e}+E_{\\mathrm m}=\\dfrac{Q_0^2}{2C}=\\dfrac12 LI_0^2$ 保持不变。",
+      "memoryTip": "LC 电路类比弹簧振子：电荷 $q\\leftrightarrow$ 位移 $x$，电流 $i\\leftrightarrow$ 速度 $v$，电场能像势能、磁场能像动能，总和守恒。",
+      "equivNotes": "原资料还分别列出 $E_{\\mathrm e}$ 与 $E_{\\mathrm m}$ 的瞬时表达式；主式保留总能量守恒的结论，瞬时分量放在讲解与符号中，不视作等价写法。"
+    },
+    "F9-45": {
+      "title": "无阻尼 LC 电磁振荡的频率与最大电流",
+      "latex": "\\nu=\\dfrac{1}{2\\pi\\sqrt{LC}},\\qquad I_{0}=\\sqrt{\\dfrac{C}{L}}\\,U_{0}",
+      "acceptedLatex": [
+        "\\nu=\\dfrac{1}{2\\pi\\sqrt{LC}},\\qquad I_{0}=\\sqrt{\\dfrac{C}{L}}\\,U_{0}"
+      ],
+      "symbols": "$\\nu$ 为振荡频率（Hz）；$L$ 为自感系数（H）；$C$ 为电容（F）；$U_0$ 为电容器最大电压，$Q_0=CU_0$ 为最大电荷；$I_0$ 为最大回路电流；$\\omega=2\\pi\\nu=1/\\sqrt{LC}$。",
+      "conditions": "无阻尼自由 LC 电磁振荡；求最大电流时取能量守恒（电场能最大等于磁场能最大），或由 $I_0=\\omega Q_0$ 且 $Q_0=CU_0$ 推出。",
+      "intuition": "LC 回路的固有圆频率 $\\omega=\\dfrac1{\\sqrt{LC}}$，振荡频率 $\\nu=\\dfrac{\\omega}{2\\pi}=\\dfrac1{2\\pi\\sqrt{LC}}$。最大电流由最大电场能等于最大磁场能：$\\dfrac{Q_0^2}{2C}=\\dfrac12 LI_0^2\\Rightarrow I_0=\\sqrt{C/L}\\,U_0$。",
+      "memoryTip": "LC 频率式与弹簧振子 $\\omega=\\sqrt{k/m}$ 类比：$L$ 像质量、$C$ 像劲度系数倒数；$L$ 或 $C$ 越大，振荡越慢。"
+    },
+    "F10-01": {
+      "title": "波速、波长、周期与频率的关系",
+      "latex": "u=\\dfrac{\\lambda}{T}=\\lambda\\nu",
+      "acceptedLatex": [
+        "u=\\dfrac{\\lambda}{T}=\\lambda\\nu"
+      ],
+      "symbols": "$u$ 为波速（振动状态在介质中的传播速度）；$\\lambda$ 为波长；$T$ 为周期；$\\nu$ 为频率；三者满足 $\\nu=\\dfrac1T$。",
+      "conditions": "简谐波在均匀、各向同性介质中传播（波速由介质性质决定）；$T$ 是波的周期也是介质质点的振动周期；波长是一周期内波传播的距离。",
+      "intuition": "波每经过一个周期 $T$ 沿传播方向前进一个波长 $\\lambda$：$u=\\lambda/T$。由于频率 $\\nu=1/T$，也可写成 $u=\\lambda\\nu$。注意波从一种介质进入另一种介质时频率由波源决定、通常不变，波速改变会导致波长改变。",
+      "memoryTip": "“一圈波长一周期”：$\\lambda$ 对应 $T$；频率是每秒圈数，故每秒传播 $\\lambda\\nu$。"
+    },
+    "F10-03": {
+      "title": "气体中纵波（声波）的波速",
+      "intuition": "在气体（小振幅声波）中波速 $u=\\sqrt{K/\\rho}$，其中 $K$ 为介质的体积模量、$\\rho$ 为密度；声波是纵波，靠压强的压缩与膨胀在气体中传播。温度一定时理想气体中声速主要由绝对温度决定，与密度、压强各自不成单调反比。",
+      "memoryTip": "波速由介质“弹性/惯性”决定：模量 $K$ 越大越硬传得越快，密度 $\\rho$ 越大越懒传得越慢。"
+    },
+    "F10-08": {
+      "title": "角频率与周期、频率的关系",
+      "latex": "\\omega=\\dfrac{2\\pi}{T}=2\\pi\\nu",
+      "acceptedLatex": [
+        "\\omega=\\dfrac{2\\pi}{T}=2\\pi\\nu"
+      ],
+      "symbols": "$\\omega$ 为角频率（rad/s）；$T$ 为周期（s）；$\\nu$ 为频率（Hz）；$1\\ \\mathrm{Hz}=1\\ \\mathrm{s^{-1}}$。",
+      "conditions": "简谐振动或简谐波；$\\nu=\\dfrac{1}{T}$；$\\omega$ 与介质、振幅无关时由振源或系统决定。",
+      "intuition": "一个完整振动对应相位增加 $2\\pi$ 弧度；每秒振动 $\\nu$ 次，所以相位每秒增加 $2\\pi\\nu$，即角频率 $\\omega=2\\pi\\nu=2\\pi/T$。注意 $\\omega$ 是圆频率不是普通频率 $\\nu$；波长 $\\lambda=uT=u/\\nu$ 由波速和周期决定。",
+      "memoryTip": "$\\omega$ 比 $\\nu$ 多一个 $2\\pi$；$T$ 与 $\\nu$ 互为倒数。"
+    },
+    "F10-10": {
+      "title": "平面简谐波中质点的振动速度",
+      "symbols": "$v$ 为介质质点的振动速度（不是波的传播速度 $u$）；$y$ 为质点位移；$A$ 为振幅；$\\omega$ 为角频率；$u$ 为波速；$x$ 为波线上位置；$t$ 为时间；$\\varphi$ 为初相位。",
+      "conditions": "沿 $x$ 轴正方向传播的平面简谐波 $y=A\\cos[\\omega(t-x/u)+\\varphi]$；求波线上固定 $x$ 处质点对时间的偏导数 $\\partial y/\\partial t$。",
+      "intuition": "质点的振动速度是固定位置 $x$ 处 $y$ 对时间的偏导数：$v=\\dfrac{\\partial y}{\\partial t}=-\\omega A\\sin[\\omega(t-x/u)+\\varphi]$；它的大小和方向随时间周期变化，最大值为 $A\\omega$。不要把它与波速 $u$ 混淆。",
+      "memoryTip": "求质点速度固定 $x$、对 $t$ 求导；求波速 $u$ 是相位传播速度，两者完全不同。"
+    },
+    "F10-24": {
+      "title": "球面简谐波的振幅与距离关系及波函数",
+      "latex": "y=\\dfrac{A_{0}r_{0}}{r}\\cos\\left[\\omega\\left(t-\\dfrac{r}{u}\\right)\\right]",
+      "acceptedLatex": [
+        "y=\\dfrac{A_{0}r_{0}}{r}\\cos\\left[\\omega\\left(t-\\dfrac{r}{u}\\right)\\right]"
+      ],
+      "symbols": "$y$ 为在距离波源 $r$ 处的质点位移；$A_0$ 为参考球面 $r_0$ 处的振幅；$r$ 为离点波源的距离；$\\omega$ 为角频率；$u$ 为波速；$t$ 为时间。",
+      "conditions": "点波源在各向同性、均匀、无吸收介质中发出球面简谐波；取相位在 $r_0$ 处为零的参考；振幅只随距离 $r$ 衰减，$A(r)=A_0r_0/r$。",
+      "intuition": "由于通过任意球面的平均能流 $\\overline P=\\overline w u\\,4\\pi r^2$ 守恒，平均能量密度 $\\overline w\\propto A^2$，所以 $A^2r^2$ 不变，振幅与距离成反比 $A=A_0r_0/r$。把平面波函数中的 $x$ 换成传播距离 $r$，振幅换成 $A_0r_0/r$，即得球面波函数。",
+      "memoryTip": "球面波“能量摊在越来越大的球面上”：面积 $\\propto r^2$，振幅 $\\propto1/r$，能量密度 $\\propto1/r^2$。",
+      "equivNotes": "原资料同栏给出能流守恒、$A_1/A_2=r_2/r_1$、波函数等多个结论；本式把振幅随距离与波函数合成一条球面简谐波表达式，其余是推导步骤不是等价写法。"
+    },
+    "F10-28": {
+      "title": "两列相干波相长干涉的相位差条件",
+      "symbols": "$\\Delta\\varphi=\\varphi_2-\\varphi_1$（同一相遇点两波的相位差）为常量；$k$ 为整数；$A_1,A_2$ 为两分振幅。",
+      "conditions": "两列频率相同、振动方向相同、相位差恒定的相干波；相长（加强）时相位差为 $2\\pi$ 的整数倍。",
+      "intuition": "相位差 $\\Delta\\varphi=2k\\pi$（$k=0,\\pm1,\\pm2,\\cdots$）时两波同相叠加，合振幅最大 $A_{\\max}=A_1+A_2$；若 $\\Delta\\varphi=(2k+1)\\pi$ 则反相相消，合振幅最小 $|A_1-A_2|$。",
+      "memoryTip": "相长：相位差 $2\\pi$ 的整数倍；相消：$\\pi$ 的奇数倍；同相用“$2k\\pi$”记。"
+    },
+    "F10-29": {
+      "title": "同相相干波在相遇点的相位差与波程差",
+      "latex": "\\Delta\\varphi=\\dfrac{2\\pi}{\\lambda}(r_{1}-r_{2})=\\dfrac{2\\pi}{\\lambda}\\delta,\\qquad \\delta=r_{1}-r_{2}",
+      "acceptedLatex": [
+        "\\Delta\\varphi=\\dfrac{2\\pi}{\\lambda}(r_{1}-r_{2})=\\dfrac{2\\pi}{\\lambda}\\delta,\\qquad \\delta=r_{1}-r_{2}"
+      ],
+      "symbols": "$\\Delta\\varphi$ 为相遇点两波的相位差；$\\lambda$ 为波长；$r_1,r_2$ 为两波源到相遇点的距离；$\\delta=r_1-r_2$ 为波程差。",
+      "conditions": "两列频率相同、振动方向相同、初相位相同的相干波源（$\\varphi_1=\\varphi_2$）；均匀介质中波速、波长恒定。",
+      "intuition": "波从波源传播 $r$ 到达点会滞后相位 $\\dfrac{2\\pi r}{\\lambda}$。两同相相干波源在相遇点的相位差只由波程差决定：$\\Delta\\varphi=\\dfrac{2\\pi}{\\lambda}(r_1-r_2)$。相位差与波程差的关系是干涉加强与减弱判据的来源。",
+      "memoryTip": "波程差每差一个波长 $\\lambda$，相位差就差 $2\\pi$；路径长的波相位滞后。"
+    },
+    "F10-33": {
+      "title": "驻波方程",
+      "latex": "y=2A\\cos\\dfrac{2\\pi x}{\\lambda}\\cos(2\\pi\\nu t)",
+      "acceptedLatex": [
+        "y=2A\\cos\\dfrac{2\\pi x}{\\lambda}\\cos(2\\pi\\nu t)"
+      ],
+      "symbols": "$y$ 为驻波位移；$A$ 为两列相向行波各自的振幅（分振幅）；$\\lambda$ 为波长；$\\nu$ 为频率；$x$ 为坐标；$t$ 为时间。",
+      "conditions": "两列振幅相同、频率相同、振动方向相同、传播方向相反的相干波叠加；取两波在 $x=0$ 处同相、初相位为零的坐标系；无阻尼。",
+      "intuition": "$y=y_1+y_2=A\\cos2\\pi(\\nu t-x/\\lambda)+A\\cos2\\pi(\\nu t+x/\\lambda)=2A\\cos\\dfrac{2\\pi x}{\\lambda}\\cos2\\pi\\nu t$。空间因子 $\\cos2\\pi x/\\lambda$ 决定各点振幅，时间因子 $\\cos2\\pi\\nu t$ 表示各点同频振动；波形不向传播方向移动，故称驻波。",
+      "memoryTip": "驻波=“空间余弦 × 时间余弦”：和差化积后 $x$ 与 $t$ 分离；振幅最大为 $2A$，波节为 0。",
+      "equivNotes": "原资料先列两列相向行波 $y_1,y_2$，再用和差化积得驻波；主式只保留最终驻波方程，$y_1,y_2$ 是推导起点不是等价写法。"
+    },
+    "F10-34": {
+      "title": "驻波的振幅分布",
+      "latex": "\\left|2A\\cos\\dfrac{2\\pi x}{\\lambda}\\right|",
+      "acceptedLatex": [
+        "\\left|2A\\cos\\dfrac{2\\pi x}{\\lambda}\\right|"
+      ],
+      "symbols": "$A$ 为分振幅；$x$ 为坐标；$\\lambda$ 为波长；$|2A\\cos2\\pi x/\\lambda|$ 为位置 $x$ 处各点的振动振幅（最大为 $2A$）。",
+      "conditions": "两列等幅、同频、同振动方向、相向传播的相干波形成的驻波；$x=0$ 处为波腹（选取合适相位零点）。",
+      "intuition": "驻波中各点的振幅随位置变化：$A(x)=\\left|2A\\cos\\dfrac{2\\pi x}{\\lambda}\\right|$。当 $2\\pi x/\\lambda=k\\pi$ 时振幅最大 $2A$，为波腹；当 $2\\pi x/\\lambda=(k+\\frac12)\\pi$ 时振幅为零，为波节。相邻波节（或波腹）间距为 $\\lambda/2$，相邻波节与波腹间距为 $\\lambda/4$。",
+      "memoryTip": "驻波“波节不动、波腹最忙”：相邻波节隔半个波长；选坐标不同波节位置会平移，但间距 $\\lambda/2$ 不变。"
+    },
+    "F10-36": {
+      "title": "驻波中的势能密度与动能密度",
+      "latex": "\\mathrm{d}W_{p}\\propto\\left(\\dfrac{\\partial y}{\\partial x}\\right)^{2},\\qquad \\mathrm{d}W_{k}\\propto\\left(\\dfrac{\\partial y}{\\partial t}\\right)^{2}",
+      "acceptedLatex": [
+        "\\mathrm{d}W_{p}\\propto\\left(\\dfrac{\\partial y}{\\partial x}\\right)^{2},\\qquad \\mathrm{d}W_{k}\\propto\\left(\\dfrac{\\partial y}{\\partial t}\\right)^{2}"
+      ],
+      "symbols": "$\\mathrm dW_p$ 为势能密度（单位体积微元的弹性势能）；$\\mathrm dW_k$ 为动能密度；$y(x,t)$ 为驻波位移；$x$ 为坐标；$t$ 为时间。",
+      "conditions": "小振幅弹性驻波（弹性介质中两列等幅相向相干波叠加）；势能密度与相对形变 $\\partial y/\\partial x$ 的平方成正比，动能密度与质点速度 $\\partial y/\\partial t$ 的平方成正比。",
+      "intuition": "驻波中势能密度与形变（$\\partial y/\\partial x$）有关，动能密度与质点振动速度（$\\partial y/\\partial t$）有关；在最大位移时刻各点速度为零、势能密度最大；经过平衡位置时形变为零、动能密度最大；能量在波节与波腹间的区域内往复转化，不在空间持续迁移。",
+      "memoryTip": "势能看“形变斜率”$\\partial y/\\partial x$，动能看“振动快慢”$\\partial y/\\partial t$；驻波能量不随波传播方向流动。"
+    },
+    "F10-40": {
+      "title": "波源不动、观察者运动时的接收频率",
+      "latex": "\\nu'=\\begin{cases}\\dfrac{u+v_{o}}{u}\\nu & \\text{观察者靠近波源}\\\\[4pt] \\dfrac{u-v_{o}}{u}\\nu & \\text{观察者远离波源}\\end{cases}",
+      "acceptedLatex": [
+        "\\nu'=\\begin{cases}\\dfrac{u+v_{o}}{u}\\nu & \\text{观察者靠近波源}\\\\[4pt] \\dfrac{u-v_{o}}{u}\\nu & \\text{观察者远离波源}\\end{cases}"
+      ],
+      "symbols": "$\\nu'$ 为观察者接收频率；$\\nu$ 为波源发射频率；$u$ 为波在介质中的传播速度；$v_o$ 为观察者相对介质的速度；$\\pm$ 对应靠近取 $+$、远离取 $-$。",
+      "conditions": "波源相对介质静止；观察者相对介质以速率 $v_o$ 沿波源与观察者连线运动；$v_o\\ll u$ 的常规声速范围；波长不变，接收频率因单位时间接收的波个数改变。",
+      "intuition": "波源不动时，介质中波长 $\\lambda=u/\\nu$ 不变；观察者以 $v_o$ 靠近波源时，相对波的通过速度为 $u+v_o$，单位时间遇到更多波峰，所以接收频率 $\\nu'=\\dfrac{u+v_o}{u}\\nu$；远离时取负号。注意本情形是“观动改波速（相对）”。",
+      "memoryTip": "观察者迎着波跑=迎面遇到更多波，频率升高；追着波跑=单位时间少遇到波，频率降低；分子是 $u\\pm v_o$，分母仍 $u$。"
+    },
+    "F10-41": {
+      "title": "观察者不动、波源运动时的接收频率",
+      "latex": "\\nu'=\\begin{cases}\\dfrac{u}{u-v_{s}}\\nu & \\text{波源靠近观察者}\\\\[4pt] \\dfrac{u}{u+v_{s}}\\nu & \\text{波源远离观察者}\\end{cases}",
+      "acceptedLatex": [
+        "\\nu'=\\begin{cases}\\dfrac{u}{u-v_{s}}\\nu & \\text{波源靠近观察者}\\\\[4pt] \\dfrac{u}{u+v_{s}}\\nu & \\text{波源远离观察者}\\end{cases}"
+      ],
+      "symbols": "$\\nu'$ 为静止观察者接收频率；$\\nu$ 为波源发射频率；$u$ 为波速；$v_s$ 为波源相对介质速度；$T=1/\\nu$ 为发射周期；靠近时波长压缩为 $\\lambda_b=(u-v_s)T$，远离时拉长为 $(u+v_s)T$。",
+      "conditions": "观察者相对介质静止；波源相对介质以速率 $v_s$ 沿二者连线运动（常规 $v_s<u$）；接收频率等于相对波速 $u$ 除以被压缩/拉伸后的介质中波长 $\\lambda_b$；接收周期 $T'=\\lambda_b/u$。",
+      "intuition": "观察者不动时，接收到的波速仍是介质波速 $u$；但波源每发出一个周期就向前移动 $v_sT$，使运动前方介质中波长被压缩为 $\\lambda_b=(u-v_s)T$，故 $\\nu'=\\dfrac{u}{\\lambda_b}=\\dfrac{u}{u-v_s}\\nu=\\dfrac{u}{u-v_s}\\cdot\\dfrac1T$。远离时波长被拉长为 $(u+v_s)T$，取加号分母。",
+      "memoryTip": "源动“改波长”：靠近时波长被压缩（分母变小，频率变高），远离时波长被拉长；分子始终是 $u$，分母 $u\\mp v_s$。与观察者动“改相对波速（分子 $u\\pm v_o$）”区分。",
+      "equivNotes": "原资料先由接收周期 $T'=\\dfrac{\\lambda_b}{u}=\\dfrac{(u-v_s)T}{u}$ 推出倒数，再给靠近/远离两种频率情形；主式只保留接收频率结论，周期推导不作为等价写法。"
+    },
+    "F11-05": {
+      "title": "杨氏双缝干涉的小角近似",
+      "intuition": "双缝间距 $d$ 远小于缝到屏距离 $d'$ 时，衍射角 $\\theta$ 很小，可近似 $\\sin\\theta\\approx\\tan\\theta\\approx\\dfrac{x}{d'}$（$x$ 为屏上点到中央明纹的距离），从而把角度关系化成屏上位置关系。",
+      "memoryTip": "小角近似三兄弟 $\\sin\\theta\\approx\\tan\\theta\\approx\\theta$；关键是 $d\\ll d'$。"
+    },
+    "F11-18": {
+      "title": "光程的定义",
+      "intuition": "光在折射率为 $n$ 的介质中传播几何路程 $r$ 时，光程定义为 $\\text{光程}=nr$。它的意义是把介质中的传播折算成真空中的等效路程：光在介质中波长变为 $\\lambda/n$，同样路程包含的相位变化增大 $n$ 倍，$nr$ 正是相位变化 $\\dfrac{2\\pi}{\\lambda_0}(nr)$ 对应的真空路程。",
+      "memoryTip": "光程=折射率×几何路程；比较相位差/干涉时用光程，不用几何路程。"
+    },
+    "F11-20": {
+      "title": "两相干光干涉加强的条件（光程差与相位差）",
+      "intuition": "两相干光在相遇点的光程差 $\\Delta$ 与相位差 $\\Delta\\varphi=\\dfrac{2\\pi}{\\lambda}\\Delta$ 满足：$\\Delta=\\pm k\\lambda$（即 $\\Delta\\varphi=\\pm2k\\pi$，$k=0,1,2,\\cdots$）时相长加强；若 $\\Delta=\\pm(2k+1)\\dfrac{\\lambda}{2}$（$\\Delta\\varphi=\\pm(2k+1)\\pi$）则相消减弱。使用前先确认两束光经过半波损失后的总附加光程差。",
+      "memoryTip": "加强：光程差是波长整数倍、相位差是 $2\\pi$ 整数倍；减弱：半波长奇数倍、$\\pi$ 奇数倍。",
+      "equivNotes": "本条目只列加强条件；减弱条件与两者的对应关系放在直观理解中，不作为同一条主式的等价写法。"
+    },
+    "F11-28": {
+      "title": "垂直入射薄膜干涉的反射光程差",
+      "latex": "\\Delta_{r}=\\begin{cases}2dn_{2}+\\dfrac{\\lambda}{2}, & n_{2}>n_{1},\\ n_{3}<n_{2}\\\\[4pt] 2dn_{2}, & n_{1}<n_{2}<n_{3}\\end{cases}",
+      "acceptedLatex": [
+        "\\Delta_{r}=\\begin{cases}2dn_{2}+\\dfrac{\\lambda}{2}, & n_{2}>n_{1},\\ n_{3}<n_{2}\\\\[4pt] 2dn_{2}, & n_{1}<n_{2}<n_{3}\\end{cases}"
+      ],
+      "symbols": "$\\Delta_r$ 为反射光的光程差；$d$ 为薄膜厚度；$n_1$ 为膜上方介质折射率，$n_2$ 为膜层折射率，$n_3$ 为膜下方（基底）折射率；$\\lambda$ 为真空波长。",
+      "conditions": "单层平行薄膜、光垂直入射（$i=0$）；应按 $n_1,n_2,n_3$ 的相对大小判断半波损失：光从光疏介质射向光密介质反射时附加 $\\lambda/2$ 光程。上表面 $n_1\\to n_2$：$n_2>n_1$ 有半波损失；下表面 $n_2\\to n_3$：$n_3>n_2$ 有半波损失，两次均有则相互抵消。主式只列最常用的两种全由光疏到光密的排列；其他大小顺序按“数半波损失次数”处理。",
+      "intuition": "垂直入射时两束反射光的光程差由膜内往返光程 $2dn_2$ 与两个界面反射的半波损失共同决定。若只有上表面反射有半波损失（$n_2>n_1$ 且 $n_2>n_3$），附加 $\\lambda/2$，得 $2dn_2+\\lambda/2$；若 $n_1<n_2<n_3$，上下两个界面反射都有半波损失，各附加 $\\lambda/2$ 相互抵消，得 $2dn_2$。口诀：先比 $n$ 大小数损失，不能见膜就加 $\\lambda/2$。",
+      "memoryTip": "两张界面三次折射率比较：$n_1<n_2$ 上表面有损失；$n_2<n_3$ 下表面有损失；两次都有抵消，只有一次才多写 $\\lambda/2$。",
+      "equivNotes": "原资料在“垂直入射”栏只写条件 $i=0$，具体反射光程差需分两种折射率排列；本式补全为这两种情形，二者不是彼此等价，而是适用条件不同。"
+    },
+    "F11-30": {
+      "title": "增透膜（减反射）条件与最小厚度",
+      "latex": "2dn_{2}=(2k+1)\\dfrac{\\lambda}{2}\\quad\\Rightarrow\\quad d_{\\min}=\\dfrac{\\lambda}{4n_{2}}\\quad(k=0,1,2,\\cdots)",
+      "acceptedLatex": [
+        "2dn_{2}=(2k+1)\\dfrac{\\lambda}{2}\\quad\\Rightarrow\\quad d_{\\min}=\\dfrac{\\lambda}{4n_{2}}\\quad(k=0,1,2,\\cdots)"
+      ],
+      "symbols": "$d$ 为膜厚；$n_{2}$ 为膜层折射率；$\\lambda$ 为真空中光波长；$k$ 为非负整数。",
+      "conditions": "单层增透膜、光垂直入射，常见情形 $n_{\\text{空气}}<n_{\\text{膜}}<n_{\\text{玻璃}}$；上下界面反射光各发生一次半波损失时总附加 $\\lambda/2$ 抵消，使两反射光相消的条件为膜内往返光程 $2n_2d$ 等于半波长的奇数倍；反射率同时需满足折射率匹配/阻抗条件，厚度条件只是相位条件。",
+      "intuition": "增透膜利用薄膜上下表面两束反射光相消来减少反射、增加透射。对常见的空气—膜—玻璃系统，两界面半波损失相互抵消，相位差只由膜内往返光程 $2n_2d$ 决定；令其等于奇数倍半波长，反射光相消。取 $k=0$ 得最薄厚度 $d_{\\min}=\\dfrac{\\lambda}{4n_2}$，约为介质中波长的四分之一，所以叫“四分之一波长膜”。单靠相位条件不能保证完全消反射，还要求膜折射率接近 $\\sqrt{n_{\\text{空气}}n_{\\text{玻璃}}}$。",
+      "memoryTip": "增透“四分之一波长膜”：$d=\\lambda/(4n)$；光学厚度 $n d=\\lambda/4$ 时往返光程差 $\\lambda/2$ 相消。"
+    },
+    "F11-44": {
+      "title": "牛顿环明环与暗环半径",
+      "latex": "r_{\\text{明}}=\\sqrt{\\left(k-\\dfrac{1}{2}\\right)R\\lambda},\\qquad r_{\\text{暗}}=\\sqrt{kR\\lambda}",
+      "acceptedLatex": [
+        "r_{\\text{明}}=\\sqrt{\\left(k-\\dfrac{1}{2}\\right)R\\lambda},\\qquad r_{\\text{暗}}=\\sqrt{kR\\lambda}"
+      ],
+      "symbols": "$r_{\\text{明}}$ 为第 $k$ 级明环半径（$k=1,2,\\cdots$）；$r_{\\text{暗}}$ 为第 $k$ 级暗环半径（$k=0,1,2,\\cdots$，$k=0$ 为中心暗斑）；$R$ 为平凸透镜曲率半径；$\\lambda$ 为入射光波长。",
+      "conditions": "牛顿环反射光观察：平凸透镜凸面放在平板玻璃上，中间为空气膜（$n=1$），垂直单色光入射，$R\\gg d$；属于等厚干涉，中心为暗斑，条纹越往外越密。",
+      "intuition": "空气膜厚度 $d(r)\\approx\\dfrac{r^2}{2R}$，上下表面反射光有半波损失时净附加 $\\lambda/2$，光程差 $\\Delta\\approx2d+\\lambda/2$。由暗纹条件 $\\Delta=k\\lambda$ 得 $d=k\\lambda/2$，明纹 $2d+\\lambda/2=(k+\\frac12)\\lambda$（对应 $r_{\\text{明}}^2=(k-\\frac12)R\\lambda$）。因此明暗环半径都正比于 $\\sqrt{k}$，不是等间距条纹。",
+      "memoryTip": "牛顿环“中心暗、外圈密”：$r\\propto\\sqrt{k\\lambda R}$；反射光中心暗斑对应暗环 $k=0$，明环从 $k=1$ 起且分子 $k-\\frac12$。"
+    },
+    "F11-61": {
+      "title": "单缝衍射中央明纹的范围与宽度",
+      "latex": "-\\dfrac{\\lambda}{b}<\\sin\\theta<\\dfrac{\\lambda}{b},\\qquad -\\dfrac{\\lambda f}{b}<x<\\dfrac{\\lambda f}{b},\\qquad l_{0}\\approx\\dfrac{2\\lambda f}{b}",
+      "acceptedLatex": [
+        "-\\dfrac{\\lambda}{b}<\\sin\\theta<\\dfrac{\\lambda}{b},\\qquad -\\dfrac{\\lambda f}{b}<x<\\dfrac{\\lambda f}{b},\\qquad l_{0}\\approx\\dfrac{2\\lambda f}{b}"
+      ],
+      "symbols": "$\\lambda$ 为入射光波长；$b$ 为单缝宽度；$\\theta$ 为衍射角；$f$ 为透镜焦距（或缝到屏距离，小角远场下近似）；$x$ 为屏上距中央的距离；$l_0$ 为中央明纹线宽度。",
+      "conditions": "夫琅禾费单缝衍射（平行单色光垂直入射、透镜聚焦到屏上）；小角近似 $\\sin\\theta\\approx\\tan\\theta\\approx x/f$；中央明纹位于第一级暗纹 $\\pm\\lambda/b$ 之间。",
+      "intuition": "第一级暗纹满足 $b\\sin\\theta_1=\\pm\\lambda$，故中央明纹的角半宽为 $\\lambda/b$、角全宽 $2\\lambda/b$。在透镜焦平面上 $x=f\\tan\\theta\\approx f\\sin\\theta$，所以线半宽 $\\lambda f/b$、线全宽 $l_0\\approx2\\lambda f/b$；其他次级明纹宽约为 $\\lambda f/b$，中央明纹宽度是它们的两倍。",
+      "memoryTip": "中央明纹“夹在 $\\pm1$ 级暗纹之间”：暗纹 $b\\sin\\theta=\\pm k\\lambda$，取 $k=1$ 得半角宽 $\\lambda/b$；线宽 $2\\lambda f/b$。"
+    },
+    "F11-73": {
+      "title": "光栅衍射第 k 级明纹的衍射角",
+      "symbols": "$k$ 为衍射级次（$k=0,\\pm1,\\pm2,\\cdots$）；$\\theta_k$ 为第 $k$ 级主极大方向与光栅法线夹角；$\\lambda$ 为波长；$b$ 为单缝宽度，$b'$ 为两缝间不透光部分宽度，光栅常数 $d=b+b'$。",
+      "conditions": "平行单色光垂直入射透射光栅；相邻两缝对应光线光程差为 $(b+b')\\sin\\theta$；主极大由光栅方程 $(b+b')\\sin\\theta=\\pm k\\lambda$ 给出（本式解出 $\\sin\\theta_k$）。",
+      "intuition": "光栅方程 $(b+b')\\sin\\theta=\\pm k\\lambda$ 中，第 $k$ 级主极大对应的衍射角满足 $\\sin\\theta_k=\\pm\\dfrac{k\\lambda}{b+b'}$。由于 $|\\sin\\theta_k|\\le1$，可看到的最高级数受 $k\\le\\dfrac{b+b'}{\\lambda}$ 限制；$k=0$ 为中央明纹。该式只给主极大角位置，缝间干涉零点和单缝衍射调制还会影响缺级与实际亮度。",
+      "memoryTip": "光栅方程“光栅常数×sinθ=级次×波长”；求角位置把 $(b+b')\\sin\\theta=\\pm k\\lambda$ 除过去；$\\sin\\theta$ 超过 1 的级次不存在。"
+    },
+    "F11-78": {
+      "title": "马吕斯定律（线偏振光透射强度）",
+      "latex": "I=I_{0}\\cos^{2}\\alpha",
+      "acceptedLatex": [
+        "I=I_{0}\\cos^{2}\\alpha"
+      ],
+      "symbols": "$I_0$ 为入射到检偏器的线偏振光强度；$I$ 为透射光强度；$\\alpha$ 为入射光振动方向与检偏器偏振化方向（透光轴）的夹角；$E_0,E$ 分别为入射与透射光的振幅。",
+      "conditions": "入射光为线偏振光；检偏器理想（无吸收、反射损失）；若入射为自然光，先经起偏器后强度变为一半，再按马吕斯定律计算；$\\alpha$ 是光振动方向与检偏器透光轴的夹角，不是与入射面的夹角。",
+      "intuition": "线偏振光通过检偏器时，透射振幅等于入射振幅在检偏器透光轴方向的投影：$E=E_0\\cos\\alpha$；光强与振幅平方成正比，故 $I=I_0\\cos^2\\alpha$。$\\alpha=0$ 时全部透射，$\\alpha=90^\\circ$ 时完全消光，$\\alpha=45^\\circ$ 时透射一半。",
+      "memoryTip": "“振幅投影 $\\cos\\alpha$，光强再平方得 $\\cos^2\\alpha$”；平行最亮、垂直全暗；自然光先减半。"
+    },
+    "F13-52": {
+      "title": "熵的定义式",
+      "intuition": "热力学中熵是状态函数。沿可逆过程从平衡态 A 到 B，熵的增量由 $S_B-S_A=\\int_A^B\\dfrac{\\mathrm dQ_{\\text{可逆}}}{T}$ 定义；无穷小可逆过程 $\\mathrm dS=\\dfrac{\\mathrm dQ_{\\text{可逆}}}{T}$。$T$ 为热力学温度（K），熵的单位为 $\\mathrm{J/K}$。不可逆过程不能直接把实际 $\\mathrm dQ/T$ 当熵变，要在相同初末态间设计可逆路径计算。",
+      "memoryTip": "熵是“热量按热力学温度折算的累积”：$\\mathrm dS=\\mathrm dQ_{\\text{可逆}}/T$；一定要标“可逆”，单位 $\\mathrm{J/K}$。"
+    },
+    "F14-21": {
+      "title": "长度收缩的沿运动方向分量",
+      "intuition": "长度收缩只发生在相对运动方向（平行于速度方向）：$l_x=\\dfrac{l'_{x}}{\\gamma}=l'_{x}\\sqrt{1-v^2/c^2}$；垂直于运动方向的横向长度不变 $l_y=l'_y$。式中 $l'_{x}$ 是在相对棒静止的参考系测得的固有长度（原长），$l_x$ 是相对棒以速度 $v$ 运动的参考系测得的长度。",
+      "memoryTip": "尺缩只缩运动方向、不缩横向；固有长度最长；$\\gamma\\ge1$ 使运动系测得短。"
+    },
+    "F14-22": {
+      "title": "固有时与光钟模型",
+      "symbols": "$\\Delta t'$ 为固有时（与事件同地、相对事件静止的惯性系测得的时间间隔）；$d$ 为光钟两反射镜间距；$c$ 为真空光速；$\\gamma=1/\\sqrt{1-v^2/c^2}$。",
+      "conditions": "光钟模型中光在相距 $d$ 的两镜间往返一次，计时事件发生在同一地点（同一只钟）；该钟相对观察者静止时测得时间间隔 $\\Delta t'=2d/c$ 为固有时。",
+      "intuition": "如果某惯性系中两个事件发生在同一地点，该系中同一只钟测得的时间间隔称为固有时。在光钟示例中光往返一次路程 $2d$，故固有时 $\\Delta t'=2d/c$。相对该系以速度 $v$ 运动的观察者测得时间更长：$\\Delta t=\\gamma\\Delta t'>\\Delta t'$，这就是时间延缓。",
+      "memoryTip": "固有时=“同一地点、同一只钟”的最短时间；$2d/c$ 只是光钟这一示例的具体值。"
+    },
+    "F14-34": {
+      "title": "铀-235 核裂变反应示例方程",
+      "latex": "{}^{235}_{\\ 92}\\mathrm{U}+{}^{1}_{0}\\mathrm{n}\\rightarrow{}^{139}_{\\ 54}\\mathrm{Xe}+{}^{95}_{38}\\mathrm{Sr}+2\\,{}^{1}_{0}\\mathrm{n}",
+      "acceptedLatex": [
+        "{}^{235}_{\\ 92}\\mathrm{U}+{}^{1}_{0}\\mathrm{n}\\rightarrow{}^{139}_{\\ 54}\\mathrm{Xe}+{}^{95}_{38}\\mathrm{Sr}+2\\,{}^{1}_{0}\\mathrm{n}"
+      ],
+      "symbols": "左上角为质量数 $A$，左下角为核电荷数 $Z$；$n$ 为中子；$U$ 为铀，$Xe$ 为氙，$Sr$ 为锶；反应前后总核子数和总电荷守恒。",
+      "conditions": "示例：一个慢中子轰击铀-235 核发生一次特定裂变道，生成氙-139、锶-95 并放出 2 个中子；实际裂变产物可以有多种组合，质量亏损释放能量 $\\Delta E=\\Delta m c^2$（本式只写核反应方程，能量计算见质能关系）。",
+      "intuition": "质量数守恒：$235+1=139+95+2\\times1=236$；电荷数守恒：$92+0=54+38+0=92$。反应前后质量亏损以 $\\Delta E=\\Delta m\\,c^2$ 释放为核能，这是核电站能量的来源。",
+      "memoryTip": "配核反应式只查两条：左上质量数守恒、左下电荷数守恒；裂变方程产物不唯一，本式只是示例。"
+    },
+    "F14-36": {
+      "title": "相对论动量与能量的关系（能量-动量关系）",
+      "latex": "E^{2}=E_{0}^{2}+p^{2}c^{2}",
+      "acceptedLatex": [
+        "E^{2}=E_{0}^{2}+p^{2}c^{2}"
+      ]
+    },
+    "F14-37": {
+      "title": "光子的能量与动量（波粒二象性）",
+      "latex": "\\begin{cases}E=h\\nu\\\\[3pt] p=\\dfrac{h}{\\lambda}\\end{cases}",
+      "acceptedLatex": [
+        "\\begin{cases}E=h\\nu\\\\[3pt] p=\\dfrac{h}{\\lambda}\\end{cases}"
+      ],
+      "symbols": "$E$ 为光子能量；$p$ 为光子动量；$\\nu$ 为光的频率；$\\lambda$ 为光在真空中的波长；$h$ 为普朗克常量；$c=\\lambda\\nu$ 为真空光速。",
+      "conditions": "光子（静止质量 $m_0=0$、在真空中以光速 $c$ 运动）；光的波动性（频率 $\\nu$、波长 $\\lambda$）与粒子性（能量 $E$、动量 $p$）通过 $E=h\\nu$、$p=h/\\lambda$ 联系；$E=pc$ 对光子精确。",
+      "intuition": "光子没有静止质量，但具有动量。能量由普朗克关系 $E=h\\nu$ 给出，动量由德布罗意关系 $p=h/\\lambda$ 给出；由 $c=\\lambda\\nu$ 可得 $p=E/c$，代入质能关系 $E^2=E_0^2+p^2c^2$ 与 $E_0=0$ 一致。这体现光既有波动性又有粒子性。",
+      "memoryTip": "“能量配频率、动量配波长”：$E=h\\nu$、$p=h/\\lambda$；光子零静质量，能量与动量满足 $E=pc$。"
+    },
+    "F9-09": {
+      "conditions": "弹簧振子（线性回复力，轻弹簧、振子质量 m 集中）；在弹性限度内。单摆与复摆不适用本式，分别见 F9-20、F9-24。",
+      "source": "9-3 p.6（弹簧振子式亦见 9-1 p.7、9-4 p.1）；2026-12-25 纠错：仅保留弹簧振子的圆频率；单摆圆频率见 F9-20，复摆圆频率见 F9-24，复摆微分方程见 F9-22。"
+    }
+  }
+}

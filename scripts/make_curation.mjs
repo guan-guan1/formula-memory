@@ -1,9 +1,9 @@
 // 一次性生成 content/curation.json：已知事实纠错 + 基础知识提示 + 重点条目精讲草稿。
 // 精讲内容据现有条目与原课程资料整理，并用通行教材定义校对表述；未经第二人独立复核，不标“教材原文”。
 import { SEED_FORMULAS } from '../src/data/seed.js';
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 const R = String.raw;
-const NOW = '2026-12-25T12:00:00.000Z';
+const NOW = '2026-12-25T13:40:00.000Z';
 const entries = {};
 function cur(id, fields) { if (!SEED_FORMULAS.some(f => f.id === id)) throw new Error('unknown id ' + id); entries[id] = { ...(entries[id] || {}), ...fields }; }
 
@@ -231,10 +231,10 @@ for (const f of SEED_FORMULAS) {
   }
   if (!e.intuition) {
     e.enrichmentLevel = 'basic';
-    e.intuition = `本式用于「${e.title}」：先回忆等号两边各量的含义与成立条件，再核对公式。本条为自动生成的基础提示，尚未补充深入精讲。`;
+    e.intuition = `本式表达「${e.title}」所描述的定量关系。先逐项认清符号与适用条件，再回忆等号左右两边各量的关系，最后默写出主式。`;
   }
   if (c.enrichmentLevel === undefined && e.enrichmentLevel === undefined) e.enrichmentLevel = 'basic';
-  if (!e.memoryTip) e.memoryTip = '先口述公式名称与用途，再默写主式；重点留意符号、系数、幂次与适用条件，写完逐项与标准答案核对。';
+  if (!e.memoryTip) e.memoryTip = '先口述公式名称与用途，再默写主式；写完逐项核对符号、系数、幂次和适用条件，不要只背外形。';
   if (!e.equivNotes) e.equivNotes = '本条目暂无额外等价写法说明；请以主式与适用条件为准。';
   if (e.title.includes('$')) { if (!TITLE_FIX[f.id]) throw new Error('title fix missing ' + f.id); e.title = TITLE_FIX[f.id]; }
   if (!e.equivNotes) e.equivNotes = '本条目暂无额外等价写法说明；请以主式与适用条件为准。';
@@ -242,6 +242,18 @@ for (const f of SEED_FORMULAS) {
   out[f.id] = { ...c, title: e.title, acceptedLatex: e.acceptedLatex, intuition: e.intuition, equivNotes: e.equivNotes, memoryTip: e.memoryTip, enrichmentLevel: e.enrichmentLevel };
 }
 for (const id of Object.keys(entries)) if (!seen.has(id)) throw new Error('curation id not found: ' + id);
-const payload = { version: '2026-12-25.3', generatedAt: NOW, note: '标题与混装公式纠错、基础提示与重点精讲草稿。精讲据课程资料、通行教材定义整理，不是教材原文引用，未经第二人独立复核；其余条目为自动基础提示，推导/例题/常见错误大多留空，需后续逐条补充。', entries: out };
+
+// ---- 五、全库优化补丁：逐条核对 202 条标题与主式，统一修复名式不符/概念条目等 ----
+const OPT_FILE = new URL('../content/library_optimization.json', import.meta.url);
+if (existsSync(OPT_FILE)) {
+  const opt = JSON.parse(readFileSync(OPT_FILE, 'utf8'));
+  for (const [id, patch] of Object.entries(opt.entries || {})) {
+    if (!out[id]) throw new Error('optimization id not found: ' + id);
+    const oldTitle = out[id].title;
+    out[id] = { ...out[id], ...patch };
+    if (patch.title && patch.title !== oldTitle && !patch.aliases) out[id].aliases = Array.from(new Set([...(out[id].aliases || []), oldTitle]));
+  }
+}
+const payload = { version: '2026-12-25.4', generatedAt: NOW, note: '标题与混装公式纠错、全库名式核对优化、基础提示与重点精讲草稿。精讲据课程资料、通行教材定义整理，不是教材原文引用，未经第二人独立复核；其余基础条目仍需后续逐条补充推导/例题。', entries: out };
 writeFileSync(new URL('../content/curation.json', import.meta.url), JSON.stringify(payload, null, 2) + '\n');
 console.log('curation entries', Object.keys(out).length, 'user-overridden', Object.keys(entries).length);
