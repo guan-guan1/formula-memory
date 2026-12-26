@@ -581,3 +581,53 @@ body.detail-open{overflow:hidden;height:100vh;height:100dvh}
   .detail-locked .choice-rate .sr-buttons .btn.big{padding:6px 4px;min-height:58px}
   .detail-locked .choice-rate .sr-buttons .btn.big small{font-size:9.2px}
 }
+
+
+/* ================= 第三轮反馈：分栏详解、内嵌笔记、进度反馈、默写固定自评 ================= */
+.badge.ai-review{background:rgba(128,118,214,.14);border:1px solid rgba(166,158,236,.32);color:#d9d4f5}
+.q-title+.item-progress{margin-top:8px}
+.item-progress{display:inline-flex;align-items:center;flex-wrap:wrap;gap:7px 9px;padding:7px 11px;margin:2px 0 6px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.035);color:var(--ink-2);font-size:12px;line-height:1.4}
+.ip-label{color:var(--ink-3,#9aa39d);font-size:11.5px}
+.ip-dots{display:inline-flex;align-items:center;gap:4px}
+.ip-dots i{display:block;width:17px;height:6px;border-radius:99px;background:rgba(255,255,255,.12);transition:background .25s ease,transform .25s ease}
+.ip-dots i.on{background:linear-gradient(90deg,#d6a356,#f0cc8a);transform:scaleY(1.12)}
+.ip-text{display:inline-flex;align-items:center;gap:7px}
+.ip-text b{font-size:12.5px;color:#f0dcb6;font-weight:600}
+.ip-text em{font-style:normal;font-size:11px;color:var(--ink-3,#9aa39d)}
+
+.detail-tabs{flex:0 0 auto;display:flex;align-items:stretch;gap:3px;padding:6px 9px;overflow-x:auto;background:#111a16;border-bottom:1px solid var(--line);scrollbar-width:none}
+.detail-tabs::-webkit-scrollbar{display:none}
+.detail-tab{flex:1 1 0;min-width:62px;min-height:35px;padding:7px 5px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--ink-3,#9aa39d);font-size:12.5px;line-height:1.25;white-space:nowrap;text-align:center;transition:background .18s ease,color .18s ease,border-color .18s ease,transform .1s ease}
+.detail-tab.active{background:rgba(214,163,86,.14);border-color:rgba(214,163,86,.34);color:#f0dcb6;font-weight:600}
+.detail-tab:active{transform:scale(.97)}
+.detail-panel{padding-bottom:2px}
+.detail-note-panel{display:flex;flex-direction:column;gap:7px}
+.detail-note-label{font-size:12px;font-weight:600;color:var(--ink-2);letter-spacing:.02em}
+.detail-note{width:100%;min-height:220px;resize:vertical;line-height:1.8;font-size:14px;border-radius:15px}
+.detail-note-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--ink-3,#9aa39d);padding:0 2px 3px}
+.detail-note-foot [data-note-status]{color:#bedfd3}
+.detail-locked .review-reveal-card{flex:1 1 auto;min-height:0;width:100%;display:flex;flex-direction:column;overflow:hidden;margin:0;padding:0;border-radius:22px}
+.detail-locked .review-reveal-card .detail-result{flex:0 0 auto;margin:12px 12px 0}
+.review-reveal-card .retry-badge{flex:0 0 auto;margin:10px 12px 0}
+.detail-locked .review-reveal-card>.detail-result+.detail-tabs,
+.detail-locked .review-reveal-card>.retry-badge+.detail-tabs{border-radius:0}
+.detail-locked .review-reveal-card>.detail-tabs{background:transparent}
+.detail-locked .review-reveal-card .choice-rate .sr-buttons .btn.big{min-height:62px}
+.detail-locked .review-reveal-card .choice-rate .sr-buttons.two .btn.big{min-height:58px}
+.detail-locked .review-reveal-card .choice-rate .sr-buttons.three .btn.big small{font-size:9.4px}
+.detail-locked .review-reveal-card .detail-scroll .sr-note{text-align:left}
+
+/* 默写/复习默写区：含义提示默认收起 */
+details.clue.clue-collapsible{margin:12px 0 14px;padding:0 14px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--line);color:var(--ink-2)}
+details.clue.clue-collapsible>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:10px 0;cursor:pointer;list-style:none;font-size:13px;font-weight:600;color:#e8d5ad;outline:none;-webkit-tap-highlight-color:transparent}
+details.clue.clue-collapsible>summary::-webkit-details-marker{display:none}
+details.clue.clue-collapsible>summary::after{content:'＋';flex:0 0 auto;font-size:16px;font-weight:400;color:var(--ink-3,#9aa39d);transition:transform .2s ease}
+details.clue.clue-collapsible[open]>summary::after{content:'－'}
+details.clue.clue-collapsible>summary:focus-visible{box-shadow:0 0 0 2px rgba(214,163,86,.35);border-radius:8px}
+details.clue.clue-collapsible>.clue-body{padding:2px 0 13px;font-size:13.5px;line-height:1.85;color:var(--ink-2);border-top:1px solid var(--line);overflow-wrap:anywhere}
+details.clue.clue-collapsible[open]>.clue-body{animation:shiyi-rise .2s ease both}
+
+@keyframes shiyi-progress-grow{from{width:0}to{width:var(--target)}}
+.study-progress .bar i{animation:shiyi-progress-grow .32s ease-out both}
+body.detail-open .toast{bottom:calc(126px + env(safe-area-inset-bottom,0px));z-index:20}
+@media (prefers-reduced-motion:reduce){.study-progress .bar i{animation:none}}

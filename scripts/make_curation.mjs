@@ -266,6 +266,8 @@ if (existsSync(REVIEW_FILE)) {
       if (old && old !== item.title) item.aliases = Array.from(new Set([...(item.aliases || []), old]));
     }
     if (r.latex && r.latex.trim()) { item.latex = r.latex.trim(); item.acceptedLatex = [item.latex]; }
+    item.aiReview = r.verdict === 'pass' ? 'pass' : 'revised';
+    item.aiReviewedAt = '2026-12-26';
     for (const [k, v] of Object.entries(r.correctedFields || {})) {
       if (['symbols', 'conditions', 'intuition', 'equivNotes', 'derivation', 'commonMistakes', 'example', 'memoryTip'].includes(k) && typeof v === 'string') item[k] = v;
     }
@@ -295,6 +297,6 @@ for (const item of Object.values(out)) {
   for (const key of TEXT_FIELDS) if (typeof item[key] === 'string') item[key] = normalizeMathText(item[key]);
 }
 
-const payload = { version: '2026-12-26.1', generatedAt: NOW, note: '标题与混装公式纠错、全库名式核对优化、基础提示与重点精讲草稿。精讲据课程资料、通行教材定义整理，不是教材原文引用，未经第二人独立复核；其余基础条目仍需后续逐条补充推导/例题。', entries: out };
+const payload = { version: '2026-12-26.2', generatedAt: NOW, note: '标题与混装公式纠错、全库名式核对优化、基础提示与重点精讲草稿。精讲据课程资料、通行教材定义整理，不是教材原文引用，未经第二人独立复核；其余基础条目仍需后续逐条补充推导/例题。', entries: out };
 writeFileSync(new URL('../content/curation.json', import.meta.url), JSON.stringify(payload, null, 2) + '\n');
 console.log('curation entries', Object.keys(out).length, 'user-overridden', Object.keys(entries).length);

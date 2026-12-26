@@ -79,6 +79,7 @@ export function normalizeFormula(input, opts = {}) {
     memoryTip: String(raw.memoryTip ?? '').trim(), related: toList(raw.related),
     enrichmentLevel: ['deep', 'basic', 'pending'].includes(raw.enrichmentLevel) ? raw.enrichmentLevel : ((String(raw.intuition ?? '').trim() || String(raw.memoryTip ?? '').trim()) ? 'basic' : 'pending'),
     quizEnabled: raw.quizEnabled !== false,
+    aiReview: ['pass', 'revised'].includes(raw.aiReview) ? raw.aiReview : '', aiReviewedAt: typeof raw.aiReviewedAt === 'string' ? raw.aiReviewedAt : '',
     auditStatus, highRisk: toBool(raw.highRisk),
     version: Math.max(1, Math.round(Number(raw.version) || 1)),
     order: Number.isFinite(Number(raw.order)) ? Number(raw.order) : (Number(opts.order) || 100000),

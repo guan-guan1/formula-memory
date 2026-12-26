@@ -6,7 +6,7 @@ import { missingSeedIds, planSeedContentUpdate } from '../js/db.js';
 test('内置种子：三科共 202 条、ID 唯一、必填元数据齐全', () => {
   assert.equal(SEED_FORMULAS.length, 202);
   assert.equal(SEED_META.count, 202);
-  assert.equal(SEED_META.seedVersion, '2026-12-26.1');
+  assert.equal(SEED_META.seedVersion, '2026-12-26.2');
   assert.equal(new Set(SEED_FORMULAS.map(f => f.id)).size, 202);
   assert.deepEqual(SEED_FORMULAS.map(f => f.order), Array.from({ length: 202 }, (_, i) => i));
   const counts = {};
@@ -51,6 +51,11 @@ test('内置种子：三科共 202 条、ID 唯一、必填元数据齐全', () 
   assert.equal(byId('F14-36').latex, 'E^{2}=E_{0}^{2}+p^{2}c^{2}');
   assert.ok(byId('F14-37').latex.includes('E=h\\nu'));
   for (const f of SEED_FORMULAS) assert.equal(f.quizEnabled !== false, true);
+  // AI 复核标识：全部 202 条有独立状态，pass 13 / revised 189；不改变 auditStatus 与 enrichmentLevel
+  assert.equal(SEED_FORMULAS.filter(f => f.aiReview === 'pass').length, 13);
+  assert.equal(SEED_FORMULAS.filter(f => f.aiReview === 'revised').length, 189);
+  assert.equal(SEED_FORMULAS.every(f => !!f.aiReview && f.aiReviewedAt === '2026-12-26'), true);
+  for (const sub of ['物理', '电路', '数字电子技术']) assert.equal(SEED_FORMULAS.filter(f => f.subject === sub && f.aiReview).length, SEED_FORMULAS.filter(f => f.subject === sub).length);
   // 2026-12-25 第二轮排版：度数反斜杠、二阶导显式写法、F9-20 讲解中的上下分式
   for (const f of SEED_FORMULAS) {
     for (const k of ['symbols','conditions','intuition','equivNotes','derivation','commonMistakes','example','memoryTip']) {
