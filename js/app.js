@@ -13,6 +13,7 @@ import { computeStats, pct } from './stats.js';
 
 const app = document.getElementById('app');
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const APP_VERSION = '2026-12-26.3';
 const FEEDBACK_CATEGORIES = ['名称与公式不匹配', '等价位说明不清', '解释不够深入', '公式或符号有误', '界面与交互', '其他'];
 let data = { formulas: [], states: {}, logs: [], mistakes: [], notes: {}, feedback: [], settings: normalizeSettings({}), seeded: null, activeBatch: null };
 let route = parseRoute();
@@ -23,7 +24,8 @@ let pendingReset = false;
 let feedbackContext = null;
 let toastTimer = null;
 let refreshTimer = null;
-let ui = { lib: { q: '', subject: '', chapter: '', tag: '', audit: '' }, mist: { status: 'open', subject: '' }, timer: null, timers: new Map(), swipe: null };
+let ui = { lib: { q: '', subject: '', chapter: '', tag: '', audit: '' }, mist: { status: 'open', subject: '' }, timer: null, timers: new Map(), swipe: null, updateAvailable: false, updateDismissed: false };
+let swRegistration = null; let hadSWController = false; let manualUpdateRequested = false; let updateReloadTimer = null;
 const SESSION_STORE_KEY = 'shiyi.active-session.v3';
 
 function q(sel, root = document) { return root.querySelector(sel); }
@@ -195,7 +197,7 @@ function render() {
   else if (route.name === 'feedback') html = renderFeedback();
   else if (route.name === 'settings') html = renderSettings();
   else html = pageFrame(emptyState('找不到这个页面', '返回今日学习继续。', btnHtml('回到今日', 'nav', 'primary', 'data-route="today"')), { title: '拾式', eyebrow: 'NOT FOUND', nav: 'today' });
-  app.innerHTML = html;
+  app.innerHTML = html + updateBannerHtml();
   // 宽公式容器：不把居中溢出推到负坐标；提示可横向滑动，并让键盘焦点可滚动。
   qa('.prompt-math,.q-option-math,.math-hero,.equiv-math,.fc-math,.mc-math,.latex-preview').forEach(el => {
     if (el.scrollWidth > el.clientWidth + 2) {
@@ -259,6 +261,7 @@ function renderToday() {
     '</section>' +
     '<div class="home-plan"><div class="home-plan-text"><span class="eyebrow">MY PLAN</span><span>' + esc(scopeText(s)) + ' · ' + (s.planOrder === 'random' ? '随机顺序' : '按章节顺序') + '</span></div><button class="link-btn" data-action="nav" data-route="settings">调整计划</button></div>' +
     '<div class="home-foot-note">所有记录只保存在这台设备上。手机用浏览器「安装应用」后可离线学习。</div>' +
+    '<div class="home-version"><span>拾式版本 ' + esc(APP_VERSION) + '</span><span>题库 ' + esc(SEED_META.seedVersion || '—') + '</span><button type="button" class="link-btn" data-action="check-update">检查更新</button></div>' +
   '</div>';
   return pageFrame(inner, { topbar: brandTopbar(), nav: 'today', pageClass: 'page-home' });
 }
@@ -669,7 +672,7 @@ function renderSettings() {
       '<div class="help-block"><b>2. 电脑新增 / 修改公式后发到手机</b><p>电脑上在「设置与数据」点<b>只导出公式（JSON）</b> → 把这个 JSON 文件发送到手机（微信文件、数据线、云盘均可）→ 手机打开「内容 → 设置与数据 → 选择文件导入 / 恢复」→ 保持<b>「跳过已有，只添加新公式」</b> → 确认导入公式。它只更新公式库，不会改动手机上的学习进度、错题、笔记与设置。</p></div>' +
       '<div class="help-block warn"><b>3. 不要用完整备份更新手机题库</b><p>完整备份恢复会整库覆盖手机上的学习状态和日志，只用于迁移整台设备或灾难恢复。如果手机刚恢复过整库备份导致内置编号被占，再导入会被跳过；这不是丢进度，但需要单独处理公式编号后再导入。</p></div>' +
       '<div class="help-block"><b>4. 提醒的边界</b><p>离线 PWA 不会在完全关闭后被唤醒。建议每天固定时间主动打开「今日」；站内提醒用于打开后的提示，不保证后台准点。</p></div></section>';
-  return pageFrame(inner, { title: '设置与数据', eyebrow: 'SETTINGS & DATA', nav: 'me', pageClass: 'page-settings' });
+  return pageFrame(inner + '<div class="version-strip"><span>应用版本 ' + esc(APP_VERSION) + ' · 题库 ' + esc(SEED_META.seedVersion || '—') + '</span>' + btnHtml('检查更新', 'check-update', 'ghost small') + '</div>', { title: '设置与数据', eyebrow: 'SETTINGS & DATA', nav: 'me', pageClass: 'page-settings' });
 }
 // ================= 学习 / 复习会话 =================
 function newSessionStats() { return { choiceCorrect: 0, choiceWrong: 0, choiceRemembered: 0, choiceReveals: 0, dictationCorrect: 0, dictationWrong: 0, reviewGood: 0, reviewHard: 0, reviewAgain: 0, retryCorrect: 0, retryWrong: 0 }; }
@@ -943,6 +946,9 @@ async function onActionClick(e) {
   const btn = e.target.closest('[data-action]'); if (!btn || btn.disabled) return;
   const action = btn.dataset.action; const now = Date.now();
   try {
+    if (action === 'check-update') { await checkForUpdates(true); return; }
+    if (action === 'apply-update') { await applyAppUpdate(); return; }
+    if (action === 'dismiss-update') { ui.updateAvailable = false; ui.updateDismissed = true; const el = q('#updateBanner'); if (el) el.hidden = true; return; }
     if (action === 'nav') { const r = btn.dataset.route || 'today'; session = null; ui.feedbackFromSession = false; navigate('#/' + r + (btn.dataset.focusSearch ? '?focus=1' : '')); return; }
     if (action === 'open-library-pending') { session = null; navigate('#/library'); return; }
     if (action === 'go-back') {
@@ -1200,9 +1206,84 @@ function bindGlobalEvents() {
 
 init();
 
-// 注册 Service Worker，缓存应用外壳与 KaTeX 字体，支持离线打开与安装为 PWA。
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('拾式：Service Worker 注册失败，离线功能可能不可用。', err));
+// ================= 版本、更新提示与离线缓存 =================
+function updateBannerHtml() {
+  const show = ui.updateAvailable && !ui.updateDismissed;
+  return '<div id="updateBanner" class="update-banner" role="status" ' + (show ? '' : 'hidden') + '><span>发现新版本，点击立即更新</span><button type="button" class="btn primary small" data-action="apply-update">立即更新</button><button type="button" class="update-dismiss" data-action="dismiss-update" aria-label="稍后再更新">×</button></div>';
+}
+function showUpdateAvailable() {
+  if (ui.updateDismissed) return;
+  ui.updateAvailable = true;
+  const el = q('#updateBanner'); if (el) el.hidden = false;
+}
+function reloadForUpdate() {
+  if (updateReloadTimer) return;
+  updateReloadTimer = setTimeout(() => { location.reload(); }, 280);
+}
+async function applyAppUpdate() {
+  manualUpdateRequested = true; ui.updateAvailable = false;
+  const el = q('#updateBanner'); if (el) el.hidden = true;
+  try {
+    const reg = swRegistration || (('serviceWorker' in navigator) ? await navigator.serviceWorker.getRegistration() : null);
+    const w = reg && (reg.waiting || reg.installing);
+    if (w) w.postMessage({ type: 'SKIP_WAITING' });
+  } catch (e) { /* 忽略，下面仍会刷新页面 */ }
+  if (!updateReloadTimer) updateReloadTimer = setTimeout(() => { location.reload(); }, 1300);
+}
+async function checkForUpdates(manual = false) {
+  if (!('serviceWorker' in navigator)) { if (manual) toast('当前浏览器不支持离线更新检查，请直接刷新页面'); return false; }
+  if (manual && !navigator.serviceWorker.controller) { toast('离线缓存正在初始化，请稍候再检查更新'); return false; }
+  try {
+    const reg = swRegistration || await navigator.serviceWorker.getRegistration();
+    if (!reg) { if (manual) toast('尚未注册离线缓存，请联网刷新一次'); return false; }
+    if (manual) manualUpdateRequested = true;
+    await reg.update();
+    const fresh = reg.installing || reg.waiting;
+    if (fresh) {
+      if (manual) {
+        toast('发现新版本，正在更新并刷新…', 1800);
+        if (fresh.state === 'installed') fresh.postMessage({ type: 'SKIP_WAITING' });
+        if (!updateReloadTimer) updateReloadTimer = setTimeout(() => { location.reload(); }, 1300);
+      } else if (hadSWController) {
+        showUpdateAvailable();
+      }
+      return true;
+    }
+    manualUpdateRequested = false;
+    if (manual) toast('已是最新版本（' + APP_VERSION + '）');
+    return false;
+  } catch (e) {
+    manualUpdateRequested = false;
+    if (manual) toast('检查更新失败，请确认网络后重试');
+    return false;
+  }
+}
+function setupServiceWorkerUpdates() {
+  if (!('serviceWorker' in navigator)) return;
+  hadSWController = !!navigator.serviceWorker.controller;
+  window.addEventListener('load', async () => {
+    try {
+      swRegistration = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+      swRegistration.addEventListener('updatefound', () => {
+        const nw = swRegistration.installing; if (!nw) return;
+        nw.addEventListener('statechange', () => {
+          if (nw.state !== 'installed') return;
+          if (manualUpdateRequested) nw.postMessage({ type: 'SKIP_WAITING' });
+          else if (hadSWController) showUpdateAvailable();
+        });
+      });
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (manualUpdateRequested) { reloadForUpdate(); hadSWController = true; return; }
+        if (hadSWController) showUpdateAvailable();
+        hadSWController = true;
+      });
+      if (hadSWController) checkForUpdates(false);
+    } catch (err) {
+      console.warn('拾式：Service Worker 注册失败，离线功能可能不可用。', err);
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && hadSWController) checkForUpdates(false);
   });
 }
+setupServiceWorkerUpdates();

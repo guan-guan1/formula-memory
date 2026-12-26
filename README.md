@@ -91,6 +91,7 @@ node --test tests/*.test.mjs
   - 每条补充基础提示字段 intuition/memoryTip/equivNotes；
   - 其中 **21 条**（物理：F9-01、F9-02、F9-20、F9-22、F9-24、F9-26、F9-42、F10-07、F10-33、F10-40、F10-41、F11-28、F11-61、F11-78、F12-41、F13-55、F14-17、F14-20、F14-24、F14-36）标注「精讲已补」，包含推导思路、常见错误、记忆线索与典型例题；这些是依据课程资料与通行教材定义整理的**学习草稿，不是教材原文，也尚未经第二人独立复核**。典型例题中的数值示例为帮助理解而写，请按自己教材核对；
   - 其余 181 条为「基础条目」，只有自动生成的基础提示与记忆线索，`derivation/example/commonMistakes` 多数仍待补全；其中物理 120 条推导/例题原资料未给出故留空，绝不虚构「教材原话」。
+- **版本显示与更新机制（应用版本 2026-12-26.3 / SW v9）**：主页最下方显示「拾式版本 + 题库版本 + 检查更新」按钮，设置页底部同样显示版本。Service Worker 注册使用 `updateViaCache: 'none'`，页面加载/回到前台会静默检查新版本；发现新版顶部显示「发现新版本，点击立即更新」提示条（不打断学习会话），也可手动点「检查更新」，若无非最新会提示已是最新版本。新 SW 安装时 `skipWaiting`，激活后清理旧缓存并 `clients.claim()`，点击更新后自动刷新；仍建议手机从最近任务划掉旧应用后重开一次。
 - **2026-12-26 第三轮反馈优化（v8）**：新学详解改为分栏（笔记/详解/推导·例题/易错·技巧），支持按钮与左右滑动切换，笔记内嵌自动保存；顶部进度条改为按连对单元推进并在题干旁显示连对点与已练遍数；默写与复习展开后自评固定底部并内嵌分栏；默写/复习含义提示默认折叠；公式卡/详情新增 AI 复核徽标（通过 13 条 / 已修订 189 条，覆盖物理 120、电路 57、数电 25）。种子 `2026-12-26.2`，SW `v8`。
 - **2026-12-26 逐条复核结果已应用**：将用户提供的逐条复核结果保存为 `content/review_results_2026-12-26.json`，并由 `scripts/make_curation.mjs` 合并。202 条中 189 条为 `needs_fix`、13 条为 `pass`，共更新约 500 个讲解字段，修改 11 个标题、31 个主式（如 F9-12 改为旋转矢量投影式并恢复出题；F10-24 球面波函数补初相位；F11-28 薄膜反射按两界面相变差分类；F12-03 改用 273.15；EC12-09 去掉 ±；DE-07 改为 `V_{GS}>V_T`）。复核由外部模型完成，所引 OpenStax、Alexander/Sadiku、All About Circuits 等链接未由本工具联网验证；`auditStatus` 仍为 120 checked / 82 pending，`enrichmentLevel` 仍为 21 deep / 181 basic，不把模型复核冒充教材或教师审阅。`scripts/check-katex.mjs` 现同时要求讲解中的斜线分式候选为 0。
 - 内容生成链路：`scripts/build_seed.py` 合并原课程资料抽取与 `content/extra/*.json`、`content/curation.json`（由 `scripts/make_curation.mjs` 生成）→ `src/data/seed.js`（`SEED_VERSION='2026-12-26.2'`）。种子里有未自动补的字段时界面显示「尚未补全」，可通过编辑自补或学习时报错反馈。
@@ -107,7 +108,7 @@ IndexedDB 数据库 `formula-memory-db`（版本 2）stores：`formulas`、`stat
 
 ## 部署到 GitHub Pages 与手机更新
 
-仓库 `guan-guan1/formula-memory` 的 `main` 分支根目录由 GitHub Pages 直接部署，无需构建。发布：`git add -A && git commit -m "..." && git push`，等待 Pages 更新。当前缓存版本为 v8。改了 `js/`、`styles.css`、种子、字体或图标后**必须递增 `sw.js` 的 VERSION**（当前 `v8`），否则手机可能继续用旧缓存。旧版 Service Worker 缓存优先；联网打开后通常先换新缓存，**关闭应用再从最近任务重开一次**才运行新代码。
+仓库 `guan-guan1/formula-memory` 的 `main` 分支根目录由 GitHub Pages 直接部署，无需构建。发布：`git add -A && git commit -m "..." && git push`，等待 Pages 更新。当前缓存版本为 v9。改了 `js/`、`styles.css`、种子、字体或图标后**必须递增 `sw.js` 的 VERSION**（当前 `v9`），否则手机可能继续用旧缓存。旧版 Service Worker 缓存优先；联网打开后通常先换新缓存，**关闭应用再从最近任务重开一次**才运行新代码。
 
 电脑修改公式 → 手机使用：
 1. 先在手机「设置与数据」导出完整备份（JSON）作为内容更新前保险。
