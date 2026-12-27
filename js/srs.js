@@ -14,6 +14,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   dailyNewLimit: 10,          // 每日新学公式上限
   roundSize: 10,              // 每轮新学公式数；不足按实际
   dailyReviewLimit: 60,       // 每日到期复习上限（公式数）
+  reviewRoundSize: 10,        // 每轮复习公式数（十条十条来）
   dailyMinutes: 20,           // 建议每日时长，仅用于进度提示
   intervals: [1, 2, 4, 7, 15, 30, 60], // 学成后首复 1 天，随后逐次升档
   stableMinDays: 60,          // 已稳定后的抽检下限（天）
@@ -55,6 +56,7 @@ export function normalizeSettings(input) {
     dailyNewLimit: clampInt(nonNeg, 0, 100, DEFAULT_SETTINGS.dailyNewLimit),
     roundSize: clampInt(s.roundSize, 1, 30, DEFAULT_SETTINGS.roundSize),
     dailyReviewLimit: clampInt(s.dailyReviewLimit, 0, 300, DEFAULT_SETTINGS.dailyReviewLimit),
+    reviewRoundSize: clampInt(s.reviewRoundSize, 1, 30, DEFAULT_SETTINGS.reviewRoundSize),
     dailyMinutes: clampInt(s.dailyMinutes, 5, 240, DEFAULT_SETTINGS.dailyMinutes),
     intervals, stableMinDays, stableMaxDays,
     pauseNewWhenBacklog: s.pauseNewWhenBacklog !== false,
@@ -97,7 +99,7 @@ export function newLearningProgress(formulaId, now, batchId) {
     batchId: batchId || null, streak: 0, choicePassed: false,
     introducedAt: now, introducedDayKey: studyDayKey(now),
     choiceAttempts: 0, choiceCorrect: 0, choiceReveals: 0, choiceRemembered: 0,
-    lastChoiceCorrect: null, lastChoiceRating: null, lastChoiceAt: null,
+    lastChoiceCorrect: null, lastChoiceRating: null, lastChoiceAt: null, accelerate: false,
     dictationPassed: false, dictationAttempts: 0, dictationMisses: 0,
     learnedDayKey: null, learnedAt: null, dueDayKey: null, reviewStage: -1, currentIntervalDays: 0,
     reviewCount: 0, independentReviews: 0, lapseCount: 0, retryPending: false,
@@ -126,6 +128,7 @@ export function recordChoiceOutcome(progress, outcome, now) {
   p.lastChoiceCorrect = correct;
   p.lastChoiceRating = rating;
   p.lastChoiceAt = now;
+  if (rating === 'unknown') p.accelerate = true;
   const independent = correct && rating === 'remembered';
   if (independent) {
     p.choiceRemembered = (p.choiceRemembered || 0) + 1;
@@ -218,6 +221,11 @@ export function startBatch(formulaIds, now, rng = Math.random) {
 
 // ---------- 复习：次日首复；答对升档、模糊退一档、记错回最短档并当轮再默 ----------
 function randomInt(min, max, rng = Math.random) { const r = Math.min(0.999999, Math.max(0, Number(rng()) || 0)); return min + Math.floor(r * (max - min + 1)); }
+export function markAccelerate(progress, now) {
+  if (!progress || progress.engineVersion !== ENGINE_VERSION) return progress;
+  if (progress.accelerate) return progress;
+  return { ...progress, accelerate: true, updatedAt: now };
+}
 export function reviewGrade(progress, grade, now, settingsIn, rng = Math.random) {
   if (!progress || progress.engineVersion !== ENGINE_VERSION) return progress;
   if (!GRADES.includes(grade)) throw new Error('未知自评: ' + grade);
@@ -230,7 +238,8 @@ export function reviewGrade(progress, grade, now, settingsIn, rng = Math.random)
   const base = { ...progress, lastGrade: grade, lastReviewDayKey: today, lastReviewAt: now, updatedAt: now, reviewCount: (progress.reviewCount || 0) + 1, retryPending: false };
   if (grade === 'hard') {
     const nextStage = Math.max(0, stage - 1);
-    return { ...base, status: 'review', reviewStage: nextStage, currentIntervalDays: intervals[nextStage], dueDayKey: addDayKey(today, intervals[nextStage]), stableSince: null, stableChecks: 0 };
+    const days = progress.accelerate ? intervals[Math.max(0, nextStage - 1)] : intervals[nextStage];
+    return { ...base, status: 'review', reviewStage: nextStage, currentIntervalDays: days, dueDayKey: addDayKey(today, days), stableSince: null, stableChecks: 0 };
   }
   // good：独立答对；已稳定则以 60–90 天抽检，复习最高档通过后稳定，否则升一档（不跳级）
   base.independentReviews = (progress.independentReviews || 0) + 1;
@@ -243,7 +252,8 @@ export function reviewGrade(progress, grade, now, settingsIn, rng = Math.random)
     return { ...base, status: 'stable', reviewStage: last, currentIntervalDays: interval, dueDayKey: addDayKey(today, interval), stableSince: progress.stableSince || now, stableChecks: 0 };
   }
   const nextStage = Math.min(last, stage + 1);
-  return { ...base, status: 'review', reviewStage: nextStage, currentIntervalDays: intervals[nextStage], dueDayKey: addDayKey(today, intervals[nextStage]) };
+  const days = progress.accelerate ? intervals[Math.max(0, nextStage - 1)] : intervals[nextStage];
+  return { ...base, status: 'review', reviewStage: nextStage, currentIntervalDays: days, dueDayKey: addDayKey(today, days) };
 }
 
 export function clearRetry(progress, now, success = true) {

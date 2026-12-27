@@ -215,3 +215,42 @@ test('阅读专用概念条目不进入新学与复习队列，也不作为四�
   assert.equal(q.options.some(o => o.id === 'z'), false);
   assert.equal(q.options.length, 4);
 });
+
+test('复习设置：每轮默认 10 条并可配置，限制在 1–30', () => {
+  const d = srs.normalizeSettings({});
+  assert.equal(d.reviewRoundSize, 10);
+  assert.equal(srs.normalizeSettings({ reviewRoundSize: '15' }).reviewRoundSize, 15);
+  assert.equal(srs.normalizeSettings({ reviewRoundSize: 0 }).reviewRoundSize, 1);
+  assert.equal(srs.normalizeSettings({ reviewRoundSize: 999 }).reviewRoundSize, 30);
+  assert.equal(srs.normalizeSettings({ reviewRoundSize: 'abc' }).reviewRoundSize, 10);
+});
+
+test('新学自评「不认识」会让之后复习提前；markAccelerate 幂等', () => {
+  let p = srs.newLearningProgress('a', at(25, 10), 'b1');
+  p = srs.recordChoiceOutcome(p, { correct: true, rating: 'remembered' }, at(25, 10));
+  assert.equal(p.accelerate, false);
+  p = srs.recordChoiceOutcome(p, { correct: true, rating: 'unknown' }, at(25, 10));
+  assert.equal(p.accelerate, true);
+  const once = srs.markAccelerate(p, at(25, 11));
+  const twice = srs.markAccelerate(once, at(25, 12));
+  assert.equal(once, p);
+  assert.equal(twice, once);
+});
+
+test('有失误标记的公式，之后复习间隔提前一档；无标记保持常规/稳定抽检', () => {
+  const base = learnedAt(25, 10);
+  assert.equal(base.reviewStage, 0); assert.equal(base.dueDayKey, '2026-12-26');
+  const normal = srs.reviewGrade(base, 'good', at(26, 10), settings);
+  assert.equal(normal.reviewStage, 1);
+  assert.equal(normal.currentIntervalDays, settings.intervals[1]);
+  assert.equal(normal.dueDayKey, srs.addDayKey('2026-12-26', settings.intervals[1]));
+  const fast = srs.reviewGrade(srs.markAccelerate(base, at(25, 11)), 'good', at(26, 10), settings);
+  assert.equal(fast.reviewStage, 1);
+  assert.equal(fast.currentIntervalDays, settings.intervals[0]);
+  assert.equal(fast.dueDayKey, srs.addDayKey('2026-12-26', settings.intervals[0]));
+  const flaggedHard = srs.markAccelerate({ ...base, reviewStage: 2, status: 'review', currentIntervalDays: 4 }, at(26, 9));
+  const hard = srs.reviewGrade(flaggedHard, 'hard', at(26, 10), settings);
+  assert.equal(hard.reviewStage, 1);
+  assert.equal(hard.currentIntervalDays, settings.intervals[0]);
+  assert.equal(srs.reviewGrade(base, 'hard', at(26, 10), settings).currentIntervalDays, settings.intervals[0]);
+});

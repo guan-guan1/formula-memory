@@ -645,3 +645,33 @@ body.detail-open .toast{bottom:calc(126px + env(safe-area-inset-bottom,0px));z-i
 .update-dismiss{flex:0 0 auto;width:30px;height:30px;border:0;border-radius:9px;background:transparent;color:var(--ink-2);font-size:19px;line-height:1;cursor:pointer}
 .update-dismiss:active{background:rgba(255,255,255,.07)}
 @keyframes shiyi-news{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+
+/* ===== 2026-12-27 复习两阶段、撤回与搜索加笔记 ===== */
+.study-undo-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(12,18,15,.5);color:var(--ink-2,#c2cdc7);flex:0 0 auto}
+.study-undo-row .btn{min-height:32px;padding:5px 10px;font-size:12px}
+.study-undo-row span{font-size:11px;color:var(--ink-3,#9aa7a0)}
+.detail-locked .study-undo-row{flex:0 0 auto}
+.review-next-row{display:flex;justify-content:center;padding:12px 0 4px}
+.review-next-row .btn{min-width:200px}
+.session-search-layer{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center;background:rgba(6,10,8,.74);backdrop-filter:blur(4px)}
+.session-search-sheet{width:min(620px,100%);max-height:84vh;display:flex;flex-direction:column;background:#1a221e;border:1px solid rgba(255,255,255,.1);border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -18px 50px rgba(0,0,0,.5)}
+@media(min-width:640px){.session-search-layer{align-items:center;padding:24px}.session-search-sheet{border-radius:20px}}
+.session-search-head{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:16px;font-weight:700;color:var(--ink,#e7ece8)}
+.session-search-target{font-size:12px;color:var(--ink-3,#9aa7a0);padding:8px 0 10px;line-height:1.5}
+.session-search-input{width:100%;box-sizing:border-box;padding:11px 13px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.22);color:var(--ink,#e7ece8);font-size:15px;outline:none}
+.session-search-input:focus{border-color:rgba(214,163,86,.7)}
+.session-search-results{flex:1;min-height:120px;overflow:auto;margin-top:10px;padding-right:2px}
+.ssr-hint,.ssr-count{font-size:12px;color:var(--ink-3,#9aa7a0);line-height:1.55;padding:8px 2px}
+.ssr-item{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.07)}
+.ssr-info{min-width:0;flex:1}
+.ssr-title{font-size:14px;font-weight:600;color:var(--ink,#e7ece8);line-height:1.45}
+.ssr-meta{font-size:11px;color:var(--ink-3,#9aa7a0);margin-top:2px}
+.ssr-math{font-size:13px;margin-top:4px;overflow:hidden;color:var(--ink-2,#c2cdc7)}
+.ssr-item .btn{flex:0 0 auto;font-size:12px;padding:7px 10px;min-height:34px}
+.ssr-state{flex:0 0 auto;font-size:11px;color:var(--ink-3,#9aa7a0);padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.08)}
+.session-search-foot{padding-top:9px;font-size:11px;line-height:1.5;color:var(--ink-3,#9aa7a0)}
+.note-preview-label{margin-top:12px;margin-bottom:6px;font-size:11px;letter-spacing:.08em;color:var(--ink-3,#9aa7a0)}
+.note-preview{padding:12px 13px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(0,0,0,.14);color:var(--ink,#e7ece8);font-size:13.5px;line-height:1.7;overflow-wrap:anywhere;max-height:280px;overflow:auto}
+.note-preview-empty{margin:0;color:var(--ink-3,#9aa7a0);font-size:12px}
+.note-preview .katex-display{margin:.5em 0;overflow-x:auto;overflow-y:hidden}

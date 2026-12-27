@@ -4,7 +4,7 @@ import {
   APP_ID, SCHEMA_VERSION, ENGINE_VERSION, DEFAULT_SETTINGS, GRADES, GRADE_LABEL, STATUS_LABEL, QUESTION_LABEL, ERROR_TYPES, SELF_RATINGS, SELF_RATING_LABEL, normalizeSettings,
   addDayKey, dateKeyOf, studyDayKey, daysBetweenKeys, dueLabel, startBatch, newLearningProgress, selectNewCandidates, activeBatchFrom, batchCounts,
   recordChoiceOutcome, recordDictationWrong, recordDictationCorrect, nextQuestionKind, buildChoiceQuestion, buildReviewQueue, dueReviewSummary,
-  reviewGrade, clearRetry, suspendProgress, markMastered, resumeProgress, rawDueCount
+  reviewGrade, markAccelerate, clearRetry, suspendProgress, markMastered, resumeProgress, rawDueCount
 } from './srs.js';
 import { AUDIT_LABEL, ENRICH_LABEL, normalizeFormula, parseJsonImport, parseMarkdownImport, formulasToMarkdown, mergeFormulaLists } from './importer.js';
 import * as db from './db.js';
@@ -13,7 +13,7 @@ import { computeStats, pct } from './stats.js';
 
 const app = document.getElementById('app');
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-const APP_VERSION = '2026-12-26.3';
+const APP_VERSION = '2026-12-27.1';
 const FEEDBACK_CATEGORIES = ['名称与公式不匹配', '等价位说明不清', '解释不够深入', '公式或符号有误', '界面与交互', '其他'];
 let data = { formulas: [], states: {}, logs: [], mistakes: [], notes: {}, feedback: [], settings: normalizeSettings({}), seeded: null, activeBatch: null };
 let route = parseRoute();
@@ -24,7 +24,7 @@ let pendingReset = false;
 let feedbackContext = null;
 let toastTimer = null;
 let refreshTimer = null;
-let ui = { lib: { q: '', subject: '', chapter: '', tag: '', audit: '' }, mist: { status: 'open', subject: '' }, timer: null, timers: new Map(), swipe: null, updateAvailable: false, updateDismissed: false };
+let ui = { lib: { q: '', subject: '', chapter: '', tag: '', audit: '' }, mist: { status: 'open', subject: '' }, timer: null, timers: new Map(), swipe: null, updateAvailable: false, updateDismissed: false, sessionSearch: { open: false, q: '' } };
 let swRegistration = null; let hadSWController = false; let manualUpdateRequested = false; let updateReloadTimer = null;
 const SESSION_STORE_KEY = 'shiyi.active-session.v3';
 
@@ -93,13 +93,21 @@ function restoreSessionSnapshot() {
       if (s.queue.some(x => !findFormula(x))) return;
       session = s;
       if (session.mode === 'choice' && session.queue.length && !session.pending && !session.question) prepareChoiceQuestion();
+      if (!Array.isArray(session.undoStack)) session.undoStack = [];
     } else {
-      if (s.queue.some(x => !x || !findFormula(x.formulaId))) return;
+      if (!['review-choice', 'review-dictation'].includes(s.mode)) return;
+      if (s.queue.some(x => typeof x !== 'string' || !findFormula(x))) return;
+      if (!Array.isArray(s.roundFormulaIds) || s.roundFormulaIds.some(x => !findFormula(x))) return;
       session = s;
+      if (!session.reviewMistakes || typeof session.reviewMistakes !== 'object') session.reviewMistakes = {};
+      if (session.mode === 'review-choice' && session.queue.length && !session.pending && !session.question) prepareReviewChoiceQuestion();
     }
     if (typeof session.stats !== 'object' || !session.stats) session.stats = newSessionStats();
     if (session.stats.choiceReveals == null) session.stats.choiceReveals = 0;
     if (session.stats.choiceRemembered == null) session.stats.choiceRemembered = 0;
+    if (session.stats.reviewChoiceCorrect == null) session.stats.reviewChoiceCorrect = 0;
+    if (session.stats.reviewDictationWrong == null) session.stats.reviewDictationWrong = 0;
+    if (!ui.sessionSearch) ui.sessionSearch = { open: false, q: '' };
   } catch (e) { session = null; }
 }
 
@@ -168,6 +176,14 @@ function emptyState(title, desc, actionHtml = '') {
 }
 function btnHtml(text, action, cls = '', attrs = '') { return '<button class="btn ' + cls + '" data-action="' + action + '" ' + attrs + '>' + text + '</button>'; }
 function noteTextFor(id) { return data.notes[id] && data.notes[id].content ? data.notes[id].content : ''; }
+function notePreviewHtml(text) {
+  const raw = String(text || '').trim();
+  if (!raw) return '<p class="note-preview-empty">写下笔记后，这里会用公式排版显示预览。</p>';
+  return renderRich(raw);
+}
+function refreshNotePreviews(id, text) {
+  qa('[data-note-preview]').forEach(el => { if (el.dataset.notePreview === id) el.innerHTML = notePreviewHtml(text); });
+}
 function progressSummary(p) {
   if (!p) return '<span class="muted">尚未开始</span>';
   if (p.status === 'learning') return p.choicePassed ? '<span class="mini-dot amber"></span>等待默写' : '<span class="mini-dot"></span>四选一 ' + (p.streak || 0) + '/4 连对';
@@ -412,6 +428,7 @@ function renderFormula(id) {
     '<section class="content-card"><h3 class="cc-title">我的掌握状态</h3>' + progressDetailHtml(f, p) + '</section>' +
     '<section class="content-card note-card"><div class="cc-head"><h3 class="cc-title">我的笔记</h3><span class="save-status" data-note-status="' + esc(f.id) + '">' + (note ? '已保存在本机' : '自动保存到本机') + '</span></div>' +
       '<textarea class="note-input" rows="4" data-note-input data-id="' + esc(f.id) + '" placeholder="用自己的话写下记忆线索、适用条件提醒、老师补充的推导……">' + esc(note) + '</textarea>' +
+      '<div class="note-preview-label">渲染预览</div><div class="note-preview rich" data-note-preview="' + esc(f.id) + '">' + notePreviewHtml(note) + '</div>' +
       '<p class="hint-text">学习页顶部的笔记图标可以直接打开这份笔记；笔记会随完整备份导出，但不会随「只导出公式」导出。</p></section>' +
     '<section class="content-card source-card"><h3 class="cc-title">资料与审核</h3>' +
       '<div class="kv"><span>审核状态</span><b>' + statusBadge(f) + ' · ' + esc(ENRICH_LABEL[f.enrichmentLevel || 'pending'] || '基础条目') + '</b></div>' +
@@ -429,6 +446,7 @@ function renderNote(id) {
   const inner = '<div class="note-head"><div class="detail-meta">' + subjectBadge(f) + '<span class="chapter-text">' + esc(f.chapter || f.course || '') + '</span></div><h2 class="detail-title">' + renderRich(f.title) + '</h2><div class="math-hero compact">' + renderMath(f.latex) + '</div></div>' +
     '<div class="note-editor-card"><div class="cc-head"><h3>我的笔记</h3><span class="save-status" data-note-status="' + esc(f.id) + '">' + (note ? '已保存在本机' : '自动保存到本机') + '</span></div>' +
     '<textarea id="noteEditor" class="note-input large" rows="12" data-note-input data-id="' + esc(f.id) + '" placeholder="记下你自己的理解、类比、推导卡点或老师强调的条件……">' + esc(note) + '</textarea>' +
+    '<div class="note-preview-label">渲染预览</div><div class="note-preview rich" data-note-preview="' + esc(f.id) + '">' + notePreviewHtml(note) + '</div>' +
     '<p class="hint-text">笔记只保存在这台设备，会进入完整备份；空笔记不会进入「我的笔记」列表。</p></div>' +
     '<div class="inline-actions">' + btnHtml('查看公式详情', 'open-formula', 'ghost', 'data-id="' + esc(f.id) + '"') + '</div>';
   return pageFrame(inner, { title: '笔记', eyebrow: 'NOTE · ' + f.id, pageClass: 'page-note' });
@@ -637,7 +655,8 @@ function renderSettings() {
         '<label class="field"><span class="field-label">章节</span><select id="setChapter"><option value="">全部章节</option>' + chapters.map(c => '<option value="' + esc(c) + '" ' + (s.planChapter === c ? 'selected' : '') + '>' + esc(c) + '</option>').join('') + '</select><small class="field-hint">先选学科再选章节；也可只学某个章节。</small></label>' +
         '<label class="field"><span class="field-label">新学顺序</span><select id="setOrder"><option value="sequential" ' + (s.planOrder === 'sequential' ? 'selected' : '') + '>按公式库顺序（章节→公式）</option><option value="random" ' + (s.planOrder === 'random' ? 'selected' : '') + '>随机抽取</option></select><small class="field-hint">随机只影响下一组抽哪几条，不改变任何公式的内部顺序。</small></label>' +
         '<label class="field"><span class="field-label">每日新学上限（条）</span><input id="setDailyNew" type="number" min="0" max="100" step="1" value="' + s.dailyNewLimit + '"><small class="field-hint">默认 10，即一天一组；可调为任意非负整数。</small></label>' +
-        '<label class="field"><span class="field-label">每轮公式数（条）</span><input id="setRoundSize" type="number" min="1" max="50" step="1" value="' + s.roundSize + '"><small class="field-hint">默认 10。不足时按实际可学数量开始新一轮；中途退出保留进度，完成后才进入默写。</small></label>' +
+        '<label class="field"><span class="field-label">每轮新学公式数（条）</span><input id="setRoundSize" type="number" min="1" max="50" step="1" value="' + s.roundSize + '"><small class="field-hint">默认 10。不足时按实际可学数量开始新一轮；中途退出保留进度，完成后才进入默写。</small></label>' +
+        '<label class="field"><span class="field-label">每轮复习公式数（条）</span><input id="setReviewRound" type="number" min="1" max="30" step="1" value="' + s.reviewRoundSize + '"><small class="field-hint">默认 10，最多 30。每轮完成页可继续下一组；仍受每日到期复习上限约束，默认每日 60 条。</small></label>' +
         '<label class="field"><span class="field-label">每日到期复习上限（条）</span><input id="setDailyReview" type="number" min="0" max="500" step="1" value="' + s.dailyReviewLimit + '"><small class="field-hint">默认 60。没排进上限的到期公式会留在积压里，按逾期优先顺延。</small></label>' +
         '<label class="field"><span class="field-label">每日建议时长（分钟）</span><input id="setMinutes" type="number" min="1" max="240" step="1" value="' + s.dailyMinutes + '"><small class="field-hint">仅用于今日计划的时长对照，不做强制锁定。</small></label>' +
       '</div>' +
@@ -649,7 +668,7 @@ function renderSettings() {
         '<label class="field"><span class="field-label">进入稳定抽检的最小间隔（天）</span><input id="setStableMin" type="number" min="7" max="365" step="1" value="' + s.stableMinDays + '"><small class="field-hint">默认 60。完成该档后记对了，视为已稳定。</small></label>' +
         '<label class="field"><span class="field-label">稳定抽检最大间隔（天）</span><input id="setStableMax" type="number" min="7" max="365" step="1" value="' + s.stableMaxDays + '"><small class="field-hint">默认 90。稳定后每次记对了，下一次抽检在 60–90 天之间随机。</small></label>' +
       '</div>' +
-      '<div class="algo-rules"><b>规则速览</b><ul><li>四选一：看公式选名称 / 看名称选公式交替；同一条连续选对 4 次通过，选错只清零当前这条，不影响同轮其他公式。</li><li>本轮所有公式通过后进入手写默写；默写判错不重置已通过的四选一，但会排到默写队尾重来，直到自评正确。</li><li>复习：记对了升一档；模糊回退一档（最短次日）；记错了回到最短档、当轮再默一次并记入错题。</li><li>学完当天不复习，不早于下一学习日 04:00；每日凌晨 04:00 切换学习日（不是自然日零点）。</li></ul></div>' +
+      '<div class="algo-rules"><b>规则速览</b><ul><li>新学四选一：看公式选名称 / 看名称选公式交替；需要连续 4 次独立想起并自评「记住了」才通过；选错只清零当前这条。新学中自评「不认识」会让这条之后的复习提前安排。</li><li>本轮所有公式通过四选一后进入手写默写；默写自评「写对了 / 写错了」，写错会排到默写队尾重来。</li><li>复习：先四选一（每条只需选对一次，选错或看答案排到队尾），全部选对一次后整轮手写默写；自评「写对了」通过并升一档，「写错了」排到队尾重来。</li><li>新学或复习中的失误（选错、看答案、不认识、默写写错）会让之后安排的复习间隔比常规短一档，优先巩固。</li><li>学完当天不复习，不早于下一学习日 04:00；每日凌晨 04:00 切换学习日（不是自然日零点）。</li></ul></div>' +
     '</section>' +
     '<section class="content-card settings-section"><div class="ss-head"><span class="ss-no">03</span><div><h3>提醒</h3><p>本工具是本地离线 PWA，没有服务器推送，<b>无法在应用完全关闭时像原生 App 一样定时提醒</b>。这里做的是打开页面时检查并显示站内提醒；浏览器允许时，可在页面可见时发系统通知。</p></div></div>' +
       '<div class="field-grid">' +
@@ -675,11 +694,84 @@ function renderSettings() {
   return pageFrame(inner + '<div class="version-strip"><span>应用版本 ' + esc(APP_VERSION) + ' · 题库 ' + esc(SEED_META.seedVersion || '—') + '</span>' + btnHtml('检查更新', 'check-update', 'ghost small') + '</div>', { title: '设置与数据', eyebrow: 'SETTINGS & DATA', nav: 'me', pageClass: 'page-settings' });
 }
 // ================= 学习 / 复习会话 =================
-function newSessionStats() { return { choiceCorrect: 0, choiceWrong: 0, choiceRemembered: 0, choiceReveals: 0, dictationCorrect: 0, dictationWrong: 0, reviewGood: 0, reviewHard: 0, reviewAgain: 0, retryCorrect: 0, retryWrong: 0 }; }
-function currentSessionFormula() { if (!session) return null; const id = session.kind === 'learn' ? session.queue[0] : (session.queue[0] && session.queue[0].formulaId); return id ? findFormula(id) : null; }
+function newSessionStats() { return { choiceCorrect: 0, choiceWrong: 0, choiceRemembered: 0, choiceReveals: 0, dictationCorrect: 0, dictationWrong: 0, reviewGood: 0, reviewHard: 0, reviewAgain: 0, retryCorrect: 0, retryWrong: 0, reviewChoiceCorrect: 0, reviewDictationWrong: 0 }; }
+function currentSessionFormula() { if (!session || !Array.isArray(session.queue) || !session.queue.length) return null; const q0 = session.queue[0]; const id = typeof q0 === 'string' ? q0 : (q0 && q0.formulaId); return id ? findFormula(id) : null; }
 function prepareChoiceQuestion() {
   const f = currentSessionFormula(); if (!f) return;
   const p = progressOf(f.id); session.questionKind = nextQuestionKind(p); session.question = buildChoiceQuestion(f, data.formulas, session.questionKind); session.selectedId = null; session.pending = null; session.detailTab = 'detail'; session.itemStartedAt = Date.now();
+}
+function prepareReviewChoiceQuestion() {
+  const f = currentSessionFormula(); if (!f) return;
+  const p = progressOf(f.id); session.questionKind = nextQuestionKind(p); session.question = buildChoiceQuestion(f, data.formulas, session.questionKind); session.selectedId = null; session.pending = null; session.detailTab = 'detail'; session.itemStartedAt = Date.now();
+}
+function beginReviewDictationPhase() {
+  session.mode = 'review-dictation'; session.queue = [...session.roundFormulaIds]; session.revealed = false; session.selectedId = null; session.pending = null; session.question = null; session.questionKind = null; session.detailTab = 'detail'; session.itemStartedAt = Date.now();
+}
+function cloneJson(value) { return value == null ? value : JSON.parse(JSON.stringify(value)); }
+function captureLearnUndo(f) {
+  const id = f.id; const m = findMistakeForFormula(id); const p = progressOf(id);
+  return { formulaId: id, prevProgress: p ? cloneJson(p) : null, mistakeBefore: m ? cloneJson(m) : null, logId: null,
+    session: { mode: session.mode, queue: [...session.queue], pending: cloneJson(session.pending), selectedId: session.selectedId,
+      question: cloneJson(session.question), questionKind: session.questionKind, detailTab: session.detailTab,
+      itemStartedAt: session.itemStartedAt, stats: cloneJson(session.stats), total: session.total } };
+}
+async function undoLastLearnChoice() {
+  if (!session || session.kind !== 'learn' || session.mode !== 'choice' || !Array.isArray(session.undoStack) || !session.undoStack.length) return false;
+  const snap = session.undoStack.pop(); if (!snap || !snap.session || !findFormula(snap.formulaId)) return false;
+  const id = snap.formulaId;
+  if (snap.prevProgress) { data.states[id] = cloneJson(snap.prevProgress); await db.putOne('states', data.states[id]); }
+  else { delete data.states[id]; await db.deleteOne('states', id); }
+  if (snap.logId) { data.logs = data.logs.filter(x => x.id !== snap.logId); await db.deleteOne('logs', snap.logId); }
+  const curMistake = findMistakeForFormula(id);
+  if (snap.mistakeBefore) {
+    const restored = cloneJson(snap.mistakeBefore);
+    if (curMistake) { const idx = data.mistakes.indexOf(curMistake); if (idx >= 0) data.mistakes[idx] = restored; else data.mistakes.unshift(restored); }
+    else data.mistakes.unshift(restored);
+    await db.putOne('mistakes', restored);
+  } else if (curMistake) { data.mistakes = data.mistakes.filter(x => x !== curMistake); await db.deleteOne('mistakes', curMistake.id); }
+  const st = snap.session;
+  session.mode = 'choice'; session.queue = [...st.queue]; session.pending = cloneJson(st.pending); session.selectedId = st.selectedId;
+  session.question = cloneJson(st.question); session.questionKind = st.questionKind; session.detailTab = st.detailTab || 'detail';
+  session.itemStartedAt = st.itemStartedAt || Date.now(); session.stats = cloneJson(st.stats) || newSessionStats(); session.total = st.total || session.total;
+  session.completed = false; session.endedAt = null; ui.sessionSearch = { open: false, q: '' };
+  return true;
+}
+function sessionSearchResultsHtml() {
+  const cur = currentSessionFormula(); const qv = String(ui.sessionSearch.q || '').trim();
+  if (!cur) return '';
+  if (!qv) return '<div class="ssr-hint">输入名称、别名、符号、LaTeX、标签或适用条件；找到后点右侧「＋加入笔记」。</div>';
+  const list = data.formulas.filter(f => matchesQuery(f, qv)); const shown = list.slice(0, 30); const note = noteTextFor(cur.id);
+  let html = '<div class="ssr-count">找到 <b>' + list.length + '</b> 条' + (list.length > shown.length ? '，先显示前 ' + shown.length + ' 条，请输入更具体的关键词' : '') + '</div>';
+  if (!shown.length) return html + '<div class="ssr-hint">没有找到匹配的公式，试试更短或更通用的关键词。</div>';
+  return html + shown.map(f => {
+    const block = '\n\n【相关公式】' + f.title + '\n$' + f.latex + '$\n';
+    const added = note.indexOf(block) >= 0; const isCur = f.id === cur.id;
+    const action = isCur ? '<span class="ssr-state">当前公式</span>' : (added ? '<span class="ssr-state">已加入</span>' : '<button type="button" class="btn small primary" data-action="append-note-formula" data-id="' + esc(f.id) + '">＋加入笔记</button>');
+    return '<div class="ssr-item"><div class="ssr-info"><div class="ssr-title">' + renderRich(f.title) + '</div>' +
+      '<div class="ssr-meta">' + esc(f.subject + ' · ' + (f.chapter || '未分章节')) + '</div><div class="ssr-math">' + renderMath(f.latex) + '</div></div>' + action + '</div>';
+  }).join('');
+}
+function sessionSearchHtml() {
+  if (!ui.sessionSearch || !ui.sessionSearch.open) return '';
+  const cur = currentSessionFormula(); if (!cur) return '';
+  return '<div class="session-search-layer" role="dialog" aria-label="搜索公式并加入笔记"><div class="session-search-sheet">' +
+    '<div class="session-search-head"><b>搜索公式并加入笔记</b><button type="button" class="study-icon" data-action="session-search-close" aria-label="关闭搜索">' + icon('x', 18) + '</button></div>' +
+    '<div class="session-search-target">加入当前笔记：<b>' + renderRich(cur.title) + '</b></div>' +
+    '<input id="sessionSearchInput" class="session-search-input" type="search" placeholder="搜索名称、别名、符号、标签……" value="' + esc(ui.sessionSearch.q || '') + '" autocomplete="off">' +
+    '<div id="sessionSearchResults" class="session-search-results">' + sessionSearchResultsHtml() + '</div>' +
+    '<div class="session-search-foot">点击「＋加入笔记」会把这条公式追加到当前公式笔记，并立即保存。</div></div></div>';
+}
+async function appendNoteFormula(id) {
+  const cur = currentSessionFormula(); const src = findFormula(id); if (!cur || !src || cur.id === src.id) return;
+  const block = '\n\n【相关公式】' + src.title + '\n$' + src.latex + '$\n';
+  const input = q('#detailNoteInput'); const base = input ? input.value : noteTextFor(cur.id);
+  if (base.indexOf(block) >= 0 || base.indexOf(block.trim()) >= 0) return;
+  const next = base.replace(/\s+$/, '') + block;
+  const key = 'note:' + cur.id; if (ui.timers.has(key)) { clearTimeout(ui.timers.get(key)); ui.timers.delete(key); }
+  if (input) input.value = next;
+  refreshNotePreviews(cur.id, next);
+  await persistNote(cur.id, next);
+  const box = q('#sessionSearchResults'); if (box) box.innerHTML = sessionSearchResultsHtml();
 }
 function beginDictationPhase() {
   const batch = data.activeBatch; if (!batch) { session.completed = true; session.endedAt = Date.now(); return; }
@@ -697,14 +789,20 @@ async function startLearnSession() {
     data.activeBatch = batch; await db.saveActiveBatch(batch);
   }
   const counts = batchCounts(batch, data.states);
+  ui.sessionSearch = { open: false, q: '' };
   session = { kind: 'learn', batchId: batch.id, mode: 'choice', queue: [...counts.choicePending], selectedId: null, pending: null, detailTab: 'detail', revealed: false, question: null, questionKind: null, completed: false, startedAt: now, itemStartedAt: now, endedAt: null, total: batch.formulaIds.length, stats: newSessionStats() };
   if (session.queue.length) prepareChoiceQuestion(); else beginDictationPhase();
   render(); window.scrollTo(0, 0);
 }
 async function startReviewSession() {
-  const now = Date.now(); const queue = buildReviewQueue(data.formulas, data.states, now, data.settings);
-  if (!queue.length) { toast('现在没有到期的复习'); return; }
-  session = { kind: 'review', mode: 'review', queue: queue.map(x => ({ formulaId: x.formulaId, retry: !!x.retry })), revealed: false, detailTab: 'detail', completed: false, startedAt: now, itemStartedAt: now, endedAt: null, total: queue.length, stats: newSessionStats() };
+  const now = Date.now(); const st = computeStats(data, now);
+  const allowance = data.settings.dailyReviewLimit > 0 ? Math.max(0, data.settings.dailyReviewLimit - st.reviewedToday) : Infinity;
+  const queue = buildReviewQueue(data.formulas, data.states, now, data.settings).slice(0, allowance === Infinity ? undefined : allowance);
+  if (!queue.length) { toast(allowance === 0 ? '今天的复习额度已用完，明天再来' : '现在没有到期的复习'); return; }
+  const round = queue.slice(0, Math.max(1, Number(data.settings.reviewRoundSize) || 10)).map(x => x.formulaId);
+  ui.sessionSearch = { open: false, q: '' };
+  session = { kind: 'review', mode: 'review-choice', queue: [...round], roundFormulaIds: [...round], selectedId: null, pending: null, detailTab: 'detail', revealed: false, question: null, questionKind: null, completed: false, startedAt: now, itemStartedAt: now, endedAt: null, total: round.length, stats: newSessionStats(), reviewMistakes: {}, undoStack: [] };
+  prepareReviewChoiceQuestion();
   render(); window.scrollTo(0, 0);
 }
 function sessionAnswerHtml(f, opts = {}) {
@@ -753,6 +851,7 @@ function detailPanelHtml(f, tab, opts = {}) {
   if (tab === 'notes') {
     return '<div class="detail-note-panel"><label class="detail-note-label" for="detailNoteInput">我的笔记</label>' +
       '<textarea id="detailNoteInput" class="note-input detail-note" rows="10" data-note-input data-id="' + esc(f.id) + '" placeholder="写下自己的理解、记忆线索、适用条件提醒、老师补充的推导……">' + esc(noteTextFor(f.id)) + '</textarea>' +
+      '<div class="note-preview-label">渲染预览</div><div class="note-preview rich" data-note-preview="' + esc(f.id) + '">' + notePreviewHtml(noteTextFor(f.id)) + '</div>' +
       '<div class="detail-note-foot"><span data-note-status="' + esc(f.id) + '">自动保存到本机</span><span>右滑回详解 · 输入后自动保存</span></div></div>';
   }
   if (tab === 'detail') {
@@ -780,7 +879,7 @@ function detailTabsHtml(f, opts = {}) {
 }
 function isSessionDetailOpen(s = session) {
   if (!s || s.completed) return false;
-  if (s.mode === 'choice') return s.kind === 'learn' && !!s.pending;
+  if (s.mode === 'choice' || s.mode === 'review-choice') return !!s.pending;
   return !!s.revealed;
 }
 function flushNoteDraft() {
@@ -815,30 +914,38 @@ function renderSession() {
       const curP = f ? progressOf(f.id) : null; const curStreak = Math.min(4, Number(curP && curP.streak) || 0);
       progressText = '已通过 ' + passed + ' / ' + total + ' · 本条连对 ' + curStreak + ' / 4';
     } else {
-      total = batch ? batch.formulaIds.length : s.total; done = counts ? counts.done.length : 0;
+      total = batch ? batch.formulaIds.length : s.total; done = s.completed ? total : (counts ? counts.done.length : 0);
       progressPercent = total ? Math.min(100, Math.round(done / total * 100)) : 0;
       progressText = '已通过 ' + Math.min(done, total) + ' / ' + total;
     }
   } else {
-    total = s.total; done = s.stats.reviewGood + s.stats.reviewHard + s.stats.reviewAgain;
-    progressPercent = total ? Math.min(100, Math.round(done / total * 100)) : 0;
-    progressText = '已通过 ' + Math.min(done, total) + ' / ' + total;
+    total = s.total;
+    const dictDone = s.mode === 'review-dictation' ? Math.max(0, total - s.queue.length) : 0;
+    const choiceDone = s.mode === 'review-dictation' ? total : Math.max(0, total - s.queue.length);
+    progressPercent = total ? Math.min(100, Math.round((choiceDone + dictDone) / (total * 2) * 100)) : 0;
+    progressText = s.mode === 'review-choice' ? '四选一 ' + choiceDone + ' / ' + total + ' · 待默写 ' + total : '已选对 ' + total + ' / ' + total + ' · 默写通过 ' + dictDone + ' / ' + total;
   }
-  const title = s.kind === 'learn' ? (s.mode === 'choice' ? '新学公式' : '手写默写') : '到期复习';
+  const title = s.kind === 'learn' ? (s.mode === 'choice' ? '新学公式' : '手写默写') : (s.mode === 'review-choice' ? '复习 · 四选一' : '复习 · 手写默写');
   const header = '<header class="study-top"><button class="study-icon" data-action="exit-session" aria-label="退出本轮">' + icon('left', 22) + '</button>' +
     '<div class="study-progress"><div class="sp-text"><b>' + title + '</b><span>' + esc(s.completed ? '已完成' : progressText) + '</span></div><div class="bar"><i style="--target:' + progressPercent + '%;width:' + progressPercent + '%"></i></div></div>' +
-    '<div class="study-tools">' + (f && !s.completed ? '<button class="study-icon" data-action="session-note" data-id="' + esc(f.id) + '" aria-label="这条公式的笔记">' + icon('note', 20) + '</button><button class="study-icon" data-action="session-feedback" aria-label="报错或反馈">' + icon('message', 20) + '</button>' : '<span class="topbar-spacer"></span>') + '</div></header>';
+    '<div class="study-tools">' + (f && !s.completed ? (isSessionDetailOpen(s) ? '<button class="study-icon" data-action="session-search" aria-label="搜索公式并加入笔记">' + icon('search', 20) + '</button>' : '') + '<button class="study-icon" data-action="session-note" data-id="' + esc(f.id) + '" aria-label="这条公式的笔记">' + icon('note', 20) + '</button><button class="study-icon" data-action="session-feedback" aria-label="报错或反馈">' + icon('message', 20) + '</button>' : '<span class="topbar-spacer"></span>') + '</div></header>';
   if (s.completed) {
     const st = s.stats; const dur = Math.max(0, (s.endedAt || Date.now()) - s.startedAt);
     let statsHtml = '', message = '';
     if (s.kind === 'learn') {
-      statsHtml = '<div class="sum-grid"><div><b>' + st.choiceCorrect + '</b><span>四选一答对</span></div><div><b>' + st.choiceWrong + '</b><span>四选一答错</span></div><div><b>' + st.dictationCorrect + '</b><span>默写正确</span></div><div><b>' + st.dictationWrong + '</b><span>默写判错</span></div></div>' + '<p class="sum-extra">选对并自评「记住了」计为独立正确 ' + st.choiceRemembered + ' 次 · 看答案 ' + st.choiceReveals + ' 次</p>';
+      statsHtml = '<div class="sum-grid"><div><b>' + st.choiceCorrect + '</b><span>四选一答对</span></div><div><b>' + st.choiceWrong + '</b><span>四选一答错</span></div><div><b>' + st.dictationCorrect + '</b><span>默写正确</span></div><div><b>' + st.dictationWrong + '</b><span>默写重来</span></div></div>' + (st.choiceReveals ? '<p class="sum-extra">看答案 ' + st.choiceReveals + ' 次，不计独立正确。</p>' : '');
       message = '每条公式要连续 4 次独立答对并自评「记住了」，再完成整轮默写，才算学会一条。下一次复习将在下一个学习日 04:00 后按 1 → 2 → 4 → 7 → 15 → 30 → 60 天的阶梯出现；今天不安排当天复习。';
     } else {
-      statsHtml = '<div class="sum-grid three"><div><b>' + st.reviewGood + '</b><span>记对了（升档）</span></div><div><b>' + st.reviewHard + '</b><span>模糊（退一档）</span></div><div><b>' + st.reviewAgain + '</b><span>记错了（回最短档）</span></div></div>' + ((st.retryCorrect + st.retryWrong) ? '<p class="sum-extra">当轮再默：记住 ' + st.retryCorrect + ' · 仍未记住 ' + st.retryWrong + '</p>' : '');
-      message = '复习不是考试打分：它只决定下一次什么时候再遇到这条公式。记错的已经回到最短间隔，并在今天之内留了一次重默待办。';
+      statsHtml = '<div class="sum-grid two"><div><b>' + st.reviewGood + '</b><span>写对了（通过）</span></div><div><b>' + (st.reviewDictationWrong || 0) + '</b><span>写错了（重来）</span></div></div>' + ((st.retryWrong || 0) ? '<p class="sum-extra">四选一阶段重做 ' + st.retryWrong + ' 次；选择答错或看答案会排到队尾，直到选对一次。</p>' : '');
+      message = '复习不再要求四连对：四选一全部选对一次后进入手写默写，默写写对即通过；写错会排到队尾重来。本轮已通过 ' + st.reviewGood + ' 条。';
     }
-    return '<div class="study-shell"><div class="study-top simple"><div class="study-title">' + (s.kind === 'learn' ? '新学完成' : '复习完成') + '</div></div><main class="study-main"><section class="session-complete"><div class="complete-mark">' + icon('check', 34) + '</div><span class="eyebrow">' + (s.kind === 'learn' ? 'LEARN COMPLETE' : 'REVIEW COMPLETE') + '</span><h1>' + (s.kind === 'learn' ? '这一轮，学会了。' : '这一轮，复习完了。') + '</h1><p class="complete-desc">' + message + '</p>' + statsHtml + '<div class="complete-time">本轮用时 ' + fmtSec(dur) + '</div><div class="complete-actions">' + btnHtml('返回今日', 'exit-session', 'primary') + (s.kind === 'learn' ? btnHtml('再学一组', 'start-learn', 'ghost') : btnHtml('继续复习', 'start-review', 'ghost')) + '</div></section></main></div>';
+    let moreReview = false;
+    if (s.kind === 'review') {
+      const nowDone = Date.now(); const stDone = computeStats(data, nowDone);
+      const allow = data.settings.dailyReviewLimit > 0 ? Math.max(0, data.settings.dailyReviewLimit - stDone.reviewedToday) : Infinity;
+      moreReview = allow > 0 && buildReviewQueue(data.formulas, data.states, nowDone, data.settings).length > 0;
+    }
+    return '<div class="study-shell"><div class="study-top simple"><div class="study-title">' + (s.kind === 'learn' ? '新学完成' : '复习完成') + '</div></div><main class="study-main"><section class="session-complete"><div class="complete-mark">' + icon('check', 34) + '</div><span class="eyebrow">' + (s.kind === 'learn' ? 'LEARN COMPLETE' : 'REVIEW COMPLETE') + '</span><h1>' + (s.kind === 'learn' ? '这一轮，学会了。' : '这一轮，复习完了。') + '</h1><p class="complete-desc">' + message + '</p>' + statsHtml + '<div class="complete-time">本轮用时 ' + fmtSec(dur) + '</div><div class="complete-actions">' + btnHtml('返回今日', 'exit-session', 'primary') + (s.kind === 'learn' ? btnHtml('再学一组', 'start-learn', 'ghost') : (moreReview ? btnHtml('继续复习下一组', 'start-review', 'ghost') : '')) + '</div></section></main></div>';
   }
   if (!f) return '<div class="study-shell">' + header + '<main class="study-main"><div class="empty"><h3>这一轮的内容暂时不可用</h3><p>公式可能已被移除。退出后可以在今日计划重新开始。</p>' + btnHtml('返回今日', 'exit-session', 'primary') + '</div></main></div>';
   let main = '';
@@ -865,7 +972,7 @@ function renderSession() {
     } else {
       const prompt = qu.kind === 'formula2name'
         ? '<div class="q-eyebrow">' + icon('search', 15) + ' 看公式，选名称</div><h1 class="q-title">这条公式在说什么？</h1>' + itemProgressHtml(f) + '<p class="q-sub">先在心里回忆，再选出最匹配的名称。</p><div class="prompt-math">' + renderMath(f.latex) + '</div>'
-        : '<div class="q-eyebrow">' + icon('edit', 15) + ' 看名称，选公式</div><h1 class="q-title">' + renderRich(f.title) + '</h1>' + itemProgressHtml(f) + '<div class="q-meta">' + esc(f.subject + ' · ' + (f.chapter || '未分章节')) + '</div><p class="q-sub">这个名称对应哪条公式？选出正确写法。</p>';
+        : '<div class="q-eyebrow">' + icon('edit', 15) + ' 看名称，选公式</div><h1 class="q-title">' + renderRich(f.title) + '</h1>' + itemProgressHtml(f) + '<div class="q-meta">' + esc(f.subject + ' · ' + (f.chapter || '未分章节')) + '</div><p class="q-sub">先在心里回忆，再选出对应的公式。</p>';
       const options = qu.options.map(o => {
         if (qu.kind === 'formula2name') return '<button class="q-option" data-action="answer-choice" data-option="' + esc(o.id) + '"><span class="q-option-label">' + esc(o.text) + '</span></button>';
         return '<button class="q-option math-option" data-action="answer-choice" data-option="' + esc(o.id) + '"><span class="q-option-math">' + renderMath(o.latex) + '</span></button>';
@@ -887,26 +994,50 @@ function renderSession() {
       main = '<section class="q-card review-reveal-card">' + detailTabsHtml(f, { showTitle: true, footer: '<p class="sr-note">请如实自评：默写判错不会重置四选一已通过的四连对，但会排到默写队尾重来。</p>' }) +
         '<div class="self-rate choice-rate review-rate"><div class="sr-label">对照答案，你刚才默写得怎么样？</div><div class="sr-buttons two">' + btns + '</div></div></section>';
     }
-  } else {
-    const item = s.queue[0]; const p = progressOf(f.id);
-    const retryBadge = item && item.retry ? '<div class="retry-badge">' + icon('refresh', 15) + ' 当轮再默一遍 · 刚才记错了</div>' : '';
-    const clue = f.intuition ? '<details class="clue clue-collapsible"><summary>查看含义 / 用途提示</summary><div class="clue-body">' + renderRich(f.intuition) + '</div></details>' : '';
-    const eyebrow = '<div class="q-eyebrow">' + icon('refresh', 15) + ' 间隔复习 · ' + esc(p && p.reviewStage >= 0 && p.status === 'review' ? '当前档 ' + (p.reviewStage + 1) + '/' + data.settings.intervals.length + ' · ' + p.currentIntervalDays + ' 天' : (p && p.status === 'stable' ? '稳定抽检' : '回忆与默写')) + '</div>';
-    const titleHtml = '<h1 class="q-title">' + renderRich(f.title) + '</h1><div class="q-meta">' + esc(f.subject + ' · ' + (f.chapter || '未分章节')) + '</div><p class="q-sub">' + (item && item.retry ? '再写一次，看看这次能不能想起来。' : '看名称或用意回忆，先在纸上默写，再核对答案。') + '</p>';
-    if (!s.revealed) {
-      main = '<section class="q-card review-card">' + retryBadge + eyebrow + titleHtml + clue +
-        '<div class="dictate-zone"><div class="dz-icon">' + icon('edit', 22) + '</div><div><b>先回忆，再核对</b><span>这里显示的是提示而不是公式；请先在纸上把它写出来。</span></div></div><div class="dictate-actions">' + btnHtml(icon('check', 18) + ' 看答案', 'reveal-answer', 'primary big') + '</div></section>' +
-        '<div class="study-tip">' + icon('lightbulb', 15) + ' <span>复习只决定下一次什么时候再遇到它：记对了升一档，模糊退一档，记错了回到最短档并在本轮队尾再默一次。不排名，也不扣分。</span></div>';
+  } else if (s.mode === 'review-choice') {
+    const qu = s.question;
+    if (s.pending) {
+      const pend = s.pending; const tone = pend.revealed ? 'neutral' : (pend.correct ? 'ok' : 'warn');
+      const rIcon = pend.revealed ? icon('book', 18) : (pend.correct ? icon('check', 18) : icon('x', 18));
+      const rTitle = pend.revealed ? '你选择了看答案' : (pend.correct ? '选对了' : '选错了');
+      const rDesc = pend.revealed ? '这次没有独立选出来，本条已排到本轮四选一的队尾，稍后还要再选一次。' : (pend.correct ? '这条已经在本轮四选一里选对一次。看完详解后继续下一条。' : '正确答案已经在下面完整展示；本条会排到本轮四选一的队尾，直到选对一次。');
+      const enterDictation = s.queue.length <= 1 && !pend.revealed && pend.correct;
+      const footer = '<p class="sr-note">四选一阶段只需选对一次，不要求连续答对。本轮全部公式都选对后，统一进入手写默写。</p>';
+      main = '<section class="q-card choice-detail-card"><div class="detail-result ' + tone + '" role="status">' + rIcon + '<div><b>' + rTitle + '</b><span>' + rDesc + '</span></div></div>' +
+        detailTabsHtml(f, { showTitle: true, footer }) +
+        '<div class="review-next-row">' + btnHtml(icon('right', 17) + (enterDictation ? '开始默写' : '继续下一条'), 'continue-review-choice', 'primary big') + '</div></section>';
     } else {
-      const btns = item && item.retry
-        ? '<button class="btn primary big" data-action="review-retry" data-success="1"><b>这次记对了</b><small>今天的重默完成</small></button><button class="btn danger big" data-action="review-retry" data-success="0"><b>还是没记住</b><small>继续留在重默队列，不升档</small></button>'
-        : '<button class="btn good big" data-action="review-self" data-grade="good"><b>记对了</b><small>独立想起并写对，升一档</small></button><button class="btn warn big" data-action="review-self" data-grade="hard"><b>模糊</b><small>想了很久或靠提示才想起，退一档</small></button><button class="btn danger big" data-action="review-self" data-grade="again"><b>记错了</b><small>没想起来或写错，回最短档并记入错题</small></button>';
-      main = '<section class="q-card review-reveal-card">' + (item && item.retry ? retryBadge : '') + detailTabsHtml(f, { showTitle: true, footer: '<p class="sr-note">复习只决定下一次什么时候再遇到它；请诚实地评价这次回忆。</p>' }) +
-        '<div class="self-rate choice-rate review-rate"><div class="sr-label">' + (item && item.retry ? '这次想起来了吗？' : '诚实地评价刚才的回忆：') + '</div><div class="sr-buttons ' + (item && item.retry ? 'two' : 'three') + '">' + btns + '</div></div></section>';
+      const p = progressOf(f.id);
+      const stageText = p && p.status === 'stable' ? '稳定抽检' : (p && p.reviewStage >= 0 ? '当前档 ' + (p.reviewStage + 1) + ' / ' + data.settings.intervals.length : '复习');
+      const prompt = qu.kind === 'formula2name'
+        ? '<div class="q-eyebrow">' + icon('search', 15) + ' 间隔复习 · 看公式，选名称 · ' + esc(stageText) + '</div><h1 class="q-title">这条公式在说什么？</h1><p class="q-sub">先在心里回忆，再选出最匹配的名称；答错或看答案会排到本轮队尾。</p><div class="prompt-math">' + renderMath(f.latex) + '</div>'
+        : '<div class="q-eyebrow">' + icon('edit', 15) + ' 间隔复习 · 看名称，选公式 · ' + esc(stageText) + '</div><h1 class="q-title">' + renderRich(f.title) + '</h1><div class="q-meta">' + esc(f.subject + ' · ' + (f.chapter || '未分章节')) + '</div><p class="q-sub">先在心里回忆，再选出对应的公式；答错或看答案会排到本轮队尾。</p>';
+      const options = qu.options.map(o => {
+        if (qu.kind === 'formula2name') return '<button class="q-option" data-action="answer-choice" data-option="' + esc(o.id) + '"><span class="q-option-label">' + esc(o.text) + '</span></button>';
+        return '<button class="q-option math-option" data-action="answer-choice" data-option="' + esc(o.id) + '"><span class="q-option-math">' + renderMath(o.latex) + '</span></button>';
+      }).join('');
+      const lookAnswer = '<div class="look-answer-row">' + btnHtml(icon('book', 16) + ' 看答案', 'reveal-choice', 'ghost') + '<span class="look-answer-hint">不会时可直接看公式与详解；本条会排到队尾再选。</span></div>';
+      main = '<section class="q-card choice-card">' + prompt + '<div class="q-options">' + options + '</div>' + lookAnswer + '</section>' +
+        '<div class="study-tip">' + icon('lightbulb', 15) + ' <span>这一轮先四选一，再整轮默写。四选一只需每条选对一次，不要求连对；全部选对一次后进入手写默写，默写写对即通过。</span></div>';
+    }
+  } else if (s.mode === 'review-dictation') {
+    const p = progressOf(f.id);
+    const clue = f.intuition ? '<details class="clue clue-collapsible"><summary>查看含义 / 用途提示</summary><div class="clue-body">' + renderRich(f.intuition) + '</div></details>' : '';
+    const promptBase = '<div class="q-eyebrow">' + icon('edit', 15) + ' 间隔复习 · 手写默写 · 先在纸上写出来再核对</div><h1 class="q-title">' + renderRich(f.title) + '</h1><div class="q-meta">' + esc(f.subject + ' · ' + (f.chapter || '未分章节')) + '</div><p class="q-sub">不看公式，把它完整地默写出来；写对即通过，写错会排到队尾重来。</p>';
+    if (!s.revealed) {
+      main = '<section class="q-card dictate-card review-card">' + promptBase + clue +
+        '<div class="dictate-zone"><div class="dz-icon">' + icon('edit', 22) + '</div><div><b>在纸上或心里默写</b><span>这里显示的是名称与提示而不是公式；请先完整默写，再核对答案。</span></div></div><div class="dictate-actions">' + btnHtml(icon('check', 18) + ' 看答案', 'reveal-answer', 'primary big') + '</div></section>' +
+        '<div class="study-tip">' + icon('lightbulb', 15) + ' <span>' + (p && p.accelerate ? '这条之前有过失误，之后会安排得更早，先把这次写稳。' : '这一轮四选一已经全部选对；默写写对了通过并升一档，写错了排到队尾重来。') + '</span></div>';
+    } else {
+      const btns = '<button class="btn primary big" data-action="review-dictate" data-correct="1"><b>写对了</b><small>公式与关键符号都写对了，通过</small></button><button class="btn danger big" data-action="review-dictate" data-correct="0"><b>写错了</b><small>写不出、写错符号或条件；排到队尾再默</small></button>';
+      main = '<section class="q-card review-reveal-card">' + detailTabsHtml(f, { showTitle: true, footer: '<p class="sr-note">复习只分两档：写对了通过并升一档；写错了排到队尾重来，并让之后的复习提前安排。</p>' }) +
+        '<div class="self-rate choice-rate review-rate"><div class="sr-label">对照答案，你刚才默写得怎么样？</div><div class="sr-buttons two">' + btns + '</div></div></section>';
     }
   }
   const locked = isSessionDetailOpen(s);
-  return '<div class="study-shell' + (locked ? ' detail-locked' : '') + '">' + header + '<main class="study-main">' + main + '</main></div>';
+  const canUndo = s.kind === 'learn' && s.mode === 'choice' && Array.isArray(s.undoStack) && s.undoStack.length > 0;
+  const undoHtml = canUndo ? '<div class="study-undo-row"><button type="button" class="btn ghost small" data-action="undo-last">' + icon('left', 15) + ' 撤回上一条</button><span>仅新学四选一可用 · 保留最近 5 步</span></div>' : '';
+  return '<div class="study-shell' + (locked ? ' detail-locked' : '') + '">' + header + undoHtml + '<main class="study-main">' + main + '</main>' + sessionSearchHtml() + '</div>';
 }
 // ================= 笔记 / 错题自动保存 =================
 function scheduleSave(key, fn) { clearTimeout(ui.timers.get(key)); ui.timers.set(key, setTimeout(async () => { ui.timers.delete(key); try { await fn(); } catch (e) { console.error(e); toast('保存失败，请重试'); } }, 450)); }
@@ -916,6 +1047,7 @@ async function persistNote(id, content) {
   if (!text.trim()) { delete data.notes[id]; await db.deleteOne('notes', id); }
   else { const note = { id, content: text, updatedAt: now }; data.notes[id] = note; await db.putOne('notes', note); }
   qa('[data-note-status="' + id + '"]').forEach(el => { el.textContent = '已保存 ' + fmtHM(now); });
+  refreshNotePreviews(id, text);
 }
 async function persistMistakeNote(id, note) {
   const m = data.mistakes.find(x => x.id === id); if (!m) return; m.note = String(note ?? ''); m.updatedAt = Date.now(); await db.putOne('mistakes', m);
@@ -1005,8 +1137,16 @@ async function onActionClick(e) {
       feedbackContext = { formulaId: f ? f.id : null, formulaTitle: f ? f.title : '', mode: session ? session.mode : '', questionKind: qkind || null, selectedId: pend ? pend.selectedId : (session && session.selectedId ? session.selectedId : null), correctId: pend ? pend.correctId : (session && session.question ? session.question.correctId : null), stage: pend ? 'choice-detail' : 'question' };
       navigate('#/feedback?from=session'); return;
     }
+    if (action === 'session-search') { if (session && isSessionDetailOpen(session)) { ui.sessionSearch = { open: true, q: '' }; render(); setTimeout(() => { const el = q('#sessionSearchInput'); if (el) el.focus(); }, 0); } return; }
+    if (action === 'session-search-close') { ui.sessionSearch = { open: false, q: '' }; render(); return; }
+    if (action === 'append-note-formula') { await appendNoteFormula(btn.dataset.id); return; }
+    if (action === 'undo-last') {
+      if (!session || session.kind !== 'learn' || session.mode !== 'choice') return;
+      if (await undoLastLearnChoice()) { render(); window.scrollTo(0, 0); }
+      return;
+    }
     if (action === 'answer-choice') {
-      if (!session || session.mode !== 'choice' || session.pending || !session.question) return;
+      if (!session || !['choice', 'review-choice'].includes(session.mode) || session.pending || !session.question) return;
       const opt = btn.dataset.option; if (!session.question.options.some(o => o.id === opt)) return;
       const correct = opt === session.question.correctId;
       session.pending = { selectedId: opt, correct, revealed: false, correctId: session.question.correctId, questionKind: session.question.kind };
@@ -1014,39 +1154,70 @@ async function onActionClick(e) {
       render(); window.scrollTo(0, 0); return;
     }
     if (action === 'reveal-choice') {
-      if (!session || session.mode !== 'choice' || session.pending || !session.question) return;
+      if (!session || !['choice', 'review-choice'].includes(session.mode) || session.pending || !session.question) return;
       session.pending = { selectedId: null, correct: false, revealed: true, correctId: session.question.correctId, questionKind: session.question.kind };
       session.selectedId = null; session.detailTab = 'detail';
       render(); window.scrollTo(0, 0); return;
     }
+    if (action === 'continue-review-choice') {
+      if (!session || session.mode !== 'review-choice' || !session.pending) return;
+      const pend = session.pending; const f = currentSessionFormula(); if (!f) return;
+      const elapsedMs = Math.max(0, now - (session.itemStartedAt || now));
+      await persistLog(newLog(pend.revealed ? 'choice_reveal' : 'choice', f, {
+        correct: !pend.revealed && !!pend.correct, selectedId: pend.selectedId || null, correctId: pend.correctId || null,
+        questionKind: pend.questionKind || null, revealed: !!pend.revealed, independent: false, sessionMode: 'review', elapsedMs
+      }));
+      const selectedCorrect = !pend.revealed && !!pend.correct;
+      if (selectedCorrect) { session.stats.reviewChoiceCorrect++; }
+      else {
+        session.stats.retryWrong++;
+        const p0 = progressOf(f.id);
+        if (p0) { const marked = markAccelerate(p0, now); if (marked !== p0) await persistState(marked); }
+        await upsertMistake(f, 'choice', { questionKind: pend.questionKind || null, sessionMode: 'review' });
+        session.reviewMistakes[f.id] = (session.reviewMistakes[f.id] || 0) + 1;
+      }
+      session.queue.shift();
+      if (!selectedCorrect) session.queue.push(f.id);
+      session.pending = null; session.selectedId = null; session.question = null; session.questionKind = null; session.detailTab = 'detail';
+      ui.sessionSearch = { open: false, q: '' };
+      if (!session.queue.length) beginReviewDictationPhase(); else prepareReviewChoiceQuestion();
+      render(); window.scrollTo(0, 0); return;
+    }
     if (action === 'rate-choice') {
-      if (!session || session.mode !== 'choice' || !session.pending) return;
+      if (!session || session.kind !== 'learn' || session.mode !== 'choice' || !session.pending) return;
       const rating = btn.dataset.rating; if (!SELF_RATINGS.includes(rating)) return;
       const pend = session.pending; const f = currentSessionFormula(); if (!f) return;
+      const undo = captureLearnUndo(f);
       const p0 = progressOf(f.id) || newLearningProgress(f.id, now, session.batchId);
       const p1 = recordChoiceOutcome(p0, { correct: !!pend.correct, rating, revealed: !!pend.revealed }, now);
       await persistState(p1);
       const independent = !pend.revealed && pend.correct && rating === 'remembered';
-      await persistLog(newLog(pend.revealed ? 'choice_reveal' : 'choice', f, {
+      const entry = newLog(pend.revealed ? 'choice_reveal' : 'choice', f, {
         correct: !pend.revealed && !!pend.correct, selectedId: pend.selectedId || null, correctId: pend.correctId || null,
         questionKind: pend.questionKind || null, rating, revealed: !!pend.revealed, independent,
         streakAfter: p1.streak, choicePassed: p1.choicePassed, elapsedMs: Math.max(0, now - (session.itemStartedAt || now))
-      }));
+      });
+      await persistLog(entry); undo.logId = entry.id;
       if (pend.revealed) session.stats.choiceReveals++;
       else if (pend.correct) { session.stats.choiceCorrect++; if (independent) session.stats.choiceRemembered++; }
       else { session.stats.choiceWrong++; await upsertMistake(f, 'choice', { questionKind: pend.questionKind }); }
       session.queue.shift();
       if (!(independent && p1.choicePassed)) session.queue.push(f.id);
       session.pending = null; session.selectedId = null; session.question = null; session.questionKind = null; session.detailTab = 'detail';
+      if (!Array.isArray(session.undoStack)) session.undoStack = [];
+      session.undoStack.push(undo);
+      if (session.undoStack.length > 5) session.undoStack.splice(0, session.undoStack.length - 5);
+      ui.sessionSearch = { open: false, q: '' };
       if (!session.queue.length) beginDictationPhase(); else prepareChoiceQuestion();
-      render();
-      if (!pend.revealed && pend.correct && independent) toast('记住了 · 本条连续独立记住 ' + p1.streak + ' / 4' + (p1.choicePassed ? ' · 已通过四选一' : ''), 1700);
-      else if (pend.revealed) toast('看答案不计独立正确 · 本条归零，稍后重现', 1700);
-      else if (rating === 'fuzzy') toast('模糊 · 本条归零，稍后重现', 1700);
-      else if (!pend.correct) toast('选错 · 本条归零，稍后重现', 1700);
-      window.scrollTo(0, 0); return;
+      render(); window.scrollTo(0, 0); return;
     }
-    if (action === 'reveal-answer') { if (session) { session.revealed = true; session.detailTab = 'detail'; render(); window.scrollTo(0, 0); } return; }
+    if (action === 'reveal-answer') {
+      if (session && ['dictation', 'review-dictation'].includes(session.mode)) {
+        session.revealed = true; session.detailTab = 'detail'; ui.sessionSearch = { open: false, q: '' };
+        render(); window.scrollTo(0, 0);
+      }
+      return;
+    }
     if (action === 'dictation-self') {
       if (!session || session.mode !== 'dictation' || !session.revealed) return; const f = currentSessionFormula(); const p0 = progressOf(f.id); if (!p0) return; const correct = btn.dataset.correct === '1'; const elapsedMs = Math.max(0, now - (session.itemStartedAt || now));
       if (correct) {
@@ -1058,30 +1229,25 @@ async function onActionClick(e) {
         await persistLog(newLog('dictation', f, { correct: false, elapsedMs, misses: p1.dictationMisses }));
         session.stats.dictationWrong++; await upsertMistake(f, 'dictation'); session.queue.shift(); session.queue.push(f.id);
       }
-      session.revealed = false; session.detailTab = 'detail'; session.itemStartedAt = Date.now();
+      session.revealed = false; session.detailTab = 'detail'; session.itemStartedAt = Date.now(); ui.sessionSearch = { open: false, q: '' };
       if (!session.queue.length) { session.completed = true; session.endedAt = Date.now(); data.activeBatch = null; await db.saveActiveBatch(null); }
       render(); window.scrollTo(0, 0); return;
     }
-    if (action === 'review-self') {
-      if (!session || session.mode !== 'review' || !session.revealed) return; const item = session.queue[0]; const f = findFormula(item.formulaId); if (!f) return; const p0 = progressOf(f.id); if (!p0 || item.retry) return;
-      const grade = btn.dataset.grade; if (!GRADES.includes(grade)) return; const elapsedMs = Math.max(0, now - (session.itemStartedAt || now));
-      const p1 = reviewGrade(p0, grade, now, data.settings);
-      await persistState(p1);
-      await persistLog(newLog('review', f, { grade, correct: grade === 'good', retry: false, elapsedMs, stageBefore: p0.reviewStage, stageAfter: p1.reviewStage, dueDayKey: p1.dueDayKey, statusAfter: p1.status, intervalDays: p1.currentIntervalDays }));
-      if (grade === 'good') session.stats.reviewGood++; else if (grade === 'hard') session.stats.reviewHard++; else { session.stats.reviewAgain++; await upsertMistake(f, 'review', { grade: 'again' }); }
-      session.queue.shift(); if (grade === 'again') session.queue.push({ formulaId: f.id, retry: true });
-      session.revealed = false; session.detailTab = 'detail'; session.itemStartedAt = Date.now();
-      if (!session.queue.length) { session.completed = true; session.endedAt = Date.now(); }
-      render(); window.scrollTo(0, 0); return;
-    }
-    if (action === 'review-retry') {
-      if (!session || session.mode !== 'review' || !session.revealed) return; const item = session.queue[0]; if (!item || !item.retry) return; const f = findFormula(item.formulaId); if (!f) return; const p0 = progressOf(f.id); if (!p0) return;
-      const success = btn.dataset.success === '1'; const elapsedMs = Math.max(0, now - (session.itemStartedAt || now)); const p1 = clearRetry(p0, now, success);
-      await persistState(p1);
-      await persistLog(newLog('retry', f, { correct: success, retry: true, elapsedMs }));
-      if (success) session.stats.retryCorrect++; else session.stats.retryWrong++;
-      session.queue.shift(); if (!success) session.queue.push({ formulaId: f.id, retry: true });
-      session.revealed = false; session.detailTab = 'detail'; session.itemStartedAt = Date.now();
+    if (action === 'review-dictate') {
+      if (!session || session.mode !== 'review-dictation' || !session.revealed) return;
+      const f = currentSessionFormula(); const p0 = progressOf(f.id); if (!f || !p0) return;
+      const correct = btn.dataset.correct === '1'; const elapsedMs = Math.max(0, now - (session.itemStartedAt || now));
+      if (correct) {
+        const p1 = reviewGrade(p0, 'good', now, data.settings); await persistState(p1);
+        await persistLog(newLog('review', f, { grade: 'good', correct: true, retry: false, elapsedMs, stageBefore: p0.reviewStage, stageAfter: p1.reviewStage, dueDayKey: p1.dueDayKey, statusAfter: p1.status, intervalDays: p1.currentIntervalDays, sessionMode: 'review' }));
+        session.stats.reviewGood++; session.queue.shift();
+      } else {
+        const p1 = markAccelerate(p0, now); if (p1 !== p0) await persistState(p1);
+        await persistLog(newLog('dictation', f, { correct: false, elapsedMs, sessionMode: 'review', reviewStage: p0.reviewStage, accelerated: true }));
+        session.stats.reviewDictationWrong++; await upsertMistake(f, 'dictation', { sessionMode: 'review' });
+        session.queue.shift(); session.queue.push(f.id);
+      }
+      session.revealed = false; session.detailTab = 'detail'; session.itemStartedAt = Date.now(); ui.sessionSearch = { open: false, q: '' };
       if (!session.queue.length) { session.completed = true; session.endedAt = Date.now(); }
       render(); window.scrollTo(0, 0); return;
     }
@@ -1106,7 +1272,7 @@ async function onActionClick(e) {
       if (ints.length < 2) { toast('间隔阶梯至少需要两档有效整数（1–365 天）'); const el = q('#setIntervals'); if (el) el.focus(); return; }
       if (ints.length > 12) { toast('间隔阶梯最多 12 档'); return; }
       const subject = val('setSubject'); let chapter = val('setChapter'); if (!chaptersOf(subject).includes(chapter)) chapter = '';
-      const raw = { ...data.settings, planSubject: subject, planChapter: chapter, planOrder: val('setOrder') === 'random' ? 'random' : 'sequential', dailyNewLimit: val('setDailyNew'), roundSize: val('setRoundSize'), dailyReviewLimit: val('setDailyReview'), dailyMinutes: val('setMinutes'), pauseNewWhenBacklog: chk('setPauseNew'), intervals: ints, stableMinDays: val('setStableMin'), stableMaxDays: val('setStableMax'), reminderEnabled: chk('setReminderEnabled'), reminderTime: val('setReminderTime') || '20:00' };
+      const raw = { ...data.settings, planSubject: subject, planChapter: chapter, planOrder: val('setOrder') === 'random' ? 'random' : 'sequential', dailyNewLimit: val('setDailyNew'), roundSize: val('setRoundSize'), reviewRoundSize: val('setReviewRound'), dailyReviewLimit: val('setDailyReview'), dailyMinutes: val('setMinutes'), pauseNewWhenBacklog: chk('setPauseNew'), intervals: ints, stableMinDays: val('setStableMin'), stableMaxDays: val('setStableMax'), reminderEnabled: chk('setReminderEnabled'), reminderTime: val('setReminderTime') || '20:00' };
       const next = normalizeSettings(raw);
       if (next.stableMaxDays < next.stableMinDays) { toast('稳定抽检最大间隔不能小于最小间隔'); return; }
       if (Number.isFinite(Number(raw.stableMinDays)) && Number(raw.stableMinDays) < ints[ints.length - 1]) { toast('进入稳定抽检的最小间隔不能小于阶梯最后一档（' + ints[ints.length - 1] + ' 天）'); return; }
@@ -1114,7 +1280,7 @@ async function onActionClick(e) {
     }
     if (action === 'default-settings') {
       const set = (id, v) => { const el = q('#' + id); if (el) el.value = v; }; const chk = (id, v) => { const el = q('#' + id); if (el) el.checked = v; };
-      const d = DEFAULT_SETTINGS; set('setDailyNew', d.dailyNewLimit); set('setRoundSize', d.roundSize); set('setDailyReview', d.dailyReviewLimit); set('setMinutes', d.dailyMinutes); chk('setPauseNew', d.pauseNewWhenBacklog); set('setIntervals', d.intervals.join(', ')); set('setStableMin', d.stableMinDays); set('setStableMax', d.stableMaxDays);
+      const d = DEFAULT_SETTINGS; set('setDailyNew', d.dailyNewLimit); set('setRoundSize', d.roundSize); set('setReviewRound', d.reviewRoundSize); set('setDailyReview', d.dailyReviewLimit); set('setMinutes', d.dailyMinutes); chk('setPauseNew', d.pauseNewWhenBacklog); set('setIntervals', d.intervals.join(', ')); set('setStableMin', d.stableMinDays); set('setStableMax', d.stableMaxDays);
       toast('已填入默认学习量、计划顺序与复习参数，点“保存设置”后生效'); return;
     }
     if (action === 'enable-notify') {
@@ -1171,8 +1337,9 @@ async function onGlobalChange(e) {
 function onGlobalInput(e) {
   const t = e.target; if (!t) return;
   if (t.id === 'libSearch') { ui.lib.q = t.value; updateLibraryResults(); return; }
+  if (t.id === 'sessionSearchInput') { ui.sessionSearch.q = t.value; const box = q('#sessionSearchResults'); if (box) box.innerHTML = sessionSearchResultsHtml(); return; }
   if (t.id === 'edLatex') { const pv = q('#latexPreview'); if (pv) pv.innerHTML = editorPreviewHtml(t.value); return; }
-  if (t.matches && t.matches('[data-note-input]')) { const id = t.dataset.id; const value = t.value; scheduleSave('note:' + id, () => persistNote(id, value)); return; }
+  if (t.matches && t.matches('[data-note-input]')) { const id = t.dataset.id; const value = t.value; refreshNotePreviews(id, value); scheduleSave('note:' + id, () => persistNote(id, value)); return; }
   if (t.matches && t.matches('[data-mistake-note]')) { const id = t.dataset.id; const value = t.value; scheduleSave('mist:' + id, () => persistMistakeNote(id, value)); return; }
 }
 function onGlobalFocusOut(e) {
