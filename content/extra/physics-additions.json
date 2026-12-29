@@ -1,0 +1,38 @@
+[
+  {
+    "id": "F13-56",
+    "title": "理想气体的熵变",
+    "aliases": [
+      "理想气体熵变",
+      "理想气体熵变公式"
+    ],
+    "subject": "物理",
+    "course": "大学物理（下册）",
+    "chapter": "第13章 热力学基础",
+    "section": "13-7 熵 熵增加原理",
+    "tags": [
+      "热力学",
+      "热学",
+      "熵变"
+    ],
+    "latex": "\\Delta S=\\nu C_{V,\\mathrm m}\\ln\\dfrac{T_2}{T_1}+\\nu R\\ln\\dfrac{V_2}{V_1}",
+    "acceptedLatex": [
+      "\\Delta S=\\nu C_{V,\\mathrm m}\\ln\\dfrac{T_2}{T_1}+\\nu R\\ln\\dfrac{V_2}{V_1}"
+    ],
+    "symbols": "$\\Delta S$ 为系统熵变（$\\mathrm{J/K}$）；$\\nu$ 为气体物质的量（$\\mathrm{mol}$）；$C_{V,\\mathrm m}$ 为摩尔定体热容（$\\mathrm{J\\cdot mol^{-1}\\cdot K^{-1}}$）；$R$ 为摩尔气体常量（$\\approx 8.31\\,\\mathrm{J\\cdot mol^{-1}\\cdot K^{-1}}$）；$T_1,T_2$ 为初、末状态的热力学温度（$\\mathrm{K}$）；$V_1,V_2$ 为初、末状态的体积。",
+    "conditions": "一定量（封闭、无相变和化学反应）的理想气体，在初、末两个平衡态之间计算系统熵变；积分形式默认所涉及温度范围内 $C_{V,\\mathrm m}$ 可视为常量。若 $C_{V,\\mathrm m}$ 随温度变化，第一项应改为 $\\int_{T_1}^{T_2}\\nu C_{V,\\mathrm m}(T)\\,\\dfrac{\\mathrm dT}{T}$。熵是状态函数，不可逆过程也可用连接相同初、末态的可逆路径代入本式计算系统熵变；该式不直接给出环境熵变，也不能对非理想气体或相变过程直接套用。",
+    "derivation": "取连接初、末态的可逆过程且只做体积功：由热力学第一定律 $\\delta Q_{\\mathrm{rev}}=\\mathrm dE+p\\,\\mathrm dV$。对理想气体 $\\mathrm dE=\\nu C_{V,\\mathrm m}\\,\\mathrm dT$，$p=\\dfrac{\\nu RT}{V}$。代入熵的定义 $\\mathrm dS=\\dfrac{\\delta Q_{\\mathrm{rev}}}{T}$ 得 $\\mathrm dS=\\nu C_{V,\\mathrm m}\\dfrac{\\mathrm dT}{T}+\\nu R\\dfrac{\\mathrm dV}{V}$。在 $C_{V,\\mathrm m}$ 视为常量时从状态 1 积分到状态 2，即得 $\\Delta S=\\nu C_{V,\\mathrm m}\\ln\\dfrac{T_2}{T_1}+\\nu R\\ln\\dfrac{V_2}{V_1}$。",
+    "commonMistakes": "把温度项系数写成 $C_{p,\\mathrm m}$ 或把体积项系数写成 $C_{V,\\mathrm m}$；漏掉 $\\nu$ 或把 $\\nu$ 当成分子数；在对数中使用摄氏温度（必须用热力学温度 $\\mathrm K$）；误以为这条公式只适用于可逆过程（它计算的是状态函数熵变，可逆路径只是计算工具，但不能用实际不可逆过程的 $\\dfrac{\\delta Q}{T}$ 直接替代）；把系统熵变 $\\Delta S$ 当成孤立系统的总熵变；忽略 $C_{V,\\mathrm m}$ 为常量的前提。",
+    "example": "$1\\,\\mathrm{mol}$ 理想气体在温度 $T$ 不变时由 $V_1$ 可逆等温膨胀到 $V_2=2V_1$。温度项为零，故 $\\Delta S=\\nu R\\ln\\dfrac{V_2}{V_1}=R\\ln2\\approx 5.76\\,\\mathrm{J/K}$。若改为向真空绝热自由膨胀到同体积，初、末态温度与体积相同，系统熵变仍为 $R\\ln2$；孤立系统总熵增加，过程不可逆。",
+    "source": "2026-12-29 按用户反馈新增；由本库 F13-52 熵的定义式、理想气体状态方程与热力学第一定律推导整理；学习草稿，未经教材或教师复核。",
+    "auditStatus": "pending",
+    "highRisk": false,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2026-12-29T00:00:00.000Z",
+    "intuition": "理想气体的熵变由两部分组成：温度升高、分子热运动更剧烈会使熵增加，对应 $\\nu C_{V,\\mathrm m}\\ln\\dfrac{T_2}{T_1}$；体积增大、可占据的微观状态更多也会使熵增加，对应 $\\nu R\\ln\\dfrac{V_2}{V_1}$。两个对数项都只依赖初、末状态，所以 $\\Delta S$ 是状态函数，可按可逆路径计算。",
+    "equivNotes": "利用理想气体状态方程 $pV=\\nu RT$ 及 $C_{p,\\mathrm m}=C_{V,\\mathrm m}+R$，同一公式可改写为：用 $(T,p)$ 表示时 $\\Delta S=\\nu C_{p,\\mathrm m}\\ln\\dfrac{T_2}{T_1}-\\nu R\\ln\\dfrac{p_2}{p_1}$；用 $(p,V)$ 表示时 $\\Delta S=\\nu C_{V,\\mathrm m}\\ln\\dfrac{p_2}{p_1}+\\nu C_{p,\\mathrm m}\\ln\\dfrac{V_2}{V_1}$。特例：等温过程 $\\Delta S=\\nu R\\ln\\dfrac{V_2}{V_1}=\\nu R\\ln\\dfrac{p_1}{p_2}$；等容过程 $\\Delta S=\\nu C_{V,\\mathrm m}\\ln\\dfrac{T_2}{T_1}$；等压过程 $\\Delta S=\\nu C_{p,\\mathrm m}\\ln\\dfrac{T_2}{T_1}$。这些是同一公式在不同约束下的改写，不是与主式无条件等价的新公式。",
+    "memoryTip": "从 $\\mathrm dS=\\nu C_{V,\\mathrm m}\\dfrac{\\mathrm dT}{T}+\\nu R\\dfrac{\\mathrm dV}{V}$ 记：温度项配 $C_{V,\\mathrm m}$，体积项配 $R$；换成 $(T,p)$ 时把温度项系数换成 $C_{p,\\mathrm m}$，并在压强项前加负号。",
+    "enrichmentLevel": "deep"
+  }
+]

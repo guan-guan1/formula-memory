@@ -3,22 +3,22 @@ import assert from 'node:assert/strict';
 import { SEED_FORMULAS, SEED_META } from '../src/data/seed.js';
 import { missingSeedIds, planSeedContentUpdate } from '../js/db.js';
 
-test('内置种子：三科共 202 条、ID 唯一、必填元数据齐全', () => {
-  assert.equal(SEED_FORMULAS.length, 202);
-  assert.equal(SEED_META.count, 202);
-  assert.equal(SEED_META.seedVersion, '2026-12-26.2');
-  assert.equal(new Set(SEED_FORMULAS.map(f => f.id)).size, 202);
-  assert.deepEqual(SEED_FORMULAS.map(f => f.order), Array.from({ length: 202 }, (_, i) => i));
+test('内置种子：三科共 203 条、ID 唯一、必填元数据齐全', () => {
+  assert.equal(SEED_FORMULAS.length, 203);
+  assert.equal(SEED_META.count, 203);
+  assert.equal(SEED_META.seedVersion, '2026-12-29.1');
+  assert.equal(new Set(SEED_FORMULAS.map(f => f.id)).size, 203);
+  assert.deepEqual(SEED_FORMULAS.map(f => f.order), Array.from({ length: 203 }, (_, i) => i));
   const counts = {};
   for (const f of SEED_FORMULAS) counts[f.subject] = (counts[f.subject] || 0) + 1;
-  assert.deepEqual(counts, { '物理': 120, '数字电子技术': 25, '电路': 57 });
+  assert.deepEqual(counts, { '物理': 121, '数字电子技术': 25, '电路': 57 });
   for (const f of SEED_FORMULAS) {
     for (const k of ['id', 'title', 'subject', 'chapter', 'tags', 'latex', 'symbols', 'conditions', 'source', 'auditStatus']) {
       assert.ok(f[k] && (!Array.isArray(f[k]) || f[k].length), f.id + ' 缺少 ' + k);
     }
   }
   assert.equal(SEED_FORMULAS.filter(f => f.auditStatus === 'checked').length, 120);
-  assert.equal(SEED_FORMULAS.filter(f => f.auditStatus === 'pending').length, 82);
+  assert.equal(SEED_FORMULAS.filter(f => f.auditStatus === 'pending').length, 83);
   assert.equal(SEED_FORMULAS.filter(f => f.highRisk).length, 80);
   // 内容纠错：标题不残留 LaTeX 源码；每条主式是唯一默写标准；精讲与基础提示分层
   for (const f of SEED_FORMULAS) {
@@ -26,7 +26,7 @@ test('内置种子：三科共 202 条、ID 唯一、必填元数据齐全', () 
     assert.deepEqual(f.acceptedLatex, [f.latex], f.id + ' 应只保留同条件主式');
     assert.ok(f.intuition && f.memoryTip && f.equivNotes, f.id + ' 缺少知识提示');
   }
-  assert.equal(SEED_FORMULAS.filter(f => f.enrichmentLevel === 'deep').length, 21);
+  assert.equal(SEED_FORMULAS.filter(f => f.enrichmentLevel === 'deep').length, 22);
   assert.equal(SEED_FORMULAS.filter(f => f.enrichmentLevel === 'basic').length, 181);
   const spring = SEED_FORMULAS.find(f => f.id === 'F9-09');
   assert.equal(spring.title, '弹簧振子的圆频率');
@@ -48,14 +48,27 @@ test('内置种子：三科共 202 条、ID 唯一、必填元数据齐全', () 
   assert.equal(byId('F10-33').latex.includes('2A\\cos'), true);
   assert.equal(byId('F11-28').latex.includes('\\begin{cases}'), true);
   assert.equal(byId('F13-52').title, '熵的定义式');
+  const entropy = byId('F13-56');
+  assert.equal(entropy.title, '理想气体的熵变');
+  assert.equal(entropy.latex, '\\Delta S=\\nu C_{V,\\mathrm m}\\ln\\dfrac{T_2}{T_1}+\\nu R\\ln\\dfrac{V_2}{V_1}');
+  assert.deepEqual(entropy.acceptedLatex, [entropy.latex]);
+  assert.equal(entropy.auditStatus, 'pending');
+  assert.equal(entropy.enrichmentLevel, 'deep');
+  assert.equal(entropy.aiReview, undefined);
+  assert.ok(entropy.conditions.includes('理想气体') && entropy.conditions.includes('C_{V,\\mathrm m}'));
+  assert.ok(entropy.equivNotes.includes('C_{p,\\mathrm m}'));
+  assert.ok(entropy.derivation.includes('\\delta Q_{\\mathrm{rev}}'));
+  assert.ok(entropy.source.includes('2026-12-29'));
+  assert.equal(SEED_FORMULAS.findIndex(f => f.id === 'F13-56'), SEED_FORMULAS.findIndex(f => f.id === 'F13-55') + 1);
   assert.equal(byId('F14-36').latex, 'E^{2}=E_{0}^{2}+p^{2}c^{2}');
   assert.ok(byId('F14-37').latex.includes('E=h\\nu'));
   for (const f of SEED_FORMULAS) assert.equal(f.quizEnabled !== false, true);
-  // AI 复核标识：全部 202 条有独立状态，pass 13 / revised 189；不改变 auditStatus 与 enrichmentLevel
+  // AI 复核标识：2026-12-26 的 202 条有独立状态（pass 13 / revised 189）；2026-12-29 新增 F13-56 未纳入该轮复核
   assert.equal(SEED_FORMULAS.filter(f => f.aiReview === 'pass').length, 13);
   assert.equal(SEED_FORMULAS.filter(f => f.aiReview === 'revised').length, 189);
-  assert.equal(SEED_FORMULAS.every(f => !!f.aiReview && f.aiReviewedAt === '2026-12-26'), true);
-  for (const sub of ['物理', '电路', '数字电子技术']) assert.equal(SEED_FORMULAS.filter(f => f.subject === sub && f.aiReview).length, SEED_FORMULAS.filter(f => f.subject === sub).length);
+  assert.equal(SEED_FORMULAS.filter(f => !!f.aiReview).length, 202);
+  assert.equal(SEED_FORMULAS.every(f => f.id === 'F13-56' ? !f.aiReview && !f.aiReviewedAt : (!!f.aiReview && f.aiReviewedAt === '2026-12-26')), true);
+  for (const sub of ['物理', '电路', '数字电子技术']) assert.equal(SEED_FORMULAS.filter(f => f.subject === sub && f.aiReview).length, SEED_FORMULAS.filter(f => f.subject === sub).length - (sub === '物理' ? 1 : 0));
   // 2026-12-25 第二轮排版：度数反斜杠、二阶导显式写法、F9-20 讲解中的上下分式
   for (const f of SEED_FORMULAS) {
     for (const k of ['symbols','conditions','intuition','equivNotes','derivation','commonMistakes','example','memoryTip']) {
@@ -86,14 +99,14 @@ test('种子内容更新：仅替换未被用户改过的内置条目，保留�
 test('增量种子迁移：只返回本地缺失的 id，不覆盖同 id 的已有公式', () => {
   const existing = ['F9-01', 'CUSTOM-1', 'DE-01', 'EC16-12'];
   const missing = missingSeedIds(SEED_FORMULAS, existing);
-  assert.equal(missing.length, 199);
+  assert.equal(missing.length, 200);
   const ids = new Set(missing.map(f => f.id));
   for (const id of existing) assert.equal(ids.has(id), false, id + ' 不应被覆盖');
   assert.ok(ids.has('DE-02') && ids.has('EC11-01'));
   assert.equal(missing.every(f => f.isSeed === true), true);
 });
 
-test('增量种子迁移：旧库已含全部 120 条物理时只补 82 条；无需补种时为空', () => {
+test('增量种子迁移：旧库已含全部 121 条物理时只补 82 条；无需补种时为空', () => {
   const physicsIds = SEED_FORMULAS.filter(f => f.subject === '物理').map(f => f.id);
   const added = missingSeedIds(SEED_FORMULAS, physicsIds);
   assert.equal(added.length, 82);

@@ -13,7 +13,7 @@ import { computeStats, pct } from './stats.js';
 
 const app = document.getElementById('app');
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-const APP_VERSION = '2026-12-27.1';
+const APP_VERSION = '2026-12-29.1';
 const FEEDBACK_CATEGORIES = ['名称与公式不匹配', '等价位说明不清', '解释不够深入', '公式或符号有误', '界面与交互', '其他'];
 let data = { formulas: [], states: {}, logs: [], mistakes: [], notes: {}, feedback: [], settings: normalizeSettings({}), seeded: null, activeBatch: null };
 let route = parseRoute();
@@ -415,7 +415,7 @@ function renderFormula(id) {
     '<div class="detail-actions">' + btnHtml(icon('edit', 16) + ' 编辑', 'open-editor', 'ghost small', 'data-id="' + esc(f.id) + '"') + btnHtml(icon('message', 16) + ' 报错 / 反馈', 'formula-feedback', 'ghost small', 'data-id="' + esc(f.id) + '"') + btnHtml(icon('book', 16) + ' 公式库', 'back-to-library', 'ghost small') + '</div></div>' +
     '<div class="math-hero">' + renderMath(f.latex) + '</div>' +
     '<section class="content-card"><h3 class="cc-title">等价写法与相关形式' + (others.length ? '（' + others.length + '）' : '') + '</h3>' +
-      (others.length ? '<div class="equiv-list">' + others.map((x, i) => '<div class="equiv-item"><div class="equiv-math">' + renderMath(x) + '</div>' + (i === 0 && f.equivNotes ? '<div class="equiv-note">' + renderRich(f.equivNotes) + '</div>' : '') + '</div>').join('') + '</div>' + (!f.equivNotes ? '<p class="hint-text">尚缺逐条等价说明。如其中混入了不同适用对象或条件的形式，请点上方「报错 / 反馈」。</p>' : '<p class="hint-text">互写时请先核对适用条件；不同系统（例如弹簧、单摆、复摆）不能只凭形式相近就互换。</p>') : '<p class="muted">暂无其他写法。</p>') +
+      (others.length ? '<div class="equiv-list">' + others.map((x, i) => '<div class="equiv-item"><div class="equiv-math">' + renderMath(x) + '</div>' + (i === 0 && f.equivNotes ? '<div class="equiv-note">' + renderRich(f.equivNotes) + '</div>' : '') + '</div>').join('') + '</div>' + (!f.equivNotes ? '<p class="hint-text">尚缺逐条等价说明。如其中混入了不同适用对象或条件的形式，请点上方「报错 / 反馈」。</p>' : '<p class="hint-text">互写时请先核对适用条件；不同系统（例如弹簧、单摆、复摆）不能只凭形式相近就互换。</p>') : (f.equivNotes ? '<div class="equiv-note">' + renderRich(f.equivNotes) + '</div><p class="hint-text">以上是同一公式在不同变量或约束下的改写与特例；互写时请先核对适用条件。</p>' : '<p class="muted">暂无其他写法。</p>')) +
     '</section>' +
     sectionCard('直观理解', f.intuition ? '<p>' + renderRich(f.intuition) + '</p>' : '<p class="missing">尚未补全。' + (f.auditStatus === 'pending' ? '待复核条目优先补齐。' : '可点「编辑」补充，或通过学习时的反馈入口建议。') + '</p>', 'highlight') +
     sectionCard('符号与单位', f.symbols ? '<div class="rich">' + renderRich(f.symbols) + '</div>' : '<p class="missing">暂未填写。</p>') +
@@ -912,18 +912,18 @@ function renderSession() {
       for (const id of ids) { const p = progressOf(id); if (p) { units += Math.min(4, Number(p.streak) || 0); if (p.choicePassed) passed++; } }
       progressPercent = total ? Math.min(100, Math.round(units / (total * 4) * 100)) : 0;
       const curP = f ? progressOf(f.id) : null; const curStreak = Math.min(4, Number(curP && curP.streak) || 0);
-      progressText = '已通过 ' + passed + ' / ' + total + ' · 本条连对 ' + curStreak + ' / 4';
+      progressText = '通过 ' + passed + '/' + total + ' · 连对 ' + curStreak + '/4';
     } else {
       total = batch ? batch.formulaIds.length : s.total; done = s.completed ? total : (counts ? counts.done.length : 0);
       progressPercent = total ? Math.min(100, Math.round(done / total * 100)) : 0;
-      progressText = '已通过 ' + Math.min(done, total) + ' / ' + total;
+      progressText = '通过 ' + Math.min(done, total) + '/' + total;
     }
   } else {
     total = s.total;
     const dictDone = s.mode === 'review-dictation' ? Math.max(0, total - s.queue.length) : 0;
     const choiceDone = s.mode === 'review-dictation' ? total : Math.max(0, total - s.queue.length);
     progressPercent = total ? Math.min(100, Math.round((choiceDone + dictDone) / (total * 2) * 100)) : 0;
-    progressText = s.mode === 'review-choice' ? '四选一 ' + choiceDone + ' / ' + total + ' · 待默写 ' + total : '已选对 ' + total + ' / ' + total + ' · 默写通过 ' + dictDone + ' / ' + total;
+    progressText = '选 ' + choiceDone + '/' + total + ' · 默 ' + dictDone + '/' + total;
   }
   const title = s.kind === 'learn' ? (s.mode === 'choice' ? '新学公式' : '手写默写') : (s.mode === 'review-choice' ? '复习 · 四选一' : '复习 · 手写默写');
   const header = '<header class="study-top"><button class="study-icon" data-action="exit-session" aria-label="退出本轮">' + icon('left', 22) + '</button>' +
