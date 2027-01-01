@@ -13,7 +13,7 @@ import { computeStats, pct } from './stats.js';
 
 const app = document.getElementById('app');
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-const APP_VERSION = '2026-12-29.1';
+const APP_VERSION = '2027-01-01.1';
 const FEEDBACK_CATEGORIES = ['名称与公式不匹配', '等价位说明不清', '解释不够深入', '公式或符号有误', '界面与交互', '其他'];
 let data = { formulas: [], states: {}, logs: [], mistakes: [], notes: {}, feedback: [], settings: normalizeSettings({}), seeded: null, activeBatch: null };
 let route = parseRoute();

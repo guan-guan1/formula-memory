@@ -2,11 +2,11 @@
 // 来源：物理（工作区《物理公式汇总.md》《复习重点.md》）；电路与数字电子技术（content/extra/*.json，源自用户提供的 GPT 整理稿）。
 export const SEED_META = {
   "name": "拾式内置公式库 · 物理 / 电路 / 数字电子技术",
-  "count": 203,
+  "count": 209,
   "source": "物理：物理公式汇总.md / 复习重点.md；电路：电路整理/电路习题模板.md；数电：数电整理/复习重点.docx",
-  "curatedAt": "2026-12-29",
-  "seedVersion": "2026-12-29.1",
-  "auditNote": "物理 120 条逐条对照课程资料；电路 57 条、数字电子技术 25 条由 GPT 整理稿转换，未经教材逐条对照或教师复核，统一标为「待复核」。2026-12-25 本轮已用脚本与人工校对修正：7 个标题中的 LaTeX 源码、混装的多种公式写法（只保留主式，其余不再列为等价写法），并为全部条目补基础提示、约 20 条重点条目补写精讲草稿。2026-12-25 第二轮按反馈逐条核对 202 条标题与主式，修正名式不符的主式并补充 45 条物理条目的直观理解/易错点；概念条目 F9-12 标为仅阅读不出题。精讲据课程资料与通行教材定义整理，不是教材原文引用，未经第二人独立复核；2026-12-26 已按用户提供的逐条复核结果（202条中189条needs_fix、13条pass）应用标题/主式/讲解修订；复核由外部模型完成，尚未由第二人逐条人工确认。其余基础条目推导/例题/常见错误仍可能为空，需继续补充。2026-12-29 按用户反馈新增独立条目 F13-56 理想气体的熵变（由库内熵的定义式、理想气体状态方程与热力学第一定律推导整理，标为待复核），未纳入 2026-12-26 的逐条 AI 复核结果。"
+  "curatedAt": "2027-01-01",
+  "seedVersion": "2027-01-01.1",
+  "auditNote": "物理 120 条逐条对照课程资料；电路 57 条、数字电子技术 25 条由 GPT 整理稿转换，未经教材逐条对照或教师复核，统一标为「待复核」。2026-12-25 本轮已用脚本与人工校对修正：7 个标题中的 LaTeX 源码、混装的多种公式写法（只保留主式，其余不再列为等价写法），并为全部条目补基础提示、约 20 条重点条目补写精讲草稿。2026-12-25 第二轮按反馈逐条核对 202 条标题与主式，修正名式不符的主式并补充 45 条物理条目的直观理解/易错点；概念条目 F9-12 标为仅阅读不出题。精讲据课程资料与通行教材定义整理，不是教材原文引用，未经第二人独立复核；2026-12-26 已按用户提供的逐条复核结果（202条中189条needs_fix、13条pass）应用标题/主式/讲解修订；复核由外部模型完成，尚未由第二人逐条人工确认。其余基础条目推导/例题/常见错误仍可能为空，需继续补充。2026-12-29 按用户反馈新增独立条目 F13-56 理想气体的熵变（由库内熵的定义式、理想气体状态方程与热力学第一定律推导整理，标为待复核），未纳入 2026-12-26 的逐条 AI 复核结果。2027-01-01 按用户提供并校对后的内容新增 6 条电路公式（CIR-11-01 至 CIR-16-01：RLC 串联谐振角频率、对称三相电路有功功率、非正弦周期电流有效值、拉普拉斯变换微分性质、节点电压方程矩阵形式、二端口网络传输参数方程），统一标为待复核，未纳入任何既往逐条复核结果。"
 };
 
 export const SEED_FORMULAS = [
@@ -7569,5 +7569,235 @@ export const SEED_FORMULAS = [
     "enrichmentLevel": "basic",
     "aiReview": "pass",
     "aiReviewedAt": "2026-12-26"
+  },
+  {
+    "id": "CIR-11-01",
+    "title": "RLC串联谐振角频率",
+    "aliases": [
+      "串联谐振频率"
+    ],
+    "subject": "电路",
+    "course": "电路原理",
+    "chapter": "第11章 电路的频率响应",
+    "section": "11-2 串联谐振",
+    "tags": [
+      "谐振",
+      "频率响应",
+      "RLC"
+    ],
+    "latex": "\\omega_0=\\dfrac{1}{\\sqrt{LC}}",
+    "acceptedLatex": [
+      "\\omega_0=\\dfrac{1}{\\sqrt{LC}}"
+    ],
+    "symbols": "$\\omega_0$ 为谐振角频率（$\\mathrm{rad/s}$）；$L$ 为电感（$\\mathrm{H}$）；$C$ 为电容（$\\mathrm{F}$）。",
+    "conditions": "线性时不变 RLC 串联电路，端口电抗 $X(\\omega_0)=\\omega_0 L-\\dfrac{1}{\\omega_0 C}=0$。",
+    "intuition": "感抗与容抗大小相等、相位相反，在端口处互相抵消，使电路呈现纯电阻特性。",
+    "equivNotes": "对应谐振频率为 $f_0=\\dfrac{1}{2\\pi\\sqrt{LC}}$；在理想 GCL 并联谐振中表达式形式相同。",
+    "derivation": "令串联复阻抗虚部 $\\omega L-\\dfrac{1}{\\omega C}=0$，解得正实根 $\\omega_0=\\dfrac{1}{\\sqrt{LC}}$。",
+    "commonMistakes": "误把品质因数 $Q$ 或电阻 $R$ 写进谐振角频率公式；并联含支路电阻时需按导纳虚部为零重算。",
+    "example": "已知 $L=1\\,\\mathrm{mH}$、$C=1\\,\\mu\\mathrm{F}$，则 $\\omega_0=\\dfrac{1}{\\sqrt{10^{-3}\\times10^{-6}}}\\approx 3.16\\times10^4\\,\\mathrm{rad/s}$。",
+    "memoryTip": "$LC$ 开根号放分母，谐振抵消看乘积。",
+    "related": [],
+    "source": "第11章 电路的频率响应（待核实教材页码）",
+    "enrichmentLevel": "deep",
+    "auditStatus": "pending",
+    "highRisk": false,
+    "quizEnabled": true,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2027-01-01T15:40:00.000Z",
+    "order": 203
+  },
+  {
+    "id": "CIR-12-01",
+    "title": "对称三相电路有功功率",
+    "aliases": [
+      "三相有功功率公式"
+    ],
+    "subject": "电路",
+    "course": "电路原理",
+    "chapter": "第12章 三相电路",
+    "section": "12-4 对称三相电路的功率",
+    "tags": [
+      "三相电路",
+      "有功功率",
+      "功率因数"
+    ],
+    "latex": "P=\\sqrt{3}U_l I_l\\cos\\varphi",
+    "acceptedLatex": [
+      "P=\\sqrt{3}U_l I_l\\cos\\varphi"
+    ],
+    "symbols": "$P$ 为三相总有功功率（$\\mathrm{W}$）；$U_l$ 为线电压有效值（$\\mathrm{V}$）；$I_l$ 为线电流有效值（$\\mathrm{A}$）；$\\varphi$ 为相电压与相电流的相位差。",
+    "conditions": "对称三相电路（电源、线路、负载均对称），且 $\\varphi$ 必须是相电压与相电流的相位差（阻抗角），不能误用线电压与线电流的夹角。",
+    "intuition": "单相功率为 $U_p I_p\\cos\\varphi$，乘以 3 并代入星形或三角形线相换算关系即得 $\\sqrt{3}U_l I_l\\cos\\varphi$。",
+    "equivNotes": "等价表示为 $P=3U_p I_p\\cos\\varphi$；无中线三相三线制对称负载下亦可用二瓦计法 $P=P_1+P_2$ 计算。",
+    "derivation": "对 Y 接有 $U_l=\\sqrt{3}U_p$、$I_l=I_p$，对 $\\Delta$ 接有 $U_l=U_p$、$I_l=\\sqrt{3}I_p$，代入 $P=3U_p I_p\\cos\\varphi$ 得主式。",
+    "commonMistakes": "在不对称三相电路中直接套用 $\\sqrt{3}U_l I_l\\cos\\varphi$，或误把线电压与线电流夹角当成 $\\varphi$。",
+    "example": "对称三相负载 $U_l=380\\,\\mathrm{V}$，$I_l=10\\,\\mathrm{A}$，$\\cos\\varphi=0.8$，则 $P=\\sqrt{3}\\times380\\times10\\times0.8\\approx 5265.4\\,\\mathrm{W}$。",
+    "memoryTip": "对称三相总有功，根号三乘线量再乘 $\\cos\\varphi$。",
+    "related": [],
+    "source": "第12章 三相电路（待核实教材页码）",
+    "enrichmentLevel": "deep",
+    "auditStatus": "pending",
+    "highRisk": true,
+    "quizEnabled": true,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2027-01-01T15:40:00.000Z",
+    "order": 204
+  },
+  {
+    "id": "CIR-13-01",
+    "title": "非正弦周期电流有效值",
+    "aliases": [
+      "谐波有效值公式"
+    ],
+    "subject": "电路",
+    "course": "电路原理",
+    "chapter": "第13章 非正弦周期电流电路和信号的频谱",
+    "section": "13-3 有效值、平均值和平均功率",
+    "tags": [
+      "非正弦周期",
+      "有效值",
+      "傅里叶级数"
+    ],
+    "latex": "I=\\sqrt{I_0^2+\\sum_{k=1}^{\\infty}I_k^2}",
+    "acceptedLatex": [
+      "I=\\sqrt{I_0^2+\\sum_{k=1}^{\\infty}I_k^2}"
+    ],
+    "symbols": "$I$ 为电流有效值（$\\mathrm{A}$）；$I_0$ 为直流分量；$I_k$ 为第 $k$ 次谐波电流有效值。",
+    "conditions": "周期电流满足狄利克雷条件，各次谐波在周期内正交。",
+    "intuition": "不同频率谐波在一个周期内乘积积分为零，总热效应等于各次谐波热效应的平方和开方。",
+    "equivNotes": "若已知各次谐波振幅 $I_{km}$，则 $I_k=\\dfrac{I_{km}}{\\sqrt{2}}$；电压有效值形式相同。",
+    "derivation": "由定义 $I=\\sqrt{\\dfrac{1}{T}\\int_0^T i^2(t)\\,\\mathrm{d}t}$ 展开傅里叶级数并利用正交性化简。",
+    "commonMistakes": "直接把各次谐波有效值相加 $I=I_0+I_1+I_2+\\cdots$，或漏掉直流分量 $I_0^2$。",
+    "example": "若 $i(t)=3+4\\sqrt{2}\\cos\\omega t+3\\sqrt{2}\\cos 3\\omega t\\,\\mathrm{A}$，则 $I=\\sqrt{3^2+4^2+3^2}=\\sqrt{34}\\,\\mathrm{A}$。",
+    "memoryTip": "有效值算平方和，先平方再求和最后开根号。",
+    "related": [],
+    "source": "第13章 非正弦周期电流电路和信号的频谱（待核实教材页码）",
+    "enrichmentLevel": "deep",
+    "auditStatus": "pending",
+    "highRisk": true,
+    "quizEnabled": true,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2027-01-01T15:40:00.000Z",
+    "order": 205
+  },
+  {
+    "id": "CIR-14-01",
+    "title": "拉普拉斯变换微分性质",
+    "aliases": [
+      "时域微分定理"
+    ],
+    "subject": "电路",
+    "course": "电路原理",
+    "chapter": "第14章 拉普拉斯变换及运算电路",
+    "section": "14-2 拉普拉斯变换的基本性质",
+    "tags": [
+      "拉普拉斯变换",
+      "微分性质",
+      "运算电路"
+    ],
+    "latex": "\\mathcal{L}[f'(t)]=sF(s)-f(0^-)",
+    "acceptedLatex": [
+      "\\mathcal{L}[f'(t)]=sF(s)-f(0^-)"
+    ],
+    "symbols": "$F(s)=\\mathcal{L}[f(t)]$ 为 $f(t)$ 的单边拉氏象函数；$f(0^-)$ 为 $t=0^-$ 时刻（换路前瞬间）的初值。",
+    "conditions": "$f(t)$ 为分段连续且指数阶的单边信号，采用 $0^-$ 初始条件定义。",
+    "intuition": "把时域求导映射为复频域乘以 $s$，同时把历史储能以减项 $f(0^-)$ 显式带入代数方程。",
+    "equivNotes": "二阶导数为 $\\mathcal{L}[f''(t)]=s^2F(s)-sf(0^-)-f'(0^-)$；零初始条件下退化为 $sF(s)$。",
+    "derivation": "对 $\\int_{0^-}^{\\infty} f'(t)e^{-st}\\,\\mathrm{d}t$ 应用分部积分法即得。",
+    "commonMistakes": "漏减 $f(0^-)$ 或误用 $0^+$ 代替 $0^-$ 导致冲激项处理错误。",
+    "example": "设换路前 $f(0^-)=1$，换路后 $t\\ge0$ 时 $f(t)=e^{-2t}$，且无 $0^-$ 到 $0^+$ 的跳变，则 $F(s)=\\dfrac{1}{s+2}$，故 $\\mathcal{L}[f'(t)]=\\dfrac{s}{s+2}-1=-\\dfrac{2}{s+2}$。",
+    "memoryTip": "一阶导数乘 $s$ 减初值，高阶逐次降幂减。",
+    "related": [],
+    "source": "第14章 拉普拉斯变换及运算电路（待核实教材页码）",
+    "enrichmentLevel": "deep",
+    "auditStatus": "pending",
+    "highRisk": true,
+    "quizEnabled": true,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2027-01-01T15:40:00.000Z",
+    "order": 206
+  },
+  {
+    "id": "CIR-15-01",
+    "title": "节点电压方程矩阵形式",
+    "aliases": [
+      "节点分析矩阵方程"
+    ],
+    "subject": "电路",
+    "course": "电路原理",
+    "chapter": "第15章 电路方程的矩阵形式",
+    "section": "15-3 节点电压方程的矩阵形式",
+    "tags": [
+      "矩阵分析",
+      "关联矩阵",
+      "节点电压"
+    ],
+    "latex": "Y_n u_n=i_{sn}",
+    "acceptedLatex": [
+      "Y_n u_n=i_{sn}"
+    ],
+    "symbols": "$Y_n=AYA^T$ 为节点导纳矩阵；$u_n$ 为节点电压列向量；$i_{sn}$ 为等效节点电流源列向量；$A$ 为降阶关联矩阵。",
+    "conditions": "线性集总参数网络，支路导纳矩阵 $Y$ 存在且参考节点已选定。",
+    "intuition": "用关联矩阵把支路伏安关系自动投影到各节点 KCL 方程上，适合程序化与大规模网络求解。",
+    "equivNotes": "对应回路电流矩阵方程为 $Z_l i_l=u_{sl}$（$Z_l=BZB^T$），割集电压矩阵方程为 $Y_q u_t=i_{sq}$（$Y_q=Q_f Y Q_f^T$）。",
+    "derivation": "由 KCL 得 $Ai=0$，KVL 得 $u=A^T u_n$，代入复合支路方程 $i=Yu+I_s-YU_s$ 整理即得。",
+    "commonMistakes": "误写为 $A^T Y A$ 导致维度不匹配，或忽略电压源串联支路转换对 $i_{sn}$ 的符号影响。",
+    "example": "已知降阶关联矩阵 $A$ 与对角支路导纳矩阵 $Y$，先算 $Y_n=AYA^T$ 再解线性方程组求 $u_n$。",
+    "memoryTip": "节点导纳 $AYA^T$，回路阻抗 $BZB^T$。",
+    "related": [],
+    "source": "第15章 电路方程的矩阵形式（待核实教材页码）",
+    "enrichmentLevel": "deep",
+    "auditStatus": "pending",
+    "highRisk": true,
+    "quizEnabled": true,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2027-01-01T15:40:00.000Z",
+    "order": 207
+  },
+  {
+    "id": "CIR-16-01",
+    "title": "二端口网络传输参数方程",
+    "aliases": [
+      "T参数方程",
+      "ABCD参数方程"
+    ],
+    "subject": "电路",
+    "course": "电路原理",
+    "chapter": "第16章 二端口网络",
+    "section": "16-2 二端口的参数和方程",
+    "tags": [
+      "二端口",
+      "T参数",
+      "级联",
+      "互易条件"
+    ],
+    "latex": "\\begin{bmatrix}\\dot{U}_1\\\\\\dot{I}_1\\end{bmatrix}=\\begin{bmatrix}A&B\\\\C&D\\end{bmatrix}\\begin{bmatrix}\\dot{U}_2\\\\-\\dot{I}_2\\end{bmatrix}",
+    "acceptedLatex": [
+      "\\begin{bmatrix}\\dot{U}_1\\\\\\dot{I}_1\\end{bmatrix}=\\begin{bmatrix}A&B\\\\C&D\\end{bmatrix}\\begin{bmatrix}\\dot{U}_2\\\\-\\dot{I}_2\\end{bmatrix}"
+    ],
+    "symbols": "$\\dot{U}_1$、$\\dot{I}_1$ 为端口 1 电压与流入电流相量；$\\dot{U}_2$、$\\dot{I}_2$ 为端口 2 电压与流入电流相量；$A$、$B$、$C$、$D$ 为传输参数。",
+    "conditions": "线性、无独立源、零初始条件的二端口网络，端口均满足端口条件并采用默认流入参考方向。",
+    "intuition": "以端口 2 的电压与输出电流表达端口 1 的电压与输入电流，直接对应多级级联的矩阵连乘。",
+    "equivNotes": "互易条件为 $AD-BC=1$；对称条件为 $A=D$；级联总矩阵为 $[T]=[T'][T'']$。",
+    "derivation": "由二端口伏安关系消去内部变量，整理成输入量对输出量的线性矩阵方程。",
+    "commonMistakes": "漏掉 $\\dot{I}_2$ 前的负号，或在级联时交换 $[T']$ 与 $[T'']$ 的乘法顺序。",
+    "example": "两级二端口级联时总传输矩阵为 $[T]=[T'][T'']$；按变比 $n=\\dfrac{N_1}{N_2}$ 及题设电流参考方向，理想变压器满足 $A=n$，$D=\\dfrac{1}{n}$，$B=C=0$。",
+    "memoryTip": "$T$ 参数级联、$Y$ 参数并联、$Z$ 参数串联；$T$ 式右列第二项带负号。",
+    "related": [],
+    "source": "第16章 二端口网络（待核实教材页码）",
+    "enrichmentLevel": "deep",
+    "auditStatus": "pending",
+    "highRisk": true,
+    "quizEnabled": true,
+    "version": 1,
+    "isSeed": true,
+    "updatedAt": "2027-01-01T15:40:00.000Z",
+    "order": 208
   }
 ];
