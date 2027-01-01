@@ -23,6 +23,17 @@ export function daysWindow(logs, todayKey, n) {
   return (logs || []).filter(l => { const k = studyDayKey(l.at || 0); const diff = daysBetweenKeys(k, todayKey); return diff != null && diff >= 0 && diff < n; });
 }
 
+// 某个学科作用域的今日已学 / 已复习数量；subject 为空表示『全部学科』汇总。
+// 新学按 learnedDayKey 的状态计数；复习按当日 review 日志的 formulaId 去重计数（不含错题重默 retry）。
+export function subjectDailyCounts(data, now = Date.now(), subject = '') {
+  const today = studyDayKey(now); const sub = String(subject || '');
+  const fmap = new Map((data.formulas || []).map(f => [f.id, f]));
+  const states = Object.values(data.states || {}).filter(p => p && p.engineVersion === 2);
+  const learnedToday = states.filter(p => p.dictationPassed && p.learnedDayKey === today && (!sub || (fmap.get(p.id) && fmap.get(p.id).subject) === sub)).length;
+  const reviewedToday = new Set((data.logs || []).filter(l => l && l.engineVersion === 2 && l.kind === 'review' && l.retry !== true && studyDayKey(l.at || 0) === today && (!sub || (fmap.get(l.formulaId) && fmap.get(l.formulaId).subject) === sub)).map(l => l.formulaId)).size;
+  return { learnedToday, reviewedToday };
+}
+
 export function computeStats(data, now = Date.now()) {
   const today = studyDayKey(now);
   const settings = normalizeSettings(data.settings || {});

@@ -110,6 +110,10 @@ export function parseJsonImport(text, opts = {}) {
     if (raw.notes && (typeof raw.notes !== 'object' || Array.isArray(raw.notes))) errors.push('备份的 notes 格式无效');
     if (raw.feedback && !Array.isArray(raw.feedback)) errors.push('备份的 feedback 格式无效');
     if (raw.activeBatch != null && (typeof raw.activeBatch !== 'object' || !Array.isArray(raw.activeBatch.formulaIds))) errors.push('备份的 activeBatch 格式无效');
+    if (raw.activeBatches != null) {
+      if (typeof raw.activeBatches !== 'object' || Array.isArray(raw.activeBatches)) errors.push('备份的 activeBatches 格式无效');
+      else for (const b of Object.values(raw.activeBatches)) if (b != null && (typeof b !== 'object' || !Array.isArray(b.formulaIds))) errors.push('备份的 activeBatches 格式无效');
+    }
     list = Array.isArray(raw.formulas) ? raw.formulas : [];
   } else if (raw && typeof raw === 'object' && Array.isArray(raw.formulas)) {
     kind = 'formulas'; list = raw.formulas;
@@ -135,7 +139,8 @@ export function parseJsonImport(text, opts = {}) {
       mistakes: Array.isArray(raw.mistakes) ? raw.mistakes : [],
       notes: raw.notes && typeof raw.notes === 'object' ? raw.notes : {},
       feedback: Array.isArray(raw.feedback) ? raw.feedback : [],
-      activeBatch: raw.activeBatch && typeof raw.activeBatch === 'object' && Array.isArray(raw.activeBatch.formulaIds) ? raw.activeBatch : null
+      activeBatch: raw.activeBatch && typeof raw.activeBatch === 'object' && Array.isArray(raw.activeBatch.formulaIds) ? raw.activeBatch : null,
+      activeBatches: raw.activeBatches && typeof raw.activeBatches === 'object' && !Array.isArray(raw.activeBatches) ? Object.fromEntries(Object.entries(raw.activeBatches).filter(([k, b]) => b && typeof b === 'object' && Array.isArray(b.formulaIds))) : {}
     };
     return { ok: true, kind, formulas: backup.formulas, backup, errors, warnings };
   }

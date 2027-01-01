@@ -23,6 +23,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   planSubject: '',            // 计划范围：学科（空 = 全部）
   planChapter: '',            // 计划范围：章节（空 = 全部）
   planOrder: 'sequential',    // sequential 按章节/序号；random 随机
+  subjectPlans: {},           // 每个学科上次保存的章节与顺序（键为学科名，'' 对应全部学科 '__all__'）
   reminderEnabled: false,
   reminderTime: '20:00',
   lastReminderDate: ''
@@ -52,6 +53,13 @@ export function normalizeSettings(input) {
   const stableMinDays = clampInt(s.stableMinDays, Math.max(30, intervals[intervals.length - 1]), 365, Math.max(30, intervals[intervals.length - 1], DEFAULT_SETTINGS.stableMinDays));
   const stableMaxDays = clampInt(s.stableMaxDays, stableMinDays, 365, Math.max(stableMinDays, DEFAULT_SETTINGS.stableMaxDays));
   const nonNeg = s.dailyNewLimit != null ? s.dailyNewLimit : (s.dailyNewCount != null ? s.dailyNewCount : undefined);
+  const subjectPlans = {};
+  if (s.subjectPlans && typeof s.subjectPlans === 'object' && !Array.isArray(s.subjectPlans)) {
+    for (const [k, v] of Object.entries(s.subjectPlans)) {
+      if (typeof k !== 'string' || !v || typeof v !== 'object' || Array.isArray(v)) continue;
+      subjectPlans[k] = { planChapter: typeof v.planChapter === 'string' ? v.planChapter : '', planOrder: v.planOrder === 'random' ? 'random' : 'sequential' };
+    }
+  }
   return {
     dailyNewLimit: clampInt(nonNeg, 0, 100, DEFAULT_SETTINGS.dailyNewLimit),
     roundSize: clampInt(s.roundSize, 1, 30, DEFAULT_SETTINGS.roundSize),
@@ -63,6 +71,7 @@ export function normalizeSettings(input) {
     planSubject: typeof s.planSubject === 'string' ? s.planSubject : '',
     planChapter: typeof s.planChapter === 'string' ? s.planChapter : '',
     planOrder: s.planOrder === 'random' ? 'random' : 'sequential',
+    subjectPlans,
     reminderEnabled: s.reminderEnabled === true,
     reminderTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(s.reminderTime || '')) ? String(s.reminderTime) : DEFAULT_SETTINGS.reminderTime,
     lastReminderDate: typeof s.lastReminderDate === 'string' ? s.lastReminderDate : ''
@@ -204,7 +213,9 @@ export function rawDueCount(states, formulas, now, settingsIn) {
 }
 export function selectNewCandidates(formulas, states, now, settingsIn, rng = Math.random) {
   const settings = normalizeSettings(settingsIn); const today = studyDayKey(now);
-  const learnedToday = Object.values(states || {}).filter(p => p && p.engineVersion === ENGINE_VERSION && p.dictationPassed && p.learnedDayKey === today).length;
+  // 每日新学额度按当前学科独立计算（planSubject 为空时沿用『全部学科』汇总额度）。
+  const subjectOf = new Map((formulas || []).map(f => [f.id, f.subject]));
+  const learnedToday = Object.values(states || {}).filter(p => p && p.engineVersion === ENGINE_VERSION && p.dictationPassed && p.learnedDayKey === today && (!settings.planSubject || subjectOf.get(p.id) === settings.planSubject)).length;
   const quota = Math.max(0, settings.dailyNewLimit - learnedToday);
   if (!quota) return { candidates: [], paused: false, reason: '今日新学计划已完成' };
   if (settings.pauseNewWhenBacklog && rawDueCount(states, formulas, now, settings) > settings.dailyReviewLimit) return { candidates: [], paused: true, reason: '到期复习超过每日上限，先清到期' };

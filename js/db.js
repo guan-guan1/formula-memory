@@ -43,9 +43,9 @@ export async function getMeta(key, fallback = null) { const row = await getOne('
 export async function setMeta(key, value) { return putOne('meta', { key, value }); }
 
 export async function loadAll() {
-  const [formulas, stateArr, logs, mistakes, noteArr, feedback, settings, seeded, activeBatch] = await Promise.all([
+  const [formulas, stateArr, logs, mistakes, noteArr, feedback, settings, seeded, activeBatch, rawActiveBatches] = await Promise.all([
     getAll('formulas'), getAll('states'), getAll('logs'), getAll('mistakes'), getAll('notes'), getAll('feedback'),
-    getMeta('settings', null), getMeta('seeded', null), getMeta('activeBatch', null)
+    getMeta('settings', null), getMeta('seeded', null), getMeta('activeBatch', null), getMeta('activeBatches', null)
   ]);
   const states = {}; for (const s of stateArr) if (s && s.id) states[s.id] = s;
   const notes = {}; for (const n of noteArr) if (n && n.id) notes[n.id] = n;
@@ -53,9 +53,31 @@ export async function loadAll() {
   logs.sort((a, b) => (a.at || 0) - (b.at || 0));
   mistakes.sort((a, b) => (b.lastAt || b.createdAt || 0) - (a.lastAt || a.createdAt || 0));
   feedback.sort((a, b) => (b.at || 0) - (a.at || 0));
-  return { formulas, states, logs, mistakes, notes, feedback, settings, seeded, activeBatch };
+  const activeBatches = normalizeActiveBatches(rawActiveBatches, activeBatch, formulas);
+  return { formulas, states, logs, mistakes, notes, feedback, settings, seeded, activeBatch, activeBatches };
 }
 
+function isBatchShape(b) { return !!b && typeof b === 'object' && !Array.isArray(b) && Array.isArray(b.formulaIds); }
+// 合并新旧两种未完成新学批次：新结构按学科 key 保存；旧版单份 activeBatch 按公式所属学科迁移，
+// 多学科/无法判断的旧批次归入兼容作用域 ''（全部学科），绝不丢弃。
+export function normalizeActiveBatches(rawBatches, legacyBatch, formulas) {
+  const out = {};
+  if (rawBatches && typeof rawBatches === 'object' && !Array.isArray(rawBatches)) {
+    for (const [key, batch] of Object.entries(rawBatches)) if (isBatchShape(batch)) out[key] = batch;
+  }
+  if (isBatchShape(legacyBatch)) {
+    const already = Object.values(out).some(b => legacyBatch.id && b.id === legacyBatch.id);
+    if (!already) {
+      const fmap = new Map((formulas || []).map(f => [f.id, f]));
+      const subjects = new Set(legacyBatch.formulaIds.map(id => fmap.get(id) && fmap.get(id).subject).filter(Boolean));
+      const key = subjects.size === 1 ? [...subjects][0] : '';
+      if (!out[key]) out[key] = legacyBatch;
+    }
+  }
+  return out;
+}
+// 保存所有学科各自的未完成新学轮次（meta.activeBatches；旧 meta.activeBatch 仅保留给旧版兼容读取）。
+export async function saveActiveBatches(batches) { await setMeta('activeBatches', batches && typeof batches === 'object' && !Array.isArray(batches) ? batches : {}); }
 // 保存一次学习的“本轮进度”。它只影响新学轮次，不参与复习调度。
 export async function saveActiveBatch(batch) { await setMeta('activeBatch', batch || null); }
 
@@ -182,6 +204,8 @@ export async function restoreBackup(backup) {
   for (const fb of backup.feedback || []) if (fb && fb.id) tx.objectStore('feedback').put(fb);
   tx.objectStore('meta').put({ key: 'settings', value: backup.settings || {} });
   tx.objectStore('meta').put({ key: 'seeded', value: { version: 'restored', at: Date.now() } });
+  const batches = normalizeActiveBatches(backup.activeBatches, backup.activeBatch, backup.formulas || []);
+  tx.objectStore('meta').put({ key: 'activeBatches', value: batches });
   tx.objectStore('meta').put({ key: 'activeBatch', value: backup.activeBatch || null });
   await done(tx);
 }
@@ -194,6 +218,7 @@ export async function resetToSeed(seedFormulas, seedMeta, defaultSettings) {
   for (const f of seedFormulas) tx.objectStore('formulas').put(f);
   tx.objectStore('meta').put({ key: 'settings', value: defaultSettings });
   tx.objectStore('meta').put({ key: 'activeBatch', value: null });
+  tx.objectStore('meta').put({ key: 'activeBatches', value: {} });
   const version = seedMeta.seedVersion || seedMeta.curatedAt;
   tx.objectStore('meta').put({ key: 'seeded', value: { version, seedVersion: version, name: seedMeta.name, resetAt: Date.now() } });
   await done(tx);

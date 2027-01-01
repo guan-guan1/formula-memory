@@ -689,3 +689,15 @@ body.detail-open .toast{bottom:calc(126px + env(safe-area-inset-bottom,0px));z-i
   .sp-text b{font-size:12.5px}
   .sp-text span{font-size:10.8px}
 }
+
+/* 学科切换（2027-01-02）：单学科轮换；各科批次、进度与每日额度独立 */
+.subject-switch{margin-top:14px;padding:12px 14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.055);border-radius:16px}
+.subject-switch-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.subject-switch-head .eyebrow{font-size:9.5px;color:#a3906c}
+.subject-switch-hint{font-size:10.8px;line-height:1.55;color:#87988e}
+.subject-chips{display:flex;flex-wrap:wrap;gap:8px}
+.subject-chip{appearance:none;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035);color:#c3cec4;border-radius:999px;padding:7px 13px;font-size:12.5px;line-height:1.3;transition:background .15s,border-color .15s,color .15s}
+.subject-chip:hover{background:rgba(255,255,255,.08);color:#eef5ef}
+.subject-chip.active{background:rgba(61,143,120,.22);border-color:rgba(127,210,184,.48);color:#e7f6ee;font-weight:700}
+.subject-switch-note{margin-top:9px;font-size:11.2px;line-height:1.65;color:#93a39a}
+@media(max-width:380px){.subject-switch{padding:10px 12px}.subject-chip{padding:6px 11px;font-size:12px}.subject-switch-note{font-size:10.8px}}

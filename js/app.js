@@ -9,13 +9,13 @@ import {
 import { AUDIT_LABEL, ENRICH_LABEL, normalizeFormula, parseJsonImport, parseMarkdownImport, formulasToMarkdown, mergeFormulaLists } from './importer.js';
 import * as db from './db.js';
 import { SEED_FORMULAS, SEED_META } from '../src/data/seed.js';
-import { computeStats, pct } from './stats.js';
+import { computeStats, pct, subjectDailyCounts } from './stats.js';
 
 const app = document.getElementById('app');
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-const APP_VERSION = '2027-01-01.1';
+const APP_VERSION = '2027-01-02.1';
 const FEEDBACK_CATEGORIES = ['名称与公式不匹配', '等价位说明不清', '解释不够深入', '公式或符号有误', '界面与交互', '其他'];
-let data = { formulas: [], states: {}, logs: [], mistakes: [], notes: {}, feedback: [], settings: normalizeSettings({}), seeded: null, activeBatch: null };
+let data = { formulas: [], states: {}, logs: [], mistakes: [], notes: {}, feedback: [], settings: normalizeSettings({}), seeded: null, activeBatch: null, activeBatches: {} };
 let route = parseRoute();
 let session = null;
 let settingsDraft = null;
@@ -49,6 +49,11 @@ function chaptersOf(subject) { return Array.from(new Set(data.formulas.filter(f 
 function tagsOf() { return Array.from(new Set(data.formulas.flatMap(f => f.tags || []).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'zh')); }
 function progressOf(id) { const p = data.states[id]; return p && p.engineVersion === ENGINE_VERSION ? p : null; }
 function scopeText(s) { const sub = s.planSubject || '全部学科'; const ch = s.planChapter || '全部章节'; return sub + ' · ' + ch; }
+// 学科作用域：具体学科名；空串 '' 表示“全部学科”兼容汇总范围。
+function planScopeKey(settings = data.settings) { return String((settings && settings.planSubject) || ''); }
+function planPrefKey(subject) { return String(subject || '') || '__all__'; }
+function currentBatch() { return activeBatchFrom((data.activeBatches || {})[planScopeKey()], data.states); }
+function storedPlanPrefs(subject) { const s = data.settings, p = s && s.subjectPlans ? s.subjectPlans[planPrefKey(subject)] : null; return p || { planChapter: '', planOrder: 'sequential' }; }
 function toast(msg, ms = 2400) { const el = q('#toast'); if (!el) return; el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), ms); }
 
 // ================= 数据持久化 =================
@@ -89,12 +94,14 @@ function restoreSessionSnapshot() {
     const raw = sessionStorage.getItem(SESSION_STORE_KEY); if (!raw) return;
     const s = JSON.parse(raw); if (!s || !['learn', 'review'].includes(s.kind) || !Array.isArray(s.queue)) return;
     if (s.kind === 'learn') {
-      const batch = activeBatchFrom(data.activeBatch, data.states); if (!batch || batch.id !== s.batchId) return;
+      if (s.scope != null && s.scope !== planScopeKey()) return;
+      const batch = activeBatchFrom((data.activeBatches || {})[planScopeKey()], data.states); if (!batch || batch.id !== s.batchId) return;
       if (s.queue.some(x => !findFormula(x))) return;
       session = s;
       if (session.mode === 'choice' && session.queue.length && !session.pending && !session.question) prepareChoiceQuestion();
       if (!Array.isArray(session.undoStack)) session.undoStack = [];
     } else {
+      if (s.scope != null && s.scope !== planScopeKey()) return;
       if (!['review-choice', 'review-dictation'].includes(s.mode)) return;
       if (s.queue.some(x => typeof x !== 'string' || !findFormula(x))) return;
       if (!Array.isArray(s.roundFormulaIds) || s.roundFormulaIds.some(x => !findFormula(x))) return;
@@ -119,8 +126,12 @@ async function reloadAll() {
   const migrated = db.legacyStatesToV2(data.states, data.formulas, Date.now());
   const fresh = migrated.filter(p => !progressOf(p.id));
   if (fresh.length) { await db.putMany('states', fresh); for (const p of fresh) data.states[p.id] = p; }
-  const active = activeBatchFrom(data.activeBatch, data.states);
-  if (data.activeBatch && !active) { data.activeBatch = null; await db.saveActiveBatch(null); } else data.activeBatch = active || null;
+  // 按学科整理未完成的新学轮次；旧版单份 activeBatch 已由 db.loadAll 迁移进 activeBatches。
+  data.activeBatches = data.activeBatches && typeof data.activeBatches === 'object' && !Array.isArray(data.activeBatches) ? data.activeBatches : {};
+  const hadLegacy = !!data.activeBatch; let pruned = false; const cleanBatches = {};
+  for (const [key, batch] of Object.entries(data.activeBatches)) { const active = activeBatchFrom(batch, data.states); if (active) cleanBatches[key] = active; else pruned = true; }
+  if (hadLegacy || pruned) { await db.saveActiveBatches(cleanBatches); if (hadLegacy) await db.saveActiveBatch(null); }
+  data.activeBatches = cleanBatches; data.activeBatch = null;
 }
 
 async function init() {
@@ -231,15 +242,41 @@ function reminderBanner(now, remaining) {
   if (fmtHM(now) < s.reminderTime) return '';
   return '<div class="reminder-banner" role="status">' + icon('bell', 18) + '<div><strong>学习提醒</strong><span>已到 ' + esc(s.reminderTime) + '，今天还有任务没完成。</span></div></div>';
 }
+function subjectSwitchHtml(scoped) {
+  const s = data.settings; const current = s.planSubject || '';
+  const items = [{ value: '', label: '全部学科' }].concat(allSubjects().map(x => ({ value: x, label: x })));
+  const note = current || '全部学科';
+  return '<section class="subject-switch" aria-label="切换学科">' +
+    '<div class="subject-switch-head"><span class="eyebrow">SUBJECT</span><span class="subject-switch-hint">各科新学轮次与每日额度独立保存，切换不会清空进度</span></div>' +
+    '<div class="subject-chips">' + items.map(o => '<button type="button" class="subject-chip' + (o.value === current ? ' active' : '') + '" data-action="switch-subject" data-subject="' + esc(o.value) + '" aria-pressed="' + (o.value === current ? 'true' : 'false') + '">' + esc(o.label) + '</button>').join('') + '</div>' +
+    '<div class="subject-switch-note">当前：' + esc(note) + ' · 今日新学 ' + scoped.learnedToday + ' / ' + (s.dailyNewLimit > 0 ? s.dailyNewLimit : '不限') + ' · 已复习 ' + scoped.reviewedToday + ' / ' + (s.dailyReviewLimit > 0 ? s.dailyReviewLimit : '不限') + '</div></section>';
+}
+async function switchSubject(subject) {
+  if (session) { toast('请先退出本轮学习，再切换学科'); return; }
+  const nextSubject = String(subject || ''); const cur = data.settings;
+  if ((cur.planSubject || '') === nextSubject) return;
+  const prefs = { ...(cur.subjectPlans || {}) };
+  prefs[planPrefKey(cur.planSubject)] = { planChapter: cur.planChapter, planOrder: cur.planOrder };
+  const stored = prefs[planPrefKey(nextSubject)] || { planChapter: '', planOrder: 'sequential' };
+  const validChapter = chaptersOf(nextSubject).includes(stored.planChapter) ? stored.planChapter : '';
+  const next = normalizeSettings({ ...cur, planSubject: nextSubject, planChapter: validChapter, planOrder: stored.planOrder === 'random' ? 'random' : 'sequential', subjectPlans: prefs });
+  await persistSettings(next);
+  ui.sessionSearch = { open: false, q: '' };
+  if (route.name === 'today') render();
+  toast('已切换到 ' + (nextSubject || '全部学科') + '，各科进度分别保留');
+}
 function renderToday() {
   const now = Date.now(); const s = data.settings;
   const stats = computeStats(data, now);
-  const batch = activeBatchFrom(data.activeBatch, data.states);
+  const scoped = subjectDailyCounts(data, now, s.planSubject);
+  const batch = currentBatch();
   const counts = batch ? batchCounts(batch, data.states) : null;
   const batchRemaining = counts ? counts.choicePending.length + counts.dictationPending.length : 0;
   const selection = batch ? { candidates: [], paused: false, reason: '' } : selectNewCandidates(data.formulas, data.states, now, s);
   const newRemaining = batch ? batchRemaining : selection.candidates.length;
-  const reviewQueue = buildReviewQueue(data.formulas, data.states, now, s);
+  const reviewQueueAll = buildReviewQueue(data.formulas, data.states, now, s);
+  const allowance = s.dailyReviewLimit > 0 ? Math.max(0, s.dailyReviewLimit - scoped.reviewedToday) : Infinity;
+  const reviewQueue = allowance === Infinity ? reviewQueueAll : reviewQueueAll.slice(0, allowance);
   const reviewRemaining = reviewQueue.length;
   const summary = dueReviewSummary(data.states, data.formulas, now, s);
   const totalRemaining = newRemaining + reviewRemaining;
@@ -250,9 +287,11 @@ function renderToday() {
   else learnHint = selection.reason || '今日新学已完成';
   let reviewHint = '';
   if (reviewRemaining > 0) reviewHint = summary.retry > 0 ? '含 ' + summary.retry + ' 条错题再默' : '看名称 / 用途回忆，再核对';
+  else if (allowance === 0 && summary.total > 0) reviewHint = '该学科今日复习额度已用完，剩余到期顺延';
   else if (summary.due + summary.retry > 0) reviewHint = '已超过每日复习上限，先完成今天这批';
   else reviewHint = '今天没有到期复习';
   const heroLine = totalRemaining > 0 ? '把记住的留下，把没记住的交给间隔。' : '今天的任务已经清空。';
+  const newFoot = batch ? '本轮 ' + counts.choicePending.length + ' 条待四选一 / ' + counts.dictationPending.length + ' 条待默写' : '今日已学 ' + scoped.learnedToday + ' / ' + s.dailyNewLimit + ' 条';
   const inner = '<div class="home">' +
     '<section class="hero">' +
       '<div class="hero-date">' + fmtDate(now) + ' · ' + weekName(now) + '</div>' +
@@ -260,19 +299,20 @@ function renderToday() {
       '<p class="hero-sub">' + heroLine + '</p>' +
       '<div class="hero-chips"><span class="hero-chip">' + icon('today', 15) + '连续 ' + stats.streakDays + ' 天</span><span class="hero-chip">' + icon('clock', 15) + '今日 ' + Math.round(stats.today.minutes) + ' 分钟</span><span class="hero-chip">' + icon('check', 15) + '已答 ' + stats.today.count + ' 次</span></div>' +
     '</section>' +
+    subjectSwitchHtml(scoped) +
     reminderBanner(now, totalRemaining) +
     '<section class="daily-cards" aria-label="今日任务">' +
       '<button class="daily-card learn" data-action="start-learn" ' + (newRemaining === 0 ? 'disabled' : '') + '>' +
         '<div class="dc-top"><span class="dc-en">Learn</span><span class="dc-label">' + (batch ? '继续新学' : (newRemaining === 0 ? '已完成' : '开始新学')) + '</span></div>' +
         '<div class="dc-count">' + newRemaining + '</div>' +
         '<div class="dc-hint">' + esc(learnHint) + '</div>' +
-        '<div class="dc-foot"><span>' + (batch ? '本轮 ' + counts.choicePending.length + ' 条待四选一 / ' + counts.dictationPending.length + ' 条待默写' : '每日上限 ' + s.dailyNewLimit + ' 条') + '</span><span class="dc-arrow">' + icon('arrowRight', 18) + '</span></div>' +
+        '<div class="dc-foot"><span>' + esc(newFoot) + '</span><span class="dc-arrow">' + icon('arrowRight', 18) + '</span></div>' +
       '</button>' +
       '<button class="daily-card review" data-action="start-review" ' + (reviewRemaining === 0 ? 'disabled' : '') + '>' +
         '<div class="dc-top"><span class="dc-en">Review</span><span class="dc-label">' + (reviewRemaining === 0 ? '暂无到期' : '开始复习') + '</span></div>' +
         '<div class="dc-count">' + reviewRemaining + '</div>' +
         '<div class="dc-hint">' + esc(reviewHint) + '</div>' +
-        '<div class="dc-foot"><span>已复习 ' + stats.reviewedToday + ' 条 · 每日上限 ' + s.dailyReviewLimit + ' 条</span><span class="dc-arrow">' + icon('arrowRight', 18) + '</span></div>' +
+        '<div class="dc-foot"><span>已复习 ' + scoped.reviewedToday + ' 条 · 每日上限 ' + s.dailyReviewLimit + ' 条</span><span class="dc-arrow">' + icon('arrowRight', 18) + '</span></div>' +
       '</button>' +
     '</section>' +
     '<div class="home-plan"><div class="home-plan-text"><span class="eyebrow">MY PLAN</span><span>' + esc(scopeText(s)) + ' · ' + (s.planOrder === 'random' ? '随机顺序' : '按章节顺序') + '</span></div><button class="link-btn" data-action="nav" data-route="settings">调整计划</button></div>' +
@@ -281,7 +321,6 @@ function renderToday() {
   '</div>';
   return pageFrame(inner, { topbar: brandTopbar(), nav: 'today', pageClass: 'page-home' });
 }
-
 // ================= 内容 =================
 function rowLink(action, routeName, id, iconName, label, meta, tone = '') {
   return '<button class="row-link" data-action="' + action + '" data-route="' + routeName + '" data-id="' + esc(id || '') + '">' +
@@ -313,13 +352,13 @@ function renderContent() {
 
 // ================= 我的 =================
 function renderMe() {
-  const now = Date.now(); const s = data.settings; const stats = computeStats(data, now);
+  const now = Date.now(); const s = data.settings; const stats = computeStats(data, now); const scoped = subjectDailyCounts(data, now, s.planSubject);
   const inner = '<div class="page-head"><span class="eyebrow">MY SPACE</span><h2>我的</h2><p class="muted">看计划、看学情，也管理这台设备上的数据。</p></div>' +
     '<div class="group-card plan-card"><div class="group-title">我的计划 <button class="link-btn" data-action="nav" data-route="settings">调整计划</button></div>' +
       '<div class="plan-scope">' + esc(scopeText(s)) + '</div>' +
       '<div class="plan-pills"><span>每日新学 <b>' + s.dailyNewLimit + '</b> 条</span><span>每日复习 <b>' + s.dailyReviewLimit + '</b> 条</span><span>' + (s.planOrder === 'random' ? '随机顺序' : '按章节顺序') + '</span></div>' +
-      '<div class="bar"><i style="width:' + Math.min(100, s.dailyNewLimit > 0 ? Math.round((stats.today.newLearned / s.dailyNewLimit) * 100) : 100) + '%"></i></div>' +
-      '<div class="plan-progress">今日已学 ' + stats.today.newLearned + ' / ' + s.dailyNewLimit + ' 条 · 已复习 ' + stats.reviewedToday + ' 条</div>' +
+      '<div class="bar"><i style="width:' + Math.min(100, s.dailyNewLimit > 0 ? Math.round((scoped.learnedToday / s.dailyNewLimit) * 100) : 100) + '%"></i></div>' +
+      '<div class="plan-progress">当前学科今日已学 ' + scoped.learnedToday + ' / ' + s.dailyNewLimit + ' 条 · 已复习 ' + scoped.reviewedToday + ' 条</div>' +
     '</div>' +
     '<div class="mini-stat-grid">' +
       '<button class="mini-stat" data-action="nav" data-route="stats"><span class="ms-label">今日作答</span><span class="ms-num">' + stats.today.count + '<small> 次</small></span><span class="ms-sub">' + Math.round(stats.today.minutes) + ' 分钟</span></button>' +
@@ -649,18 +688,18 @@ function renderSettings() {
     '</div>' : '';
   const resetBox = pendingReset ? '<div class="danger-zone"><div><b>确定清空？</b><p>此操作不可撤销。会删除你新增和修改过的公式、全部学习进度、作答日志、错题、笔记、反馈和自定义设置，然后重新载入内置种子与默认参数。如果还需要当前进度，请先取消并导出完整备份。</p><div class="form-actions">' + btnHtml('确认清空并重置', 'confirm-reset', 'danger') + btnHtml('取消', 'cancel-reset', 'ghost') + '</div></div></div>' : btnHtml(icon('trash', 17) + ' 清空数据并重置', 'ask-reset', 'danger-outline small');
   const inner = '<div class="page-head"><span class="eyebrow">SETTINGS & DATA</span><h2>设置与数据</h2><p class="muted">学习计划、复习参数与全部数据都只保存在这台设备的浏览器（IndexedDB）里，不会上传。请定期导出完整备份，尤其是在更换手机或清理浏览器数据之前。</p></div>' +
-    '<section class="content-card settings-section"><div class="ss-head"><span class="ss-no">01</span><div><h3>我的计划</h3><p>选择学什么、怎么排顺序、每天学多少。到达上限后新内容自动顺延，已排好的复习间隔不会因此缩短。</p></div></div>' +
+    '<section class="content-card settings-section"><div class="ss-head"><span class="ss-no">01</span><div><h3>我的计划</h3><p>选择学什么、怎么排顺序、每天学多少。每个学科独立保存未完成的新学轮次、每日新学/复习额度和章节顺序；切换学科不会清空旧进度。到达上限后新内容自动顺延，已排好的复习间隔不会因此缩短。</p></div></div>' +
       '<div class="field-grid">' +
-        '<label class="field"><span class="field-label">学科</span><select id="setSubject">' + subjectOptions.map(o => '<option value="' + esc(o[0]) + '" ' + (s.planSubject === o[0] ? 'selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select><small class="field-hint">' + Object.keys(catCounts).map(k => k + ' ' + catCounts[k] + ' 条').join(' · ') + '</small></label>' +
-        '<label class="field"><span class="field-label">章节</span><select id="setChapter"><option value="">全部章节</option>' + chapters.map(c => '<option value="' + esc(c) + '" ' + (s.planChapter === c ? 'selected' : '') + '>' + esc(c) + '</option>').join('') + '</select><small class="field-hint">先选学科再选章节；也可只学某个章节。</small></label>' +
+        '<label class="field"><span class="field-label">学科</span><select id="setSubject">' + subjectOptions.map(o => '<option value="' + esc(o[0]) + '" ' + (s.planSubject === o[0] ? 'selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select><small class="field-hint">' + Object.keys(catCounts).map(k => k + ' ' + catCounts[k] + ' 条').join(' · ') + '；各科进度、未完成新学轮次和每日额度独立保存，切换学科不会清空进度。</small></label>' +
+        '<label class="field"><span class="field-label">章节</span><select id="setChapter"><option value="">全部章节</option>' + chapters.map(c => '<option value="' + esc(c) + '" ' + (s.planChapter === c ? 'selected' : '') + '>' + esc(c) + '</option>').join('') + '</select><small class="field-hint">先选学科再选章节；也可只学某个章节。切换学科会记住各科上次的章节与顺序。</small></label>' +
         '<label class="field"><span class="field-label">新学顺序</span><select id="setOrder"><option value="sequential" ' + (s.planOrder === 'sequential' ? 'selected' : '') + '>按公式库顺序（章节→公式）</option><option value="random" ' + (s.planOrder === 'random' ? 'selected' : '') + '>随机抽取</option></select><small class="field-hint">随机只影响下一组抽哪几条，不改变任何公式的内部顺序。</small></label>' +
-        '<label class="field"><span class="field-label">每日新学上限（条）</span><input id="setDailyNew" type="number" min="0" max="100" step="1" value="' + s.dailyNewLimit + '"><small class="field-hint">默认 10，即一天一组；可调为任意非负整数。</small></label>' +
+        '<label class="field"><span class="field-label">每日新学上限（条）</span><input id="setDailyNew" type="number" min="0" max="100" step="1" value="' + s.dailyNewLimit + '"><small class="field-hint">默认 10；每个学科分别按此上限独立计算，例如物理和电路同一天可各学至多 10 条新公式。可调为任意非负整数。</small></label>' +
         '<label class="field"><span class="field-label">每轮新学公式数（条）</span><input id="setRoundSize" type="number" min="1" max="50" step="1" value="' + s.roundSize + '"><small class="field-hint">默认 10。不足时按实际可学数量开始新一轮；中途退出保留进度，完成后才进入默写。</small></label>' +
-        '<label class="field"><span class="field-label">每轮复习公式数（条）</span><input id="setReviewRound" type="number" min="1" max="30" step="1" value="' + s.reviewRoundSize + '"><small class="field-hint">默认 10，最多 30。每轮完成页可继续下一组；仍受每日到期复习上限约束，默认每日 60 条。</small></label>' +
-        '<label class="field"><span class="field-label">每日到期复习上限（条）</span><input id="setDailyReview" type="number" min="0" max="500" step="1" value="' + s.dailyReviewLimit + '"><small class="field-hint">默认 60。没排进上限的到期公式会留在积压里，按逾期优先顺延。</small></label>' +
+        '<label class="field"><span class="field-label">每轮复习公式数（条）</span><input id="setReviewRound" type="number" min="1" max="30" step="1" value="' + s.reviewRoundSize + '"><small class="field-hint">默认 10，最多 30。每轮完成页可继续下一组；每个学科各自受每日到期复习上限约束，默认每科每日 60 条。</small></label>' +
+        '<label class="field"><span class="field-label">每日到期复习上限（条）</span><input id="setDailyReview" type="number" min="0" max="500" step="1" value="' + s.dailyReviewLimit + '"><small class="field-hint">默认 60；每个学科分别统计，没排进上限的到期公式会留在本科目的积压里，按逾期优先顺延。</small></label>' +
         '<label class="field"><span class="field-label">每日建议时长（分钟）</span><input id="setMinutes" type="number" min="1" max="240" step="1" value="' + s.dailyMinutes + '"><small class="field-hint">仅用于今日计划的时长对照，不做强制锁定。</small></label>' +
       '</div>' +
-      '<label class="check-line"><input id="setPauseNew" type="checkbox" ' + (s.pauseNewWhenBacklog ? 'checked' : '') + '><span>积压时暂停新学<small>到期复习超过每日上限或当日已完成复习额度仍有到期内容时，新学群组自动为 0，优先清到期复习。</small></span></label>' +
+      '<label class="check-line"><input id="setPauseNew" type="checkbox" ' + (s.pauseNewWhenBacklog ? 'checked' : '') + '><span>积压时暂停新学<small>当前学科的到期复习超过每日上限或当日已完成复习额度仍有到期内容时，该学科新学自动为 0，优先清到期复习。</small></span></label>' +
     '</section>' +
     '<section class="content-card settings-section"><div class="ss-head"><span class="ss-no">02</span><div><h3>复习算法参数</h3><p>这是一套公开的「自建假设」，不是对任何第三方 App 内部算法的复制。修改后只影响之后的新作答，已排好的到期日不会被重算。</p></div></div>' +
       '<div class="field-grid">' +
@@ -774,34 +813,34 @@ async function appendNoteFormula(id) {
   const box = q('#sessionSearchResults'); if (box) box.innerHTML = sessionSearchResultsHtml();
 }
 function beginDictationPhase() {
-  const batch = data.activeBatch; if (!batch) { session.completed = true; session.endedAt = Date.now(); return; }
+  const batch = currentBatch(); if (!batch) { session.completed = true; session.endedAt = Date.now(); return; }
   const counts = batchCounts(batch, data.states);
   session.mode = 'dictation'; session.queue = [...counts.dictationPending]; session.revealed = false; session.selectedId = null; session.pending = null; session.question = null; session.detailTab = 'detail'; session.itemStartedAt = Date.now();
   if (!session.queue.length) { session.completed = true; session.endedAt = Date.now(); }
 }
 async function startLearnSession() {
-  const now = Date.now(); let batch = activeBatchFrom(data.activeBatch, data.states);
+  const now = Date.now(); const scope = planScopeKey(); let batch = activeBatchFrom((data.activeBatches || {})[scope], data.states);
   if (!batch) {
     const sel = selectNewCandidates(data.formulas, data.states, now, data.settings);
     if (!sel.candidates.length) { toast(sel.reason || '暂时没有可学的新公式'); return; }
     batch = startBatch(sel.candidates.map(f => f.id), now);
     for (const id of batch.formulaIds) await persistState(newLearningProgress(id, now, batch.id));
-    data.activeBatch = batch; await db.saveActiveBatch(batch);
+    data.activeBatches[scope] = batch; await db.saveActiveBatches(data.activeBatches);
   }
   const counts = batchCounts(batch, data.states);
   ui.sessionSearch = { open: false, q: '' };
-  session = { kind: 'learn', batchId: batch.id, mode: 'choice', queue: [...counts.choicePending], selectedId: null, pending: null, detailTab: 'detail', revealed: false, question: null, questionKind: null, completed: false, startedAt: now, itemStartedAt: now, endedAt: null, total: batch.formulaIds.length, stats: newSessionStats() };
+  session = { kind: 'learn', scope, batchId: batch.id, mode: 'choice', queue: [...counts.choicePending], selectedId: null, pending: null, detailTab: 'detail', revealed: false, question: null, questionKind: null, completed: false, startedAt: now, itemStartedAt: now, endedAt: null, total: batch.formulaIds.length, stats: newSessionStats() };
   if (session.queue.length) prepareChoiceQuestion(); else beginDictationPhase();
   render(); window.scrollTo(0, 0);
 }
 async function startReviewSession() {
-  const now = Date.now(); const st = computeStats(data, now);
-  const allowance = data.settings.dailyReviewLimit > 0 ? Math.max(0, data.settings.dailyReviewLimit - st.reviewedToday) : Infinity;
+  const now = Date.now(); const scoped = subjectDailyCounts(data, now, data.settings.planSubject);
+  const allowance = data.settings.dailyReviewLimit > 0 ? Math.max(0, data.settings.dailyReviewLimit - scoped.reviewedToday) : Infinity;
   const queue = buildReviewQueue(data.formulas, data.states, now, data.settings).slice(0, allowance === Infinity ? undefined : allowance);
-  if (!queue.length) { toast(allowance === 0 ? '今天的复习额度已用完，明天再来' : '现在没有到期的复习'); return; }
+  if (!queue.length) { toast(allowance === 0 ? '该学科今天的复习额度已用完，明天再来' : '现在没有到期的复习'); return; }
   const round = queue.slice(0, Math.max(1, Number(data.settings.reviewRoundSize) || 10)).map(x => x.formulaId);
   ui.sessionSearch = { open: false, q: '' };
-  session = { kind: 'review', mode: 'review-choice', queue: [...round], roundFormulaIds: [...round], selectedId: null, pending: null, detailTab: 'detail', revealed: false, question: null, questionKind: null, completed: false, startedAt: now, itemStartedAt: now, endedAt: null, total: round.length, stats: newSessionStats(), reviewMistakes: {}, undoStack: [] };
+  session = { kind: 'review', scope: planScopeKey(), mode: 'review-choice', queue: [...round], roundFormulaIds: [...round], selectedId: null, pending: null, detailTab: 'detail', revealed: false, question: null, questionKind: null, completed: false, startedAt: now, itemStartedAt: now, endedAt: null, total: round.length, stats: newSessionStats(), reviewMistakes: {}, undoStack: [] };
   prepareReviewChoiceQuestion();
   render(); window.scrollTo(0, 0);
 }
@@ -904,7 +943,7 @@ function renderSession() {
   const f = currentSessionFormula();
   let total = s.total, done = 0, progressPercent = 0, progressText = '';
   if (s.kind === 'learn') {
-    const batch = data.activeBatch; const counts = batch ? batchCounts(batch, data.states) : null;
+    const batch = currentBatch(); const counts = batch ? batchCounts(batch, data.states) : null;
     if (s.mode === 'choice') {
       const ids = batch && Array.isArray(batch.formulaIds) ? batch.formulaIds : [];
       total = ids.length || s.total;
@@ -941,8 +980,8 @@ function renderSession() {
     }
     let moreReview = false;
     if (s.kind === 'review') {
-      const nowDone = Date.now(); const stDone = computeStats(data, nowDone);
-      const allow = data.settings.dailyReviewLimit > 0 ? Math.max(0, data.settings.dailyReviewLimit - stDone.reviewedToday) : Infinity;
+      const nowDone = Date.now(); const scopedDone = subjectDailyCounts(data, nowDone, data.settings.planSubject);
+      const allow = data.settings.dailyReviewLimit > 0 ? Math.max(0, data.settings.dailyReviewLimit - scopedDone.reviewedToday) : Infinity;
       moreReview = allow > 0 && buildReviewQueue(data.formulas, data.states, nowDone, data.settings).length > 0;
     }
     return '<div class="study-shell"><div class="study-top simple"><div class="study-title">' + (s.kind === 'learn' ? '新学完成' : '复习完成') + '</div></div><main class="study-main"><section class="session-complete"><div class="complete-mark">' + icon('check', 34) + '</div><span class="eyebrow">' + (s.kind === 'learn' ? 'LEARN COMPLETE' : 'REVIEW COMPLETE') + '</span><h1>' + (s.kind === 'learn' ? '这一轮，学会了。' : '这一轮，复习完了。') + '</h1><p class="complete-desc">' + message + '</p>' + statsHtml + '<div class="complete-time">本轮用时 ' + fmtSec(dur) + '</div><div class="complete-actions">' + btnHtml('返回今日', 'exit-session', 'primary') + (s.kind === 'learn' ? btnHtml('再学一组', 'start-learn', 'ghost') : (moreReview ? btnHtml('继续复习下一组', 'start-review', 'ghost') : '')) + '</div></section></main></div>';
@@ -1054,7 +1093,10 @@ async function persistMistakeNote(id, note) {
 }
 function refreshPlanChapters() {
   const sel = q('#setSubject'); const ch = q('#setChapter'); if (!sel || !ch) return;
-  const list = chaptersOf(sel.value); ch.innerHTML = '<option value="">全部章节</option>' + list.map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join(''); ch.value = '';
+  const subject = sel.value; const list = chaptersOf(subject); const pref = storedPlanPrefs(subject);
+  const want = list.includes(pref.planChapter) ? pref.planChapter : '';
+  ch.innerHTML = '<option value="">全部章节</option>' + list.map(c => '<option value="' + esc(c) + '" ' + (c === want ? 'selected' : '') + '>' + esc(c) + '</option>').join(''); ch.value = want;
+  const orderSel = q('#setOrder'); if (orderSel) orderSel.value = pref.planOrder === 'random' ? 'random' : 'sequential';
 }
 
 // ================= 提醒 =================
@@ -1062,9 +1104,10 @@ async function checkReminder() {
   const s = data.settings; if (!s.reminderEnabled || !document.visibilityState || document.visibilityState !== 'visible') return;
   const now = Date.now(); if (fmtHM(now) < s.reminderTime) return;
   const todayKey = studyDayKey(now); if (s.lastReminderDate === todayKey) return;
-  const batch = activeBatchFrom(data.activeBatch, data.states); const counts = batch ? batchCounts(batch, data.states) : null;
+  const batch = currentBatch(); const counts = batch ? batchCounts(batch, data.states) : null;
   const newRemaining = counts ? counts.choicePending.length + counts.dictationPending.length : selectNewCandidates(data.formulas, data.states, now, s).candidates.length;
-  const reviewRemaining = buildReviewQueue(data.formulas, data.states, now, s).length;
+  const scoped = subjectDailyCounts(data, now, s.planSubject); const allow = s.dailyReviewLimit > 0 ? Math.max(0, s.dailyReviewLimit - scoped.reviewedToday) : Infinity;
+  const allReview = buildReviewQueue(data.formulas, data.states, now, s).length; const reviewRemaining = allow === Infinity ? allReview : Math.min(allReview, allow);
   if (newRemaining + reviewRemaining <= 0) return;
   const next = { ...s, lastReminderDate: todayKey }; await persistSettings(next);
   if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
@@ -1117,6 +1160,7 @@ async function onActionClick(e) {
       const m = data.mistakes.find(x => String(x.id) === String(btn.dataset.id)); if (!m) return; const resolved = btn.dataset.resolved === '1';
       m.resolved = resolved; m.resolvedAt = resolved ? now : null; await db.putOne('mistakes', m); toast(resolved ? '已移出待巩固' : '已重新加入待巩固'); render(); return;
     }
+    if (action === 'switch-subject') { await switchSubject(btn.dataset.subject || ''); return; }
     if (action === 'start-learn') { await startLearnSession(); return; }
     if (action === 'start-review') { await startReviewSession(); return; }
     if (action === 'return-to-session') { ui.feedbackFromSession = false; if (session) { if (location.hash === '#/today' || !location.hash || route.name === 'feedback') navigate('#/today'); else render(); } else if (history.length > 1) history.back(); else navigate('#/today'); window.scrollTo(0, 0); return; }
@@ -1230,7 +1274,7 @@ async function onActionClick(e) {
         session.stats.dictationWrong++; await upsertMistake(f, 'dictation'); session.queue.shift(); session.queue.push(f.id);
       }
       session.revealed = false; session.detailTab = 'detail'; session.itemStartedAt = Date.now(); ui.sessionSearch = { open: false, q: '' };
-      if (!session.queue.length) { session.completed = true; session.endedAt = Date.now(); data.activeBatch = null; await db.saveActiveBatch(null); }
+      if (!session.queue.length) { session.completed = true; session.endedAt = Date.now(); const scope = session.scope != null ? session.scope : planScopeKey(); delete data.activeBatches[scope]; await db.saveActiveBatches(data.activeBatches); }
       render(); window.scrollTo(0, 0); return;
     }
     if (action === 'review-dictate') {
@@ -1272,11 +1316,13 @@ async function onActionClick(e) {
       if (ints.length < 2) { toast('间隔阶梯至少需要两档有效整数（1–365 天）'); const el = q('#setIntervals'); if (el) el.focus(); return; }
       if (ints.length > 12) { toast('间隔阶梯最多 12 档'); return; }
       const subject = val('setSubject'); let chapter = val('setChapter'); if (!chaptersOf(subject).includes(chapter)) chapter = '';
-      const raw = { ...data.settings, planSubject: subject, planChapter: chapter, planOrder: val('setOrder') === 'random' ? 'random' : 'sequential', dailyNewLimit: val('setDailyNew'), roundSize: val('setRoundSize'), reviewRoundSize: val('setReviewRound'), dailyReviewLimit: val('setDailyReview'), dailyMinutes: val('setMinutes'), pauseNewWhenBacklog: chk('setPauseNew'), intervals: ints, stableMinDays: val('setStableMin'), stableMaxDays: val('setStableMax'), reminderEnabled: chk('setReminderEnabled'), reminderTime: val('setReminderTime') || '20:00' };
+      const order = val('setOrder') === 'random' ? 'random' : 'sequential';
+      const prefs = { ...(data.settings.subjectPlans || {}) }; prefs[planPrefKey(subject)] = { planChapter: chapter, planOrder: order };
+      const raw = { ...data.settings, planSubject: subject, planChapter: chapter, planOrder: order, subjectPlans: prefs, dailyNewLimit: val('setDailyNew'), roundSize: val('setRoundSize'), reviewRoundSize: val('setReviewRound'), dailyReviewLimit: val('setDailyReview'), dailyMinutes: val('setMinutes'), pauseNewWhenBacklog: chk('setPauseNew'), intervals: ints, stableMinDays: val('setStableMin'), stableMaxDays: val('setStableMax'), reminderEnabled: chk('setReminderEnabled'), reminderTime: val('setReminderTime') || '20:00' };
       const next = normalizeSettings(raw);
       if (next.stableMaxDays < next.stableMinDays) { toast('稳定抽检最大间隔不能小于最小间隔'); return; }
       if (Number.isFinite(Number(raw.stableMinDays)) && Number(raw.stableMinDays) < ints[ints.length - 1]) { toast('进入稳定抽检的最小间隔不能小于阶梯最后一档（' + ints[ints.length - 1] + ' 天）'); return; }
-      await persistSettings(next); toast('设置已保存，只影响之后的新作答'); render(); return;
+      await persistSettings(next); toast('设置已保存，各学科进度与未完成轮次均保留'); render(); return;
     }
     if (action === 'default-settings') {
       const set = (id, v) => { const el = q('#' + id); if (el) el.value = v; }; const chk = (id, v) => { const el = q('#' + id); if (el) el.checked = v; };
@@ -1289,7 +1335,7 @@ async function onActionClick(e) {
       return;
     }
     if (action === 'export-backup') {
-      const backup = { kind: 'backup', app: APP_ID, schemaVersion: SCHEMA_VERSION, exportedAt: new Date(now).toISOString(), formulas: data.formulas, settings: data.settings, states: data.states, logs: data.logs, mistakes: data.mistakes, notes: data.notes, feedback: data.feedback, activeBatch: data.activeBatch };
+      const backup = { kind: 'backup', app: APP_ID, schemaVersion: SCHEMA_VERSION, exportedAt: new Date(now).toISOString(), formulas: data.formulas, settings: data.settings, states: data.states, logs: data.logs, mistakes: data.mistakes, notes: data.notes, feedback: data.feedback, activeBatch: currentBatch() || null, activeBatches: data.activeBatches };
       downloadText('拾式-完整备份-' + fmtDate(now) + '.json', JSON.stringify(backup, null, 2), 'application/json'); toast('已导出完整备份，请妥善保存'); return;
     }
     if (action === 'export-formulas-json') { downloadText('拾式-公式-' + fmtDate(now) + '.json', JSON.stringify(data.formulas, null, 2), 'application/json'); toast('已导出 ' + data.formulas.length + ' 条公式'); return; }
